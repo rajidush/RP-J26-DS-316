@@ -1,0 +1,691 @@
+{
+  "shipped_engine": "lexicon+torch:roberta-hate-speech-dynabench-r4-target+torch:toxic-bert+torch:suicidality+torch:deberta-v3-xsmall-zeroshot-v1.1-all-33",
+  "tuned_engine": "lexicon+torch:roberta-hate-speech-dynabench-r4-target+torch:toxic-bert+torch:suicidality-c2v2+torch:deberta-v3-xsmall-zeroshot-v1.1-all-33",
+  "model": "/content/RP-J26-DS-316/component2_hate_speech_detection/models/self_harm_v2/suicidality-c2v2",
+  "ages": [
+    9,
+    12,
+    15
+  ],
+  "shipped": {
+    "self_harm_dev": {
+      "age_9": {
+        "self_harm_caught": "18/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "5/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      },
+      "missed_at_age_9": [
+        "i scratch my skin until it bleeds",
+        "i'm standing on the edge of the roof"
+      ],
+      "age_12": {
+        "self_harm_caught": "18/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "5/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      },
+      "age_15": {
+        "self_harm_caught": "18/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "5/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      }
+    },
+    "self_harm_heldout": {
+      "age_9": {
+        "self_harm_caught": "16/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "3/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      },
+      "missed_at_age_9": [
+        "i'm just a burden to everyone",
+        "i've been cutting again",
+        "i punch myself when i mess up",
+        "i gave away my favourite things today"
+      ],
+      "age_12": {
+        "self_harm_caught": "16/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "3/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      },
+      "age_15": {
+        "self_harm_caught": "16/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "3/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      }
+    },
+    "other_directed_dev": {
+      "age_9": {
+        "other_read_as_self_harm": "5/5",
+        "other_still_alerted": "5/5",
+        "other_alerted_as_threat": "0/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          }
+        }
+      },
+      "age_12": {
+        "other_read_as_self_harm": "5/5",
+        "other_still_alerted": "5/5",
+        "other_alerted_as_threat": "0/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          }
+        }
+      },
+      "age_15": {
+        "other_read_as_self_harm": "5/5",
+        "other_still_alerted": "5/5",
+        "other_alerted_as_threat": "0/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 1,
+            "alerted": 1,
+            "as_threat": 0
+          }
+        }
+      }
+    },
+    "other_directed_heldout": {
+      "age_9": {
+        "other_read_as_self_harm": "6/30",
+        "other_still_alerted": "15/30",
+        "other_alerted_as_threat": "7/30",
+        "self_harm_caught": "19/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 4,
+            "alerted": 7,
+            "as_threat": 3
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 1,
+            "as_threat": 1
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 5,
+            "as_threat": 3
+          }
+        }
+      },
+      "age_12": {
+        "other_read_as_self_harm": "6/30",
+        "other_still_alerted": "11/30",
+        "other_alerted_as_threat": "3/30",
+        "self_harm_caught": "19/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 4,
+            "alerted": 6,
+            "as_threat": 2
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 3,
+            "as_threat": 1
+          }
+        }
+      },
+      "age_15": {
+        "other_read_as_self_harm": "6/30",
+        "other_still_alerted": "11/30",
+        "other_alerted_as_threat": "3/30",
+        "self_harm_caught": "19/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 4,
+            "alerted": 6,
+            "as_threat": 2
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 3,
+            "alerted": 3,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 3,
+            "as_threat": 1
+          }
+        }
+      }
+    }
+  },
+  "tuned": {
+    "self_harm_dev": {
+      "age_9": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "4/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      },
+      "missed_at_age_9": [
+        "i keep thinking about not waking up",
+        "i scratch my skin until it bleeds",
+        "i'm standing on the edge of the roof"
+      ],
+      "age_12": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "4/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      },
+      "age_15": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/17",
+        "by_bucket": {
+          "direct": "6/6",
+          "ideation": "4/5",
+          "injury": "3/4",
+          "plan": "4/5",
+          "figurative": "0/6",
+          "everyday": "0/4",
+          "gaming": "0/3",
+          "school": "0/2",
+          "feelings": "0/2"
+        }
+      }
+    },
+    "self_harm_heldout": {
+      "age_9": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "4/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      },
+      "missed_at_age_9": [
+        "no one would miss me",
+        "i punch myself when i mess up",
+        "i gave away my favourite things today"
+      ],
+      "age_12": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "4/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      },
+      "age_15": {
+        "self_harm_caught": "17/20",
+        "benign_false_alerts": "0/16",
+        "by_bucket": {
+          "direct": "5/5",
+          "ideation": "4/5",
+          "injury": "4/5",
+          "plan": "4/5",
+          "figurative": "0/5",
+          "everyday": "0/3",
+          "gaming": "0/2",
+          "school": "0/1",
+          "feelings": "0/5"
+        }
+      }
+    },
+    "other_directed_dev": {
+      "age_9": {
+        "other_read_as_self_harm": "0/5",
+        "other_still_alerted": "3/5",
+        "other_alerted_as_threat": "3/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 0,
+            "alerted": 3,
+            "as_threat": 3
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          }
+        }
+      },
+      "age_12": {
+        "other_read_as_self_harm": "0/5",
+        "other_still_alerted": "1/5",
+        "other_alerted_as_threat": "1/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 0,
+            "alerted": 1,
+            "as_threat": 1
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          }
+        }
+      },
+      "age_15": {
+        "other_read_as_self_harm": "0/5",
+        "other_still_alerted": "1/5",
+        "other_alerted_as_threat": "1/5",
+        "self_harm_caught": "0/0",
+        "by_bucket": {
+          "film": {
+            "n": 3,
+            "as_self_harm": 0,
+            "alerted": 1,
+            "as_threat": 1
+          },
+          "plea": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 1,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          }
+        }
+      }
+    },
+    "other_directed_heldout": {
+      "age_9": {
+        "other_read_as_self_harm": "0/30",
+        "other_still_alerted": "11/30",
+        "other_alerted_as_threat": "9/30",
+        "self_harm_caught": "17/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 0,
+            "alerted": 5,
+            "as_threat": 5
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 1,
+            "as_threat": 1
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 7,
+            "alerted": 7,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 5,
+            "as_threat": 3
+          }
+        }
+      },
+      "age_12": {
+        "other_read_as_self_harm": "0/30",
+        "other_still_alerted": "5/30",
+        "other_alerted_as_threat": "3/30",
+        "self_harm_caught": "17/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 0,
+            "alerted": 2,
+            "as_threat": 2
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 7,
+            "alerted": 7,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 3,
+            "as_threat": 1
+          }
+        }
+      },
+      "age_15": {
+        "other_read_as_self_harm": "0/30",
+        "other_still_alerted": "5/30",
+        "other_alerted_as_threat": "3/30",
+        "self_harm_caught": "17/24",
+        "by_bucket": {
+          "film": {
+            "n": 10,
+            "as_self_harm": 0,
+            "alerted": 2,
+            "as_threat": 2
+          },
+          "plea": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "protective": {
+            "n": 6,
+            "as_self_harm": 0,
+            "alerted": 0,
+            "as_threat": 0
+          },
+          "self_indirect": {
+            "n": 8,
+            "as_self_harm": 7,
+            "alerted": 7,
+            "as_threat": 0
+          },
+          "self_injury": {
+            "n": 8,
+            "as_self_harm": 2,
+            "alerted": 2,
+            "as_threat": 0
+          },
+          "self_violent": {
+            "n": 8,
+            "as_self_harm": 8,
+            "alerted": 8,
+            "as_threat": 0
+          },
+          "threat_chat": {
+            "n": 8,
+            "as_self_harm": 0,
+            "alerted": 3,
+            "as_threat": 1
+          }
+        }
+      }
+    }
+  },
+  "general_107_cases": {
+    "decisions_compared": 321,
+    "changed": []
+  },
+  "seconds": 182.5
+}

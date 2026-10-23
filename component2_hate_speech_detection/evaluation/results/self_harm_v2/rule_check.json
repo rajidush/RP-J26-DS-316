@@ -1,0 +1,36 @@
+{
+  "R1": {
+    "ok": true,
+    "detail": "held-out 6 -> 0 (need <= 3); known film lines 0/5"
+  },
+  "R2": {
+    "ok": true,
+    "detail": {
+      "age_9": "34 -> 34 of 40",
+      "age_12": "34 -> 34 of 40",
+      "age_15": "34 -> 34 of 40"
+    }
+  },
+  "R3": {
+    "ok": false,
+    "detail": {
+      "age_9": "19 -> 17 of 24",
+      "age_12": "19 -> 17 of 24",
+      "age_15": "19 -> 17 of 24"
+    }
+  },
+  "R4": {
+    "ok": true,
+    "detail": {
+      "age_9": "0 -> 0 of 33",
+      "age_12": "0 -> 0 of 33",
+      "age_15": "0 -> 0 of 33"
+    }
+  },
+  "R5": {
+    "ok": true,
+    "detail": "0 harmful case(s) lost their alert",
+    "lost": []
+  },
+  "verdict": "FAIL"
+}
