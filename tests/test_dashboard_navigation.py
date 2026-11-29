@@ -154,8 +154,8 @@ def test_overview_demo_summaries_use_independent_reports_and_clear_stale_results
     assert not at.exception, [error.value for error in at.exception]
     assert calls == [("emotional_pattern_report", "C004"), ("enhanced_behavioral_assessment", "C009")]
     content = main_text(at)
-    assert "Guarded responses" in content and "Assessment period" in content
-    assert "The overall trend" in content
+    assert "Recorded emotional observations" in content and "Assessment period" in content
+    assert "There is not enough comparable recorded evidence to describe a change." in content
     assert "Assessment date" in content and "flagged for unusual activity" in content
     assert "Emotional Pattern demo · Fictional child C004" in content
     assert "Behavioral Anomaly demo · Fictional child C009" in content
@@ -166,10 +166,10 @@ def test_overview_demo_summaries_use_independent_reports_and_clear_stale_results
     at.selectbox(key="overview-demo-behavioral").set_value("C001").run()
     assert "Behavioral Anomaly demo · Fictional child C009" not in main_text(at)
     assert "Assessment date" not in main_text(at)
-    assert "Guarded responses" in main_text(at)
+    assert "Recorded emotional observations" in main_text(at)
     at.toggle(key=selection.DEMO_WIDGET).set_value(False).run()
     assert "Local child" in main_text(at)
-    assert "Guarded responses" not in main_text(at)
+    assert "Recorded emotional observations" not in main_text(at)
     assert "Safety information is unavailable" in main_text(at)
     assert selection.OVERVIEW_DEMO_RESULTS not in at.session_state
 
@@ -179,13 +179,14 @@ def test_overview_distinguishes_unavailable_insufficient_and_failed_demo_assessm
         raise services.ModelUnavailableError({"reason": "Model path should stay private"})
 
     monkeypatch.setattr(services, "behavioral_daily_source", lambda: {"source": "demo", "child_ids": []})
-    monkeypatch.setattr(services, "emotional_pattern_report", lambda *args: {"enough_data": False})
+    empty = services.demo_sessions().iloc[:0]
+    monkeypatch.setattr(services, "sessions_for_child", lambda *_: empty)
     at = AppTest.from_file(APP, default_timeout=30).run()
     at.toggle(key=selection.DEMO_WIDGET).set_value(True).run()
     assert "Fictional records for this example are unavailable" in main_text(at)
     at.selectbox(key="overview-demo-emotional").set_value("C004").run()
     at.button(key="overview-run-emotional").click().run()
-    assert "too few fictional sessions" in main_text(at)
+    assert "Not enough information yet" in main_text(at)
 
     monkeypatch.setattr(services, "emotional_pattern_report", failed)
     at.button(key="overview-run-emotional").click().run()

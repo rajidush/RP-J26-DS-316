@@ -2,6 +2,7 @@
 a viewer would see when the trained models load or fail to load."""
 from datetime import date
 
+import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -192,18 +193,20 @@ def test_emotional_pattern_page_with_real_model(child_with_sessions):
         "#### Current Emotional Pattern", "#### Has Anything Changed?",
         "#### What Can You Do?", "#### Try Asking",
     ]
-    assert "**Calm and reflective**" in lines
-    assert "More recorded sessions are needed to tell whether the pattern has changed." in lines
-    assert lines.count("“How have things felt online lately?”") == 1
+    assert "**Model match supported by recorded calm responses**" in lines
+    assert "There is not enough comparable recorded evidence to describe a change." in lines
+    assert lines.count("“Would you like to talk about anything from those conversations?”") == 1
+    assert "4 of 5 sessions were recorded as calm" in visible_main_text(at)
 
 
-def test_emotional_pattern_page_keeps_prediction_when_xai_is_missing(child_with_sessions,
+def test_emotional_pattern_page_keeps_recorded_facts_when_xai_is_missing(child_with_sessions,
                                                                       monkeypatch):
     monkeypatch.setattr(services._f1_module(), "explain_pattern", lambda *args: None)
     at = run_page()
-    assert "Calm and reflective" in visible_main_text(at)
-    assert "There isn’t enough clear supporting information to explain this pattern." in visible_main_text(at)
-    assert "This describes how your child responded in the latest period" in visible_main_text(at)
+    text = visible_main_text(at)
+    assert "Recorded emotional observations" in text
+    assert "4 calm, 1 guarded" in text
+    assert "supported the model match" not in text
 
 
 def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
@@ -222,12 +225,11 @@ def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
     assert not history.proto.expanded and not details.proto.expanded
     assert len(history.get("plotly_chart")) == 1
     assert [item.value for item in history.caption] == [
-        "The chart shows how the pattern varied across the recorded two-week periods.",
+        "Each point shows the share of a recorded label in a two-week period with enough sessions.",
     ]
     assert not history.markdown
     assert [item.value for item in details.markdown] == [
-        "3 out of 3 recent sessions were recorded as guarded. "
-        "This was one detail that supported the AI’s match.",
+        "From 2026-09-28 to 2026-10-11, recorded sessions included 0 calm, 3 guarded, 0 showing distress, 0 unclear.",
     ]
     assert [item.value for item in details.caption] == [
         "These observations describe recorded interactions and cannot diagnose your child.",
@@ -240,12 +242,12 @@ def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
     parent = wellbeing_card(at)
     assert not parent.metric and not parent.dataframe and not parent.get("plotly_chart")
     summary = " ".join(item.value for item in parent.markdown)
-    assert "Calm and reflective" in summary and "Guarded responses" in summary
-    assert "The overall trend showed more signs that your child may need support." in summary
-    assert "This describes how your child responded in the latest period" in summary
-    assert text.count("3 out of 3 recent sessions were recorded as guarded") == 1
-    assert text.count("At the next quiet moment, keep the conversation low-pressure.") == 1
-    assert text.count("What would you like me to understand about how that felt?") == 1
+    assert "Recorded emotional observations" in summary
+    assert "There is not enough comparable recorded evidence to describe a change." in summary
+    assert text.count("0 calm, 3 guarded, 0 showing distress, 0 unclear") == 1
+    assert "This was one detail that supported the AI" not in text
+    assert text.count("Choose a quiet moment and listen at your child's pace.") == 1
+    assert text.count("How have things felt online lately?") == 1
     assert "contribution" not in summary.lower()
 
 
@@ -257,9 +259,26 @@ def test_emotional_pattern_page_with_no_sessions(temp_db, monkeypatch):
     assert not at.get("plotly_chart")
     text = visible_main_text(at)
     assert "Not enough information yet" in text
-    assert "More recorded sessions are needed" in text
+    assert "There is not enough comparable recorded evidence" in text
     assert "How have things felt online lately?" in text
-    assert "The explanation will appear once there are enough recorded sessions." in text
+    assert "There are too few recorded sessions for a specific interpretation." in text
+
+
+def test_emotional_page_scopes_a_source_sensitive_match(temp_db, monkeypatch):
+    sessions = services.demo_sessions().iloc[:4].copy()
+    sessions["child_id"] = "source-sensitive-fixture"
+    sessions["timestamp"] = pd.date_range("2026-07-01", periods=4, tz="UTC")
+    sessions["emotional_state"] = "calm"
+    sessions["dialogue_turns"] = 5
+    sessions["self_regulation_shown"] = False
+    monkeypatch.setattr(services, "demo_sessions", lambda: sessions)
+    page = run_page()
+    text = visible_main_text(page)
+    assert "Recorded emotional observations" in text
+    assert "Conversations averaged 5.0 turns" in text
+    assert "limited evidence for a specific emotional interpretation" in text
+    assert "Choose a quiet moment" in text
+    assert "Model match supported by recorded calm responses" not in text
 
 
 def test_emotional_pattern_page_has_no_upload_label_or_contract_notice(child_with_sessions):
@@ -482,7 +501,7 @@ def test_function2_failure_leaves_function1_page_working(child_with_sessions, tm
     at = run_page()
     main = html_of(at, at.main)
     assert F1_ERROR not in main
-    assert "**Calm and reflective**" in [item.value for item in wellbeing_card(at).markdown]
+    assert "**Model match supported by recorded calm responses**" in [item.value for item in wellbeing_card(at).markdown]
     assert F2_ERROR not in main
 
 
