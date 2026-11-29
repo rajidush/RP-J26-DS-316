@@ -1,0 +1,13 @@
+{
+  "window_days":14,"minimum_sessions":3,"cutoff_days":7,"horizon_days":28,
+  "temporary_grace_days":14,"minimum_history_windows":3,"minimum_history_sessions":12,
+  "maximum_history_gap":2,"threshold":0.35,"guard_threshold":0.28,
+  "recovery_threshold":0.20,"recovery_windows":2,"maximum_freeze_windows":4,
+  "minimum_recall_gain":0.05,"maximum_stable_increase":0.03,
+  "maximum_temporary_increase":0.05,"maximum_delay_increase_days":7,
+  "minimum_assessable_coverage":0.80,"minimum_contamination_reduction":0.05,
+  "maximum_adaptation_loss":0.05,"maximum_recovery_loss":0.05,
+  "precision_half_width":0.045,"minimum_fresh_children":240,"maximum_fresh_children":480,
+  "bootstrap_seed":6101,"bootstrap_resamples":5000,"development_seed":6102,
+  "calibration_seed":6103,"fresh_seed":202612061
+}
