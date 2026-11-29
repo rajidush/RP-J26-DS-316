@@ -1,0 +1,146 @@
+{
+  "config": {
+    "children": 480,
+    "seed": 202612091,
+    "perturbation_seed": 202612092,
+    "bootstrap_seed": 202612093,
+    "bootstrap_resamples": 5000,
+    "familywise_alpha": 0.05,
+    "primary_comparisons": 4,
+    "cutoffs": [
+      56,
+      84,
+      112
+    ],
+    "numeric_tolerance": 1e-12,
+    "minimum_supported_retention": 0.7,
+    "minimum_facts_retention": 0.9,
+    "minimum_unsupported_reduction": 0.05,
+    "minimum_supported_yield_gain": 0.1,
+    "minimum_retention_gain": 0.05,
+    "maximum_e3_risk_increase": 0.01,
+    "maximum_e1_risk_increase": 0.02,
+    "representative_p95_ms": 500,
+    "baseline": "084c2fcbdc5032433f178556127839323c695edd",
+    "adoption": "e599b70007a9142c1202f6a6a152eb5f1465f923",
+    "arms": [
+      "M0",
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "question_domains": [
+      "clustering",
+      "assignment_stability",
+      "temporal_T0",
+      "exact_XAI",
+      "supported_reporting",
+      "facts_and_guidance",
+      "desktop_resources",
+      "deployment_limits"
+    ],
+    "subgroups": [
+      "generator",
+      "scenario",
+      "count_band",
+      "cluster",
+      "sparse",
+      "source",
+      "mixed",
+      "history"
+    ],
+    "episode_rule": "Step04 T0 policy, weekly cutoffs, 28-day onset match, 14-day temporary grace",
+    "runtime_rule": "Step08 dense and duration workloads, three warmups, interleaved 36 representative pairs and 12 stress pairs",
+    "custody": "Single-operator, chronological source lock before fresh generation. No independent custodian."
+  },
+  "head": "0f820892614a6ce299c3a30ea4beb2df8c5c368a",
+  "generator": {
+    "baseline_head": "084c2fcbdc5032433f178556127839323c695edd",
+    "pilot_seed": 202611291,
+    "evaluation_seed": 202611292,
+    "perturbation_seed": 202611293,
+    "bootstrap_seed": 202611294,
+    "matched_seed": 202611295,
+    "pilot_children": 80,
+    "minimum_evaluation_children": 240,
+    "maximum_evaluation_children": 480,
+    "target_half_width": 0.04,
+    "days": 112,
+    "window_lengths": [
+      7,
+      14,
+      28
+    ],
+    "min_sessions": 3,
+    "bootstrap_resamples": 5000,
+    "replay_interval_days": 7,
+    "event_horizon_days": 28,
+    "near_boundary_pilot_quantile": 0.2,
+    "large_turn_probe": 12,
+    "noise_rates": {
+      "A": 0.12,
+      "B": 0.19
+    },
+    "future_calibration": {
+      "status": "not_generated",
+      "disjoint_namespace": "F1-calibration",
+      "seed": null
+    },
+    "step09": {
+      "status": "not_generated",
+      "disjoint_namespace": "F1-step09",
+      "seed": null,
+      "custody": "Assign a separate custodian after candidate and scoring configuration lock. Use fresh seeds and an independently authored mechanism variant where feasible."
+    }
+  },
+  "E3": {
+    "arm": "E3",
+    "minimum": 4,
+    "share": 0.5
+  },
+  "source_sha256": {
+    "component4_profiling_xai/experiments/function01_step02/benchmark.py": "eb6a4fe9900b60f2073c82e50f92805135e7ca42301a285bc300755a15955478",
+    "component4_profiling_xai/experiments/function01_step02/evaluate.py": "95badaa396955e40c0c6723dab5c165739cd6014078d084f835410ffc76565ae",
+    "component4_profiling_xai/experiments/function01_step02/run.py": "cc2544912160f5f38ed7df278b4aa6e72881fdcbf92c94bb24d28724164ea0d4",
+    "component4_profiling_xai/experiments/function01_step02/test_step02.py": "9fd6f1f645afa5172109c3c7e609d415c02e0ea5775745164cd9ff8ae28054c0",
+    "component4_profiling_xai/experiments/function01_step04/run.py": "0e1fbf85917d637a85c5b1822b8c6b43c874a19ad53ece9aa251eff7dbbe1ea4",
+    "component4_profiling_xai/experiments/function01_step04/temporal.py": "fd2a6557bc05bfb5aba59b1075c1ae91694eb46c2594bedb742b725207dc0600",
+    "component4_profiling_xai/experiments/function01_step04/test_step04.py": "202a120abafa8bd0e8bcf157dfe585b8dc668c5440fd85536ede35e1a07ce628",
+    "component4_profiling_xai/experiments/function01_step07/diagnostics.py": "1d56cafdd4071138d079c4fddcfe21bf1e7fe8745658261951fc9e8316cffb43",
+    "component4_profiling_xai/experiments/function01_step07/evidence.py": "39ccc5efd5d285950dda7f94af6893802aa813806aa98a386f96f27bd3e8683c",
+    "component4_profiling_xai/experiments/function01_step07/run.py": "bd4a6767cbebbfcbd16c7d718455ac90232d22ee5bb94fe49b3b890886ba45a2",
+    "component4_profiling_xai/experiments/function01_step07/test_step07.py": "1b0eb498101f8ed23b882ee9ddd4a1be6a41228feefcf1808a61fc4082fbfb02",
+    "component4_profiling_xai/experiments/function01_step07b/production_replay.py": "eb1312fbc5e2527a778ae2ebc4be0d7b5e470378a197e2e20c036829c2619531",
+    "component4_profiling_xai/experiments/function01_step07b/refinement.py": "baa1de353c013fca1f95c5a38844af15ed36f2ca6ca2c9a7af48fb4b83b550ba",
+    "component4_profiling_xai/experiments/function01_step07b/run.py": "b3c34bd55b304bbbb388e83fe491561b148c9be892971dabc64b3a0af8d50585",
+    "component4_profiling_xai/experiments/function01_step07b/test_step07b.py": "9a5c5699d771e7437cf29628b5fd5ff61755662eee99107d9031878678176921",
+    "component4_profiling_xai/experiments/function01_step08/benchmark.py": "7504b32042bc644e7c14a91890a118c90bc1174de49e4c6ef5adf99f40654b75",
+    "component4_profiling_xai/experiments/function01_step08/diagnostics.py": "42766b914fc8adad2a7088c46d06d2370c6ad82f012de247ba93d6f5502fa1c4",
+    "component4_profiling_xai/experiments/function01_step08/evaluate.py": "c1ef31ef6064e184cbf1b951a961a82176e0d747978c321e6781ea7de8e6bff1",
+    "component4_profiling_xai/experiments/function01_step08/integrity.py": "61802de73dcd3dc73900f81fc33d4ceac1488049d3e20a4a23b3bc2b33430b68",
+    "component4_profiling_xai/experiments/function01_step08/test_step08.py": "f4b976bb12fb4942957ef4f7f7a9e8bd0ae91ab1cdcaac1069c07bc2d63bc275",
+    "component4_profiling_xai/experiments/function01_step09/audit.py": "2519925703bd1333f17b148b2d27213962f62f4b13a4f8d25b1c155ac368da5b",
+    "component4_profiling_xai/experiments/function01_step09/evaluate.py": "8b1948d4e43d186cd9b8c96524eafe216ed1393dc31a57bb9564ebc5383d5651",
+    "component4_profiling_xai/experiments/function01_step09/protocol.json": "00b53da374a126fe4fc64a43a4df5d287da710d024f55b95b80b5382e92b04cb",
+    "component4_profiling_xai/experiments/function01_step09/secondary.py": "81e0b7045484e7518b529485af879438e35d4982c716d3fcec0135c0a825e112",
+    "component4_profiling_xai/src/emotional_pattern.py": "29350bdeefdcbf145ebbf9f0b9914e516e1601be572c339743c428a6d2d6c7a1",
+    "ui/dashboard_pages/emotional_pattern.py": "375342eac7ad925bc1ba308910f6b60373bdd4128aedffc6090e18d3d503a751",
+    "ui/emotional_evidence.py": "9bb7118f081a05329fc2c954be61ea621fd0b0144d15019334520f1d4bf41e15",
+    "ui/overview_summary.py": "f306c958b3c082cf2f4555731cb2403752d97de46318d9147a2d394b3969fd7d",
+    "ui/parent_guidance_view.py": "e7ac89cdf215f3bbf27ce9daeef30ed82a88f65702d644b3663927b2945dcd62",
+    "ui/services.py": "9943dd2ea5e5cf087628bbb79394060b3f4662dca2f0e7500cf64b240f8b235d"
+  },
+  "initial_audit_sha256": "9a00888912cce4753980237854c2b9cff45501bc0f908fbb8cbfbbe6553240a0",
+  "historical_object_search_sha256": "f4c7f20370dd660a7792c8ab0cfafa9f48ce6a71a070ef813f9e07e7537548a3",
+  "projected_supportable": 506.0,
+  "projected_retention_gain": {
+    "mean": 0.1976284584980237,
+    "ci95": [
+      0.14624277896017027,
+      0.25
+    ],
+    "children": 161
+  },
+  "projected_unsupported_gain_sd": 0.3139407744398312,
+  "projected_zero_event_upper": 0.009087677327098032
+}
