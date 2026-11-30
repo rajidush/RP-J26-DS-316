@@ -17,7 +17,8 @@
       "description": "Non-identifying context only - no raw image/video is ever passed downstream",
       "properties": {
         "app_or_window": { "type": "string" },
-        "duration_visible_ms": { "type": "integer" }
+        "duration_visible_ms": { "type": "integer" },
+        "category": { "type": "string", "enum": ["violence", "adult_content"], "description": "Which Component 1 model triggered: violence -> risk_category violence; adult_content -> risk_category explicit_visual. Optional." }
       }
     }
   }

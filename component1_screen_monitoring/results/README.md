@@ -24,7 +24,8 @@ frames (`01_rlvs_finetune/splits.csv`, seed 42).
 | [`03_screen_eval_pretrained/`](03_screen_eval_pretrained/) | Screen-style test set, whole screen vs region tiles (`src/eval_screens.py`) — **folder name is historical: the model was V1, not P** | 2026-10-14 | **V1** (the file's `model_dir`) | screen test: 416 composites + 104 pages | full frame recall 0.019 / F1 0.038; tiles recall 0.361 / F1 0.503, 15 false alarms / 312 safe; inference 46.0 ms full, 202.5 ms tiles (median, live frames) | `screen_eval.md` |
 | [`04_screen_finetune/`](04_screen_finetune/) | Screen fine-tuning (§15), sweep of 3 runs; leakage check of the training set | 2026-10-20 | P → **V2** (u4_lr3e-5: last 4 blocks, lr 3e-5, 3 epochs) | 6181 screen train images + RLVS train frames (40 % of each epoch); screen val 1078 | screen val @0.5: P 0.895 / R 0.693 / F1 0.781, RLVS val acc 0.9922; max-F1 threshold 0.25 (F1 0.816); leakage check: all 15 checks pass | `screen_finetune_sweep.md` |
 | [`05_model_comparison/`](05_model_comparison/) | P vs V1 vs V2 on the screen test set + RLVS test, and the deployment decision (`src/compare_models.py`) | 2026-10-21 | P, V1, V2 @0.5 (V2 @0.25 for reference) | screen test (520) + clean subset (242); RLVS test 1661 | whole screen @0.5, recall (full set): P 0.010, V1 0.019, V2 0.548; tiles: P 0.337, V1 0.361, V2 0.880; RLVS test acc P 0.9964, V1 0.9910, V2 0.9928. Pre-set tiles-vs-tiles rule rejected V2 + tiles (FPR 0.189 > 2× V1's 0.048). **Deployed: V2 whole screen (default mode)** — vs V1 + tiles: recall 0.548 vs 0.361 (full), 0.508 vs 0.230 (clean), FPR 1.93× / 1.44×, 4.7× faster; V2 + tiles = strict mode | `model_comparison.md` |
-| [`function2/`](function2/) | Function 2 (response overlay): end-to-end latency, test output | — | — | — | empty on this branch — `e2e_latency.json` and `pytest_output.txt` live on the Function 2 branch | — |
+| [`06_adult_false_alarms/`](06_adult_false_alarms/) | False alarms of the adult content model on SAFE screens only (`src/eval_adult_safe.py`) | 2026-11-30 | `Falconsai/nsfw_image_detection` (pretrained, no training), whole screen | the 312 safe screens of the screen test set (104 scraped pages + 208 non-violence composites); no adult images | **0 / 312 false alarms at 0.5 and at 0.8** (rate 0.0 %; highest P(nsfw) 0.0111, median 0.0003); 59.4 ms mean / 57.0 ms median per check (Apple M1, mps) | `adult_false_alarms.csv` |
+| [`function2/`](function2/) | Function 2 (response overlay): end-to-end latency (`run_monitor.py --respond`), test output | 2026-10-14 | V1 (`config.MODEL_DIR` then), strategy `tiles+motion` | 2 mock + 4 live overlay appearances; 106 tests | capture → overlay visible: mock blur 275.4 ms, mock block 41.1 ms; the 4 live records have confidence 0.0034–0.005, i.e. a forced test setting, not real detections; 106 passed | `e2e_latency.json` |
 
 ## What is in each folder
 
@@ -49,7 +50,14 @@ frames (`01_rlvs_finetune/splits.csv`, seed 42).
   `eval_screens.py` runs it reads: `P_t0.50_*` (P), `A_t0.50_*` (= V1) and
   `B_t0.50_*` / `B_t0.25_*` (= V2) — the A/B file names are from the first version
   of the report and are kept unchanged.
-- **function2** — reserved for Function 2 results.
+- **06_adult_false_alarms** — `adult_false_alarms.csv` (one row per threshold × source:
+  safe screens, false alarms, rate, max P(nsfw), ms per check),
+  `adult_false_alarms_predictions.csv` (P(nsfw) and flags per image) and
+  `adult_false_alarms.json` (model, labels, device, machine, command). Only false
+  alarms were measured: no adult images exist in the project, so recall is unknown.
+  With 0 / 312, the 95 % upper bound on the false-alarm rate is about 1 % (rule of
+  three, 3/312).
+- **function2** — `e2e_latency.json` (one record per overlay appearance: frame captured → payload → overlay visible; `config.E2E_LATENCY_JSON` appends here) and `pytest_output.txt` (Function 2 branch test run, 106 passed). Merged from `main` (Function 2 branch).
 
 ## Caveats
 
