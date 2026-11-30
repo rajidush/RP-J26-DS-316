@@ -20,6 +20,8 @@ Pillow>=10.3.0            # image I/O and basic processing
 torch>=2.2.0
 torchvision>=0.17.0
 transformers>=4.40.0,<5   # fine-tuned checkpoint saved with 4.57; 5.x breaks loading
+                          # also loads the adult content model Falconsai/nsfw_image_detection
+                          # (AutoImageProcessor / AutoModelForImageClassification; HF cache, no extra package)
 # onnxruntime>=1.18.0     # uncomment if using ONNX export
 
 # Data handling

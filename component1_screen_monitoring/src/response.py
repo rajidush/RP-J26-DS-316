@@ -60,9 +60,14 @@ def _epoch(iso: str) -> float:
     return datetime.fromisoformat(iso).timestamp()
 
 
+def _category(payload: dict) -> str:
+    """Which model triggered: context_metadata.category, else the risk_category."""
+    return (payload.get("context_metadata") or {}).get("category") or payload["risk_category"]
+
+
 def _caption(payload: dict) -> str:
     return (f"Potentially harmful content detected\n"
-            f"({payload['risk_category']}, confidence {payload['confidence_score']:.2f})")
+            f"({_category(payload)}, confidence {payload['confidence_score']:.2f})")
 
 
 # ---------------------------------------------------------------------------
@@ -84,6 +89,7 @@ class E2ELatencyLog:
     def start(self, payload: dict, action: str, captured_at: str, emitted_at: float) -> dict:
         rec = {"session_id": payload["session_id"], "action": action,
                "risk_category": payload["risk_category"],
+               "category": _category(payload),
                "confidence_score": payload["confidence_score"],
                "source": self.source, "strategy": self.strategy,
                "frame_captured_at": captured_at, "payload_emitted_at": _iso(emitted_at),
@@ -337,15 +343,22 @@ MOCK_SCRIPT: list[tuple[str, float] | None] = [
     None, None, None, None,     # 2 clear frames reached, but hidden only once 5 s since last flag
     None, None,
     ("violence", 0.92),         # ≥ BLOCK_THRESHOLD → block
-    ("explicit_visual", 0.88),  # always block; hold extended
+    ("explicit_visual", 0.88),  # adult content: always block; hold extended
     None, None, None, None,     # hides ≥ 5 s after the last flag
     None, None, None,
 ]
 
 
+#: risk_category → context_metadata.category, as component1.build_payload emits it.
+_MOCK_DETECTOR_CATEGORY = {"violence": "violence", "explicit_visual": "adult_content"}
+
+
 def mock_payload(category: str, confidence: float, session_id: str,
                  timestamp: str | None = None) -> dict:
-    """A schema-valid TriggerPayload for the mock demo."""
+    """A schema-valid TriggerPayload for the mock demo (*category* = risk_category)."""
+    metadata = {"duration_visible_ms": 0}
+    if category in _MOCK_DETECTOR_CATEGORY:
+        metadata["category"] = _MOCK_DETECTOR_CATEGORY[category]
     return {
         "session_id": session_id,
         "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
@@ -353,7 +366,7 @@ def mock_payload(category: str, confidence: float, session_id: str,
         "content_type": "image",
         "risk_category": category,
         "confidence_score": confidence,
-        "context_metadata": {"duration_visible_ms": 0},
+        "context_metadata": metadata,
     }
 
 
