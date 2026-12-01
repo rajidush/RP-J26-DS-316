@@ -1,0 +1,23 @@
+{
+  "window_days": 14,
+  "cutoff_days": 7,
+  "horizon_days": 28,
+  "temporary_grace_days": 14,
+  "minimum_sessions": 3,
+  "development_seed": 4101,
+  "fresh_seed": 202612041,
+  "bootstrap_seed": 4102,
+  "bootstrap_resamples": 5000,
+  "precision_half_width": 0.06,
+  "minimum_fresh_children": 240,
+  "maximum_fresh_children": 480,
+  "temporary_improvement": 0.10,
+  "sustained_noninferiority": 0.05,
+  "stable_false_increase": 0.03,
+  "assessable_coverage": 0.80,
+  "max_median_delay_increase_days": 7,
+  "thresholds": [0.30, 0.40],
+  "recovery_threshold": 0.20,
+  "minimum_direction_cosine": 0.50,
+  "methods": ["tv", "js", "max_share"]
+}

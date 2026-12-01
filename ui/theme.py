@@ -364,6 +364,25 @@ def pattern_timeline_figure(timeline, labels=None):
     return _base_layout(fig, height=420)
 
 
+def recorded_emotion_history_figure(history):
+    """Show observed label shares in the existing Function 01 history chart."""
+    fig = go.Figure()
+    labels = ("Calm", "Guarded", "Showing distress", "Unclear")
+    totals = [sum(window["counts"]) for window in history]
+    for index, label in enumerate(labels):
+        counts = [window["counts"][index] for window in history]
+        fig.add_trace(go.Scatter(
+            x=[window["date"] for window in history],
+            y=[count / total for count, total in zip(counts, totals)],
+            mode="markers", name=label,
+            customdata=list(zip(counts, totals)),
+            hovertemplate="%{x}<br>%{customdata[0]} of %{customdata[1]} sessions<extra>%{fullData.name}</extra>",
+        ))
+    fig.update_xaxes(type="date", tickformat="%Y-%m-%d")
+    fig.update_yaxes(tickformat=".0%", range=[-0.03, 1.03], title="Share of recorded sessions")
+    return _base_layout(fig, height=420)
+
+
 def bar_figure(counts, colors, height=300):
     """Vertical bar chart of {category: count}, one colour per category."""
     labels = list(counts)

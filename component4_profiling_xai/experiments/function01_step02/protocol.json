@@ -1,0 +1,23 @@
+{
+  "baseline_head": "084c2fcbdc5032433f178556127839323c695edd",
+  "pilot_seed": 202611291,
+  "evaluation_seed": 202611292,
+  "perturbation_seed": 202611293,
+  "bootstrap_seed": 202611294,
+  "matched_seed": 202611295,
+  "pilot_children": 80,
+  "minimum_evaluation_children": 240,
+  "maximum_evaluation_children": 480,
+  "target_half_width": 0.04,
+  "days": 112,
+  "window_lengths": [7, 14, 28],
+  "min_sessions": 3,
+  "bootstrap_resamples": 5000,
+  "replay_interval_days": 7,
+  "event_horizon_days": 28,
+  "near_boundary_pilot_quantile": 0.2,
+  "large_turn_probe": 12,
+  "noise_rates": {"A": 0.12, "B": 0.19},
+  "future_calibration": {"status": "not_generated", "disjoint_namespace": "F1-calibration", "seed": null},
+  "step09": {"status": "not_generated", "disjoint_namespace": "F1-step09", "seed": null, "custody": "Assign a separate custodian after candidate and scoring configuration lock. Use fresh seeds and an independently authored mechanism variant where feasible."}
+}

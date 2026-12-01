@@ -1,0 +1,8 @@
+{
+  "development_seed":7201,"calibration_seed":7202,"fresh_seed":202612072,
+  "bootstrap_seed":7203,"bootstrap_resamples":5000,"fresh_min":240,"fresh_max":480,
+  "precision":0.045,"minimum_primary_gain":0.05,"additional_supported_explanation_gain":0.10,
+  "maximum_e1_risk_increase":0.02,"maximum_e3_risk_increase":0.01,
+  "minimum_facts_retention":0.90,"minimum_supported_explanation_retention":0.70,
+  "minimum_retention_gain":0.05,"atol":1e-12,"overhead_median_ms":5,"desktop_report_p95_ms":500
+}

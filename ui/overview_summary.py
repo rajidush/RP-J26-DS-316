@@ -2,8 +2,7 @@
 
 from dataclasses import dataclass
 
-from ui import child_selection, services
-from ui.parent_guidance_view import emotional_change_view, parent_guidance_view
+from ui import child_selection, emotional_evidence
 
 
 @dataclass(frozen=True)
@@ -15,24 +14,15 @@ class Summary:
 
 
 def emotional_summary(sessions, child):
-    report = services.emotional_pattern_report(sessions, child)
-    if not report["enough_data"]:
-        return Summary("There are too few fictional sessions to describe an emotional pattern.")
-
-    guidance = parent_guidance_view(report)
-    change = emotional_change_view(report, guidance)
-    pattern = (report.get("xai") or {}).get("pattern") or {}
-    period = pattern.get("analysis_period") or {}
-    start = period.get("start") or report.get("current_since")
-    end = period.get("end")
+    _, view, (start, end), _ = emotional_evidence.parent_report(sessions, child)
     recorded_period = f"Assessment period: {start} to {end}" if start and end and start != end else ""
     if not recorded_period and start:
         recorded_period = f"{'Period started' if not end else 'Assessment date'}: {start}"
     return Summary(
-        guidance["pattern"],
+        view["label"],
         recorded_period,
-        change["trend_summary"] if change["status"] != "Insufficient Data" else "",
-        guidance["recommendation"] if guidance["observations"] else "",
+        view["temporal"],
+        view["guidance"],
     )
 
 

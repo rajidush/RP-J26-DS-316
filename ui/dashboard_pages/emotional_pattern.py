@@ -1,12 +1,6 @@
 import streamlit as st
 
-from ui import child_selection, services, theme
-from ui.parent_guidance_view import (
-    PARENT_PATTERN_LABELS,
-    emotional_change_view,
-    parent_guidance_view,
-    parent_xai_view,
-)
+from ui import child_selection, emotional_evidence, services, theme
 
 MODEL_UNAVAILABLE = "The emotional wellbeing summary is temporarily unavailable."
 
@@ -36,7 +30,9 @@ if not source["child_ids"]:
 child = st.selectbox("Select Child", source["child_ids"], key=child_selection.F1_DEMO_CHILD)
 
 try:
-    report = services.emotional_pattern_report(services.sessions_for_child(source, child), child)
+    report, view, period, history = emotional_evidence.parent_report(
+        services.sessions_for_child(source, child), child
+    )
 except services.ModelUnavailableError:
     show_model_error()
 except (ImportError, OSError, ValueError, RuntimeError) as error:
@@ -46,43 +42,31 @@ except (ImportError, OSError, ValueError, RuntimeError) as error:
 
 min_sessions = theme.plural(report["min_sessions"], "session")
 
-guidance = parent_guidance_view(report)
-change = emotional_change_view(report, guidance)
-ai = parent_xai_view(report)
-if not report["enough_data"]:
-    pattern_note = "There are too few recorded sessions to describe a pattern yet."
-elif report["current_since"]:
-    pattern_note = "This describes how your child responded in the latest period with enough sessions."
-else:
-    pattern_note = "This describes how your child responded across the sessions recorded so far."
-
 with theme.card("emotional-wellbeing", "Your Child's Emotional Wellbeing"):
     st.markdown("#### Current Emotional Pattern")
-    st.markdown(f"**{guidance['pattern']}**")
-    st.write(pattern_note)
+    st.markdown(f"**{view['label']}**")
+    if period[0]:
+        st.caption(f"Recorded period {period[0]} to {period[1]}")
 
     st.markdown("#### Has Anything Changed?")
-    st.write(" ".join(filter(None, (change["change"], change["trend_summary"]))))
+    st.write(view["temporal"])
 
     st.markdown("#### What Can You Do?")
-    recommendation = guidance["recommendation"]
-    if guidance["timing"]:
-        recommendation = f"{guidance['timing']}, {recommendation[0].lower()}{recommendation[1:]}"
-    st.write(recommendation)
+    st.write(view["guidance"])
 
     st.markdown("#### Try Asking")
-    st.write(f"“{guidance['question']}”")
+    st.write(f"“{view['question']}”")
 
 
 with st.expander("View Emotional History", expanded=False, icon=":material/timeline:"):
-    if report["timeline"]:
-        st.plotly_chart(theme.pattern_timeline_figure(report["timeline"], labels=PARENT_PATTERN_LABELS),
+    if history:
+        st.plotly_chart(theme.recorded_emotion_history_figure(history),
                         config=theme.PLOTLY_CONFIG, width="stretch")
-        st.caption(change["history_summary"])
+        st.caption("Each point shows the share of a recorded label in a two-week period with enough sessions.")
     else:
         st.write(f"The chart will appear when a two-week period has at least {min_sessions}.")
 
 with st.expander("Why Did the AI Identify This Pattern?", expanded=False,
                  icon=":material/lightbulb:"):
-    st.write(ai["explanation"])
+    st.write(view["observation"])
     st.caption("These observations describe recorded interactions and cannot diagnose your child.")

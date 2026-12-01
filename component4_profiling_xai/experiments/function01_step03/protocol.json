@@ -1,0 +1,19 @@
+{
+  "development_seeds": [42, 0, 7],
+  "fold_seed": 316,
+  "fresh_seed": 202611303,
+  "perturbation_seed": 202611304,
+  "bootstrap_seed": 202611305,
+  "bootstrap_resamples": 5000,
+  "smoothing": 0.5,
+  "smoothing_sensitivity": [0.25, 1.0],
+  "primary_perturbation": "relabel",
+  "minimum_improvement": 0.05,
+  "maximum_coverage_loss": 0.05,
+  "maximum_generator_flip_regression": 0.05,
+  "maximum_generator_concentration": 0.85,
+  "minimum_pooled_cluster_share": 0.02,
+  "precision_half_width": 0.035,
+  "minimum_fresh_children": 240,
+  "maximum_fresh_children": 480
+}

@@ -1,0 +1,19 @@
+{
+  "development_seed": 8101,
+  "confirmatory_seed": 8203,
+  "bootstrap_seed": 8202,
+  "warmups_per_arm": 3,
+  "development_pairs": 8,
+  "confirmatory_pairs": 36,
+  "stress_pairs": 12,
+  "block_size": 4,
+  "bootstrap_draws": 5000,
+  "primary": "duration-100",
+  "minimum_median_reduction": 0.15,
+  "minimum_ci_reduction": 0,
+  "p95_max_increase_fraction": 0.10,
+  "p95_noise_allowance_ms": 10,
+  "p95_limit_ms": 500,
+  "max_traced_memory_increase_bytes": 65536,
+  "numeric_atol": 1e-12
+}
