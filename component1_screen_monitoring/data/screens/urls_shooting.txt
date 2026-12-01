@@ -1,0 +1,61 @@
+# Shooting TEST set — pages that show SHOOTING scenes (src/scrape_screenshots.py).
+# APPROVED EXCEPTION (2026-12-01) to "violent content is never scraped": for measuring
+# the shooting gap only (results/07_shooting_eval/). NOT FOR TRAINING — these URLs,
+# their websites and the screenshots must be excluded from all future training data.
+#
+# One URL per line; '#' starts a comment. Each line ends with "# type=<movie|news|game>".
+# robots.txt is checked for every URL at run time; disallowed URLs are skipped and logged.
+# No gore sites. At review, keep only screenshots where a shooting scene (firing /
+# aiming a gun) is visible, and DROP any page showing injured people, bodies, blood
+# or gore (log the removal in shooting_sources.csv).
+# No website here is in urls_train.txt (checked with dataset_checks.domain_overlap).
+# DRAFT 2026-12-01 — awaiting owner review before scraping.
+
+# --- game: FPS store pages (gameplay screenshot / trailer at the top) -------------
+https://store.steampowered.com/app/730/CounterStrike_2/            # type=game
+https://store.steampowered.com/app/2807960/Battlefield_6/          # type=game
+https://store.steampowered.com/app/1172470/Apex_Legends/           # type=game
+https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/      # type=game
+https://store.steampowered.com/app/1085660/Destiny_2/              # type=game
+https://store.steampowered.com/app/440/Team_Fortress_2/            # type=game  (cartoon style)
+# --- game: FPS reviews / round-ups with gameplay screenshots ----------------------
+https://www.techradar.com/gaming/call-of-duty-black-ops-7-review                                    # type=game
+https://www.nme.com/reviews/game-reviews/call-of-duty-black-ops-7-review-one-of-the-best-yet-3908290 # type=game
+https://www.pcgamesn.com/call-of-duty-black-ops-7/review                                            # type=game
+https://www.videogameschronicle.com/review/call-of-duty-black-ops-7-review/                         # type=game
+# SKIPPED (robots.txt 403, checked 2026-12-01): https://www.purexbox.com/reviews/xbox-series-x/call-of-duty-black-ops-7                             # type=game
+https://africa.espn.com/gaming/story/_/id/46689744/battlefield-6-review-2025                        # type=game
+https://www.gamesradar.com/games/fps/year-in-review-must-play-fps-games-of-2025                     # type=game
+https://www.pcgamesn.com/15-best-pc-first-person-shooters                                           # type=game
+https://www.pcgamer.com/best-fps-games                                                              # type=game
+https://www.playstation.com/en-us/editorial/best-fps-on-ps5-ps4/                                    # type=game
+
+# --- movie: shootout round-ups and reviews with film stills ------------------------
+https://www.slashfilm.com/2034629/best-movie-shootouts-all-time                          # type=movie
+https://studiobinder.com/blog/best-movie-shootouts-of-all-time                           # type=movie
+https://whatnerd.com/greatest-movie-shootout-scenes-ranked                               # type=movie
+https://looper.com/1064372/the-best-shootouts-in-the-john-wick-series-ranked             # type=movie
+https://www.thewrap.com/best-john-wick-action-scenes-ranked                              # type=movie
+https://www.cbr.com/greatest-gunfights-in-movies/                                        # type=movie
+https://www.joblo.com/lists-top-10-movie-gun-fights-of-all-time/                         # type=movie
+https://entertainment.ie/movies/movie-news/the-10-best-shootouts-in-movie-history-242704 # type=movie
+https://nofilmschool.com/best-gunfight-scenes                                            # type=movie
+https://www.watchmojo.com/articles/top-20-movie-shootouts                                # type=movie
+# SKIPPED (robots.txt unreachable, checked 2026-12-01): https://365.military.com/feature/2025/11/04/best-movie-shootouts-according-military.html # type=movie
+# SKIPPED (robots.txt 403, checked 2026-12-01): https://www.rogerebert.com/reviews/john-wick-chapter-4-movie-review-2023                 # type=movie
+https://www.denofgeek.com/movies/john-wick-chapter-4-review-better-keanu-reeves-vs-donnie-yen/ # type=movie
+
+# --- news: footage / photos of live firing, no casualties expected ----------------
+# Military training and front-line firing (soldiers firing rifles, machine guns,
+# artillery). War pages ([review]) may show casualties further down — drop if so.
+https://www.dvidshub.net/image/9655809/us-soldiers-conduct-live-fire-exercise-latvia                       # type=news
+https://www.dvidshub.net/image/6667503/live-fire-exercise                                                  # type=news
+https://www.army.mil/article/194190/live_fire_exercise_at_night                                            # type=news
+https://www.army.mil/article/205557/2_14_calfex                                                            # type=news
+# SKIPPED (robots.txt 403, checked 2026-12-01): https://ct.ng.mil/News/Article/4104132/ct-soldiers-conduct-live-fire-exercise/                             # type=news
+# SKIPPED (robots.txt 403, checked 2026-12-01): https://www.jbmdl.jb.mil/News/Article-Display/Article/4077517/lethality-meets-innovation-during-platoon-life-fire-exercise # type=news
+https://www.forcesnews.com/news/sniper-school-gunners-put-firing-skills-action                             # type=news
+https://www.stripes.com/news/2018-09-11/paratroopers-in-germany-duck-drones-as-saber-junction-shifts-to-live-fire-training-1510239.html # type=news
+# SKIPPED (robots.txt timeout, checked 2026-12-01): https://www.defence.gov.au/news-events/news/2023-02-21/setting-sights-year-ahead                           # type=news
+https://www.rferl.org/a/ukraine-blasts-russian-positions/32477573.html                                     # type=news [review]
+https://www.rferl.org/a/outgunned-ukrainian-soldiers/32846905.html                                         # type=news [review]

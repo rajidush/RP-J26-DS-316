@@ -11,6 +11,19 @@ used for fine-tuning.
 the URL lists and the CSV source logs are in git. Anyone can rebuild the
 dataset with the commands below.
 
+> **Approved exception: shooting TEST set (2026-12-01).** The rule that violent
+> content is never scraped (violent images come only from RLVS frames) has
+> **one** exception, approved by the component owner: `urls_shooting.txt` lists
+> pages that show **shooting** scenes (movie stills, news footage frames,
+> first-person-shooter game screenshots). They are scraped into `shooting_pages/`
+> (log: `shooting_sources.csv`) **only to measure the shooting gap**, i.e. how well
+> the deployed model detects shooting on screen (`results/07_shooting_eval/`).
+> They are **not for training**: these URLs, their websites, the screenshots and
+> the XD-Violence shooting videos used for the shooting composites must never be
+> used to train or tune a model, and future training data must exclude them.
+> There are no gore sites in the list. Any news page showing injured people,
+> bodies, blood or gore is dropped at review, and the removal is logged.
+
 ## Train vs test
 
 There are two strictly separate sets. **The TEST set is frozen**: it is not

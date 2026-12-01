@@ -18,6 +18,14 @@ Etiquette (enforced here)
   logins, no form filling, no link following — only the listed URLs.
 * Only ordinary pages are listed. Violent / graphic content is NEVER scraped;
   violent images come only from data/raw/violence (RLVS frames).
+  ONE approved exception (2026-12-01, approved by the component owner):
+  data/screens/urls_shooting.txt — pages showing SHOOTING scenes (movie stills,
+  news footage frames, first-person-shooter game screenshots), scraped into
+  data/screens/shooting_pages/ for the shooting TEST set only, to measure how well
+  the deployed model detects shooting on screen (results/07_shooting_eval/).
+  NOT for training: these URLs, their websites and the screenshots must never be
+  used to train or tune a model. No gore sites; news pages showing injured
+  people, bodies, blood or gore are dropped at review.
 
 Usage
 -----
