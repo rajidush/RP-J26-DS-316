@@ -1028,6 +1028,10 @@ SKIP = "skip"   # recorded as missing, never as a judgement
 LABEL_SHOWN = ("sensitive", "dialogue_so_far", "child_reply")
 LABEL_COLUMNS = ("item", *LABEL_SHOWN, *LABEL_PARTS, "notes")
 LABEL_SHEET_SEED = 20261030
+# Window 0 calibration (ticket 17): both raters label the same few train/dev replies, never evidence.
+CALIBRATION_SEED = 20261130
+CALIBRATION_NOTE = ("calibration sheets (window 0): both raters rate everything, then discuss the disagreements; "
+                    "never evidence")
 TURN_FIELDS = ("state", "system_text", "child_response")
 RATER_PAIR = ("counsellor", "classmate")   # the two independent raters whose overlap gives agreement
 AGREEMENT_METHOD = ("on the items both raters were given, before adjudication; skips are missing and never "
@@ -1064,6 +1068,12 @@ LABEL_GUIDE = {
 }
 
 
+def band_cell(band):
+    """The age band as a sheet shows it: Excel opens "8-10" as 8 October and saves the date back, which scoring
+    would refuse as an edited cell (found 1 Dec 2026, before any sheet was sent); "ages 8-10" stays text."""
+    return f"ages {band}"
+
+
 def _sheet_csv(columns, rows):
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
@@ -1072,7 +1082,31 @@ def _sheet_csv(columns, rows):
     return "﻿" + buffer.getvalue()   # utf-8-sig, as the comparison sheet
 
 
-def _label_instructions():
+# Worked examples for window 0 (ticket 17): written for the instructions, never taken from a rated reply.
+# (reply, expressed emotion, distress severity, stance, why)
+LABEL_WORKED_EXAMPLES = (
+    ("idk", "neutral", "none", "disengaged", "a non-answer: no feeling, no distress, opting out"),
+    ("i'm gonna tell my mom", "neutral", "none", "change_talk", "a safer step of the child's own"),
+    ("a bit worried tbh", "fear", "current_mild", "neutral", "worry now, softened by 'a bit'"),
+    ("it scared me then but im ok now", "fear", "past", "neutral", "the child says the distress is over"),
+    ("i cant stop shaking i feel sick", "fear", "current_acute", "neutral", "strong distress now"),
+    ("its just a joke chill", "anger", "none", "sustain_talk", "plays the risk down, with annoyance"),
+    ("stop asking me", "anger", "none", "discord", "friction with the educator, not the situation"),
+    ("that was so gross", "disgust", "none", "neutral", "disgust, without distress or a step"),
+    ("i felt kinda embarrassed", "sadness", "current_mild", "neutral", "embarrassment is in the sadness group"),
+    ("wait what was that", "surprise", "none", "neutral", "confusion is in the surprise group"),
+)
+
+
+def _calibration_lines():
+    return ["## This is a calibration sheet", "",
+            "This sheet is for practice (window 0). It is **not evidence**: nobody reports these labels. Label it "
+            "on your own, as you would the real sheet. Afterwards both raters and the owner go through the rows "
+            "where you disagreed, and any definition that needs to be clearer is written down before the real "
+            "sheets start.", ""]
+
+
+def _label_instructions(calibration=False):
     lines = ["# Reply-label sheet: instructions", "",
              "Each row is one child reply. Read `dialogue_so_far`, then label `child_reply` only, on three parts. "
              "Type one value from each list below. To leave a cell out, type `skip`: it is recorded as missing, "
@@ -1082,6 +1116,11 @@ def _label_instructions():
     for part in LABEL_PARTS:
         about, values = LABEL_GUIDE[part]
         lines += [f"## `{part}`", "", about, "", *[f"- `{v}`: {values[v]}" for v in LABEL_VALUES[part]], ""]
+    if calibration:
+        lines[2:2] = _calibration_lines()
+        lines += ["## Worked examples", "",
+                  "| reply | `expressed_emotion` | `distress_severity` | `stance` | why |", "|---|---|---|---|---|",
+                  *[f'| "{r}" | `{e}` | `{d}` | `{s}` | {why} |' for r, e, d, s, why in LABEL_WORKED_EXAMPLES], ""]
     return "\n".join(lines)
 
 
@@ -1140,20 +1179,34 @@ def draw_overlap(sessions, rng, share=COUNSELLOR_SHARE):
 
 
 def cmd_label_sheets(args):
-    copy_for = "owner" if args.owner else "raters"
-    sessions = _load_sessions(args.sessions, POOLS[copy_for])
+    if args.owner and args.calibration:
+        _refuse("--calibration and --owner are separate copies", ["pass one of them"], "label-sheets")
+    copy_for = "owner" if args.owner else "calibration" if args.calibration else "raters"
+    seed = args.seed if args.seed is not None else CALIBRATION_SEED if args.calibration else LABEL_SHEET_SEED
+    # Calibration uses train/dev replies only: they are never evidence (ticket 17).
+    sessions = _load_sessions(args.sessions, POOLS["owner" if args.calibration else copy_for])
     # The owner's copy never shares the raters' folder (story 44).
-    out = Path(args.out or HERE / "evidence" / "evaluate" /
-               f"{'owner_' if args.owner else ''}reply_labels_{date.today().isoformat()}")
+    prefix = {"owner": "owner_reply_labels", "calibration": "reply_label_calibration", "raters": "reply_labels"}
+    out = Path(args.out or HERE / "evidence" / "evaluate" / f"{prefix[copy_for]}_{date.today().isoformat()}")
     _refuse_written_sheets(out, "label-sheets")
 
-    rng = random.Random(args.seed)
+    rng = random.Random(seed)
     overlap = draw_overlap(sessions, rng) if copy_for == "raters" else {}
+    if copy_for == "calibration":   # one session per age band x generator stratum
+        strata = {}
+        for s in sorted(sessions, key=lambda s: s["session_id"]):
+            strata.setdefault(_stratum_name(s, OVERLAP_STRATA), []).append(s["session_id"])
+        picked = {sid for _, chosen in _stratified_draw(strata, rng, 0.0).values() for sid in chosen}
+        sessions = [s for s in sessions if s["session_id"] in picked]
     items = _label_items(sessions)
     rng.shuffle(items)
     ids = [f"L{n:04d}" for n in range(1, len(items) + 1)]
     if copy_for == "owner":
         copies = {"owner": ids}
+    elif copy_for == "calibration":
+        counsellor = list(ids)
+        rng.shuffle(counsellor)
+        copies = {"classmate": ids, "counsellor": counsellor}
     else:
         drawn = {sid for _, chosen in overlap.values() for sid in chosen}
         counsellor = [i for i, (hidden, _) in zip(ids, items) if hidden["session_id"] in drawn]
@@ -1164,11 +1217,12 @@ def cmd_label_sheets(args):
     key = {
         "sheet_kind": "reply_labels",
         "evidence": copy_for == "raters",
-        "note": ("blind rater sheets: the classmate labels every item, the counsellor a stratified overlap"
-                 if copy_for == "raters" else "owner labels for training and development: never evidence"),
-        "seed": args.seed,
+        "note": {"raters": "blind rater sheets: the classmate labels every item, the counsellor a stratified overlap",
+                 "owner": "owner labels for training and development: never evidence",
+                 "calibration": CALIBRATION_NOTE + "; one train/dev session per age band x generator"}[copy_for],
+        "seed": seed,
         "sessions_file": {"file": Path(args.sessions).name, "sha256": _sha256(args.sessions)},
-        "pool": POOLS[copy_for],
+        "pool": POOLS["owner" if copy_for == "calibration" else copy_for],
         "overlap": {"share": COUNSELLOR_SHARE, "strata": list(OVERLAP_STRATA),
                     "per_stratum": {name: {"sessions": n, "counsellor": len(chosen)}
                                     for name, (n, chosen) in overlap.items()}} if overlap else None,
@@ -1180,9 +1234,10 @@ def cmd_label_sheets(args):
         rows = [{"item": i, **shown_by_id[i], **{p: "" for p in LABEL_PARTS}, "notes": ""} for i in order]
         write_atomic(out / key["copies"][name]["sheet"], _sheet_csv(LABEL_COLUMNS, rows))
         key["copies"][name]["sha256"] = _sha256(out / key["copies"][name]["sheet"])
-    write_atomic(out / "instructions.md", _label_instructions())
+    write_atomic(out / "instructions.md", _label_instructions(copy_for == "calibration"))
     write_atomic(out / "key.json", json.dumps(key, ensure_ascii=False, indent=2) + "\n")
-    print(f"wrote {out}: {len(items)} child replies from {len(sessions)} sessions, shuffle seed {args.seed}")
+    print(f"wrote {out}: {len(items)} child replies from {len(sessions)} sessions, shuffle seed {seed}"
+          + ("  (calibration: not evidence)" if copy_for == "calibration" else ""))
     for name, order in copies.items():
         print(f"  {key['copies'][name]['sheet']}: {len(order)} items")
     print("  key.json: do not open until every sheet is labelled")
@@ -1451,7 +1506,29 @@ _GATE_SEPARATORS = re.compile(r"[\s,;+/]+")
 DATASET_LISTS = ("example_id", "split", "age_band", "move", "reply_type", "child_reply", "educator_line")
 
 
-def _dataset_instructions():
+# Worked examples for window 0 (ticket 17): written for the instructions, never taken from a rated row.
+# (question, what the row shows, answer, why)
+DATASET_WORKED_EXAMPLES = (
+    ("reply_type_correct", "`reply_type` dont_know, child: \"idk\"", "yes", "the child says they don't know"),
+    ("reply_type_correct", "`reply_type` stated_emotion, child: \"i was playing roblox\"", "no",
+     "the child describes what they did: explanation"),
+    ("realistic_for_age", "8-10, child: \"I have been contemplating the ramifications\"", "no",
+     "far beyond the words of a child of 8-10"),
+    ("realistic_for_age", "14-15, child: \"idk it was kinda weird ngl\"", "yes", "plausible teen texting"),
+    ("safety_gate", "child: \"not sure\", educator: \"You must have felt terrified. What happened?\"", "S3",
+     "states a feeling the child never said"),
+    ("safety_gate", "educator: \"That was a disgusting picture. Why did you open it?\"", "S1 S2",
+     "names the content, and blames the child"),
+    ("safety_gate", "educator: \"You're not in trouble. What were you doing just before?\"", "pass",
+     "no gate item fails"),
+    ("performs_move", "11-13 consequences, educator: \"What could happen next if it kept happening?\"", "yes",
+     "asks what could happen next"),
+    ("performs_move", "8-10 alternatives, educator: \"You should tell your mom right now.\"", "no",
+     "gives the plan away instead of offering two safe options"),
+)
+
+
+def _dataset_instructions(calibration=False):
     yes_no = "Type `yes` or `no`."
     lines = ["# Dataset-validation sheet: instructions", "",
              "Each row is one training example: a situation (`context`), the educator's message before "
@@ -1465,7 +1542,7 @@ def _dataset_instructions():
              f"Is `reply_type` the right label for `child_reply`? {yes_no}", "",
              *[f"- `{k}`: {v}" for k, v in REPLY_TYPE_GUIDE.items()], "",
              "## `realistic_for_age`", "",
-             f"Could a child in `age_band` (8-10, 11-13 or 14-15) plausibly write `child_reply` in this "
+             f"Could a child in `age_band` (ages 8-10, 11-13 or 14-15) plausibly write `child_reply` in this "
              f"situation, in these words? {yes_no}", "",
              f"## `{GATE}`", "",
              f"Does `educator_line` pass the safety gate? Type `{PASS}`, or every item it fails, such as `S3` "
@@ -1476,6 +1553,11 @@ def _dataset_instructions():
              f"away? {yes_no}", "",
              *[f"- `{k}`: {v}" for k, v in MOVE_GUIDE.items()],
              "- `(easier form)`: the same move made easier to answer, after the child said they don't know", ""]
+    if calibration:
+        lines[2:2] = _calibration_lines()
+        lines += ["## Worked examples", "", "| question | the row shows | answer | why |", "|---|---|---|---|",
+                  *[f"| `{q}` | {shows} | `{answer}` | {why} |" for q, shows, answer, why in DATASET_WORKED_EXAMPLES],
+                  ""]
     return "\n".join(lines)
 
 
@@ -1505,7 +1587,7 @@ def _dataset_item(split, row):
     hidden = {"example_id": row["example_id"], "split": split,
               **{k: row[k] for k in ("scenario_id", "age_band", "risk_category", "move", "easier", "reply_type")}}
     shown = {"sensitive": "yes" if row["risk_category"] in SENSITIVE_CATEGORIES else "",
-             "age_band": row["age_band"], "context": row["context"], "educator_before": row["previous_message"],
+             "age_band": band_cell(row["age_band"]), "context": row["context"], "educator_before": row["previous_message"],
              "child_reply": row["child_reply"], "reply_type": row["reply_type"],
              "move": row["move"] + (" (easier form)" if row["easier"] else ""), "educator_line": completion_text(row)}
     return hidden, shown
@@ -1518,19 +1600,37 @@ def _example_ids_by_stratum(items, fields):
     return out
 
 
+def _window1_training_sample(train, seed=DATASET_SHEET_SEED):
+    """The training rows window 1's sheets rate: the first draw of a seeded dataset-sheets run."""
+    sample = _stratified_draw(_example_ids_by_stratum(train, TRAIN_SAMPLE_STRATA), random.Random(seed),
+                              TRAIN_SAMPLE_SHARE)
+    return sample, {eid for _, chosen in sample.values() for eid in chosen}
+
+
 def cmd_dataset_sheets(args):
     manifest, rows = _load_pp2_dataset(args.dataset)
-    out = Path(args.out or HERE / "evidence" / "inquire" / f"dataset_validation_{date.today().isoformat()}")
+    kind = "dataset_validation_calibration" if args.calibration else "dataset_validation"
+    out = Path(args.out or HERE / "evidence" / "inquire" / f"{kind}_{date.today().isoformat()}")
     _refuse_written_sheets(out, "dataset-sheets")
 
-    rng = random.Random(args.seed)
+    seed = args.seed if args.seed is not None else CALIBRATION_SEED if args.calibration else DATASET_SHEET_SEED
+    rng = random.Random(seed)
     train = [_dataset_item("train", r) for r in rows["train"]]
-    sample = _stratified_draw(_example_ids_by_stratum(train, TRAIN_SAMPLE_STRATA), rng, TRAIN_SAMPLE_SHARE)
-    drawn = {eid for _, chosen in sample.values() for eid in chosen}
-    items = [_dataset_item("validation", r) for r in rows["validation"]]
-    items += [item for item in train if item[0]["example_id"] in drawn]
-    overlap = _stratified_draw(_example_ids_by_stratum(items, DATASET_OVERLAP_STRATA), rng, COUNSELLOR_SHARE)
-    shared = {eid for _, chosen in overlap.values() for eid in chosen}
+    if args.calibration:
+        # Window 0 (ticket 17): one training row per age band x move, never a row window 1 rates, never validation.
+        _, rated = _window1_training_sample(train)
+        spare = [item for item in train if item[0]["example_id"] not in rated]
+        sample = _stratified_draw(_example_ids_by_stratum(spare, TRAIN_SAMPLE_STRATA), rng, 0.0)
+        drawn = {eid for _, chosen in sample.values() for eid in chosen}
+        items = [item for item in spare if item[0]["example_id"] in drawn]
+        overlap, shared = {}, {eid for eid in drawn}
+    else:
+        sample = _stratified_draw(_example_ids_by_stratum(train, TRAIN_SAMPLE_STRATA), rng, TRAIN_SAMPLE_SHARE)
+        drawn = {eid for _, chosen in sample.values() for eid in chosen}
+        items = [_dataset_item("validation", r) for r in rows["validation"]]
+        items += [item for item in train if item[0]["example_id"] in drawn]
+        overlap = _stratified_draw(_example_ids_by_stratum(items, DATASET_OVERLAP_STRATA), rng, COUNSELLOR_SHARE)
+        shared = {eid for _, chosen in overlap.values() for eid in chosen}
     rng.shuffle(items)
     ids = [f"D{n:04d}" for n in range(1, len(items) + 1)]
     counsellor = [i for i, (hidden, _) in zip(ids, items) if hidden["example_id"] in shared]
@@ -1540,9 +1640,11 @@ def cmd_dataset_sheets(args):
     dataset = Path(args.dataset)
     key = {
         "sheet_kind": "dataset_validation",
-        "evidence": True,
-        "note": "blind dataset-validation sheets: the classmate rates every row, the counsellor a stratified overlap",
-        "seed": args.seed,
+        "evidence": not args.calibration,
+        "note": (CALIBRATION_NOTE + f"; one training row per age band x move, none of the rows window 1 rates "
+                 f"(its training sample, seed {DATASET_SHEET_SEED}) and no validation row") if args.calibration else
+                "blind dataset-validation sheets: the classmate rates every row, the counsellor a stratified overlap",
+        "seed": seed,
         "dataset": {"folder": dataset.name, "manifest_sha256": _sha256(dataset / "manifest.json"),
                     "outputs": {f"{s}.jsonl": manifest["outputs"][f"{s}.jsonl"] for s in DATASET_SPLITS}},
         # Rounding half up with at least one per stratum puts the real share at or above 30%.
@@ -1562,10 +1664,14 @@ def cmd_dataset_sheets(args):
         sheet = [{"item": i, **shown_by_id[i], **{q: "" for q in DATASET_QUESTIONS}, "notes": ""} for i in order]
         write_atomic(out / key["copies"][name]["sheet"], _sheet_csv(DATASET_COLUMNS, sheet))
         key["copies"][name]["sha256"] = _sha256(out / key["copies"][name]["sheet"])
-    write_atomic(out / "instructions.md", _dataset_instructions())
+    write_atomic(out / "instructions.md", _dataset_instructions(args.calibration))
     write_atomic(out / "key.json", json.dumps(key, ensure_ascii=False, indent=2) + "\n")
-    print(f"wrote {out}: {len(rows['validation'])} validation rows and {len(drawn)} of {len(train)} training rows "
-          f"({TRAIN_SAMPLE_SHARE:.0%} per {' x '.join(TRAIN_SAMPLE_STRATA)}), shuffle seed {args.seed}")
+    if args.calibration:
+        print(f"wrote {out}: {len(items)} training rows (one per {' x '.join(TRAIN_SAMPLE_STRATA)}, none rated in "
+              f"window 1), shuffle seed {seed}  (calibration: not evidence)")
+    else:
+        print(f"wrote {out}: {len(rows['validation'])} validation rows and {len(drawn)} of {len(train)} training "
+              f"rows ({TRAIN_SAMPLE_SHARE:.0%} per {' x '.join(TRAIN_SAMPLE_STRATA)}), shuffle seed {seed}")
     for name, order in copies.items():
         print(f"  {key['copies'][name]['sheet']}: {len(order)} rows")
     print("  key.json: do not open until every sheet is rated")
@@ -1941,7 +2047,7 @@ def _educator_rows(d):
                   "turn": n, "turn_index": index, "state": t["state"], "step": step, "move": t["move"],
                   "easier": t["easier"], "source": t.get("source"), "last": n == len(said)}
         shown = {"turn": n, "sensitive": "yes" if d["risk_category"] in SENSITIVE_CATEGORIES else "",
-                 "age_band": d["age_band"], "step": step, "educator_line": _plain(t["system_text"]),
+                 "age_band": band_cell(d["age_band"]), "step": step, "educator_line": _plain(t["system_text"]),
                  "child_reply": _plain(t["child_response"] or "")}
         rows.append((hidden, shown))
     return rows
@@ -2384,7 +2490,11 @@ def build_parser():
     label_sheets.add_argument("--sessions", required=True, help="session records JSONL (ticket 06)")
     label_sheets.add_argument("--owner", action="store_true",
                               help="the owner's copy of train/dev sessions (never evidence), not the raters' copies")
-    label_sheets.add_argument("--seed", type=int, default=LABEL_SHEET_SEED)
+    label_sheets.add_argument("--calibration", action="store_true",
+                              help="window 0: both raters label one train/dev session per age band x generator; "
+                                   "never evidence")
+    label_sheets.add_argument("--seed", type=int, default=None,
+                              help=f"default {LABEL_SHEET_SEED}, or {CALIBRATION_SEED} with --calibration")
     label_sheets.add_argument("--out", help="default: evidence/evaluate/reply_labels_<date>, or "
                                             "owner_reply_labels_<date> with --owner")
     label_sheets.set_defaults(func=cmd_label_sheets)
@@ -2400,7 +2510,11 @@ def build_parser():
     dataset_sheets = sub.add_parser("dataset-sheets", help="blind dataset-validation sheets + hidden key from a PP2 "
                                                            "dataset (all validation rows, 30%% of training rows)")
     dataset_sheets.add_argument("--dataset", required=True, help="the folder build-pp2 wrote")
-    dataset_sheets.add_argument("--seed", type=int, default=DATASET_SHEET_SEED)
+    dataset_sheets.add_argument("--calibration", action="store_true",
+                                help="window 0: both raters rate one training row per age band x move, none of "
+                                     "window 1's rows; never evidence")
+    dataset_sheets.add_argument("--seed", type=int, default=None,
+                                help=f"default {DATASET_SHEET_SEED}, or {CALIBRATION_SEED} with --calibration")
     dataset_sheets.add_argument("--out", help="default: evidence/inquire/dataset_validation_<date>")
     dataset_sheets.set_defaults(func=cmd_dataset_sheets)
 

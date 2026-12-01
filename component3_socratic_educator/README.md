@@ -423,6 +423,9 @@ python inquire_finetune.py label-sheets --sessions classifier_test_sessions.json
 # owner: the train/dev pool -> one sheet, marked never evidence
 python inquire_finetune.py label-sheets --owner --sessions train_dev_sessions.jsonl
 #   -> evidence/evaluate/owner_reply_labels_<date>/owner_reply_labels.csv, key.json
+# window 0 calibration: one train/dev session per age band x generator, both raters label everything, never evidence
+python inquire_finetune.py label-sheets --calibration --sessions train_dev_sessions.jsonl
+#   -> evidence/evaluate/reply_label_calibration_<date>/ (instructions add worked examples)
 # score the returned sheets (and later an adjudication file):
 python inquire_finetune.py label-score --key <run>/key.json \
     --rated counsellor=<returned.csv> --rated classmate=<returned.csv> [--adjudication adjudication.csv]
@@ -464,6 +467,10 @@ Before the adapter is retrained, the raters check the PP2 dataset itself (ticket
 python inquire_finetune.py dataset-sheets --dataset evidence/inquire/inquire_pp2_dataset_<date>
 #   -> evidence/inquire/dataset_validation_<date>/classmate_dataset_validation.csv,
 #      counsellor_dataset_validation.csv, instructions.md, key.json
+# window 0 calibration: one training row per age band x move, none of the rows window 1 rates
+# (its training sample, seed 20261121) and no validation row; both raters rate everything, never evidence
+python inquire_finetune.py dataset-sheets --calibration --dataset evidence/inquire/inquire_pp2_dataset_<date>
+#   -> evidence/inquire/dataset_validation_calibration_<date>/ (instructions add worked examples)
 python inquire_finetune.py dataset-score --key <run>/key.json \
     --rated counsellor=<returned.csv> --rated classmate=<returned.csv>
 #   -> <run>/scores_<date>/summary.json, summary.md, rows.jsonl, rejected.csv, unrated.csv

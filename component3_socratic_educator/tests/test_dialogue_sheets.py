@@ -5,6 +5,7 @@ small dialogue fixtures in tmp_path. No model is loaded.
 """
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -102,7 +103,7 @@ def test_classmate_scripted_sheet_has_every_educator_turn_grouped_by_dialogue(tm
         assert [t["turn"] for t in turns] == ["1", "2", "3", "4", "5"]
         assert [t["child_reply"] for t in turns] == [*REPLIES, ""]
         source = next(d for d in _dialogues() if d["dialogue_id"] == key["dialogues"][label])
-        assert turns[0]["age_band"] == source["age_band"]
+        assert turns[0]["age_band"] == f"ages {source['age_band']}"
         assert turns[1]["educator_line"] == source["turns"][1]["system_text"]
         assert turns[0]["sensitive"] == ("yes" if source["scenario_id"] == "S1" else "")
     # rows run dialogue by dialogue, never interleaved
@@ -507,3 +508,15 @@ def test_scores_never_overwrite_a_recorded_run(rated):
     with pytest.raises(SystemExit) as e:
         score(rated["run"], rated["paths"])
     assert "already holds scores" in str(e.value.code)
+
+
+# Excel turns "8-10" into 8 October when it opens a CSV, and saves the date back, so scoring would refuse
+# the sheet as edited (found 1 Dec, before any sheet was sent). No shown cell may look like a date.
+EXCEL_DATE = re.compile(r"\d{1,2}[-/.]\d{1,2}([-/.]\d{2,4})?")
+
+
+def test_no_shown_cell_looks_like_a_date_to_excel(tmp_path):
+    run, _ = make_sheets(tmp_path)
+    for name in ("classmate", "counsellor"):
+        for row in read_sheet(run / f"{name}_dialogues.csv"):
+            assert not [c for c in SHOWN if EXCEL_DATE.fullmatch((row[c] or "").strip())], row["item"]

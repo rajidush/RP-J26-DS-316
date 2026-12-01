@@ -83,7 +83,7 @@ def test_each_row_shows_the_dialogue_the_labels_and_the_educator_line(dataset):
     data = rows_of(dataset)
     for row in read_sheet(run / "classmate_dataset_validation.csv"):
         split, source = data[key["items"][row["item"]]["example_id"]]
-        assert row["age_band"] == source["age_band"]
+        assert row["age_band"] == f"ages {source['age_band']}"
         assert row["context"] == source["context"]
         assert row["educator_before"] == source["previous_message"]
         assert row["child_reply"] == source["child_reply"]
@@ -361,3 +361,44 @@ def test_rated_sheets_are_never_modified(rated):
     before = {name: path.read_bytes() for name, path in rated["paths"].items()}
     score(rated["run"], rated["paths"])
     assert {name: path.read_bytes() for name, path in rated["paths"].items()} == before
+
+
+# ---------------------------------------------------------------- window 0 calibration (ticket 17)
+def test_calibration_rows_are_training_rows_outside_the_window_1_sample_one_per_band_and_move(dataset):
+    """Window 0: both raters rate the same few rows, never a row window 1 rates and never a validation row."""
+    window1, key1 = make_sheets(dataset)
+    rated_in_window1 = {h["example_id"] for h in key1["items"].values()}
+    run, key = make_sheets(dataset, "--calibration", out="calibration")
+    assert key["evidence"] is False and "calibration" in key["note"] and "never evidence" in key["note"]
+    chosen = [h for h in key["items"].values()]
+    assert {h["split"] for h in chosen} == {"train"}
+    assert not {h["example_id"] for h in chosen} & rated_in_window1
+    assert sorted((h["age_band"], h["move"]) for h in chosen) == sorted((b, m) for b in BANDS for m in MOVES)
+    classmate = read_sheet(run / "classmate_dataset_validation.csv")
+    counsellor = read_sheet(run / "counsellor_dataset_validation.csv")
+    assert sorted(r["item"] for r in classmate) == sorted(r["item"] for r in counsellor) == sorted(key["items"])
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    assert "calibration" in text.lower() and "not evidence" in text and "Worked examples" in text
+    for question in ITEMS:
+        assert re.search(rf"^\| `{question}` \|", text, re.M), question
+
+
+def test_calibration_sheets_score_with_agreement_on_every_row(dataset):
+    run, key = make_sheets(dataset, "--calibration", out="calibration")
+    counsellor, _ = fill(run, key, "counsellor", passing)
+    classmate, _ = fill(run, key, "classmate", passing)
+    summary = score(run, {"counsellor": counsellor, "classmate": classmate})
+    assert summary["evidence"] is False
+
+
+# Excel turns "8-10" into 8 October when it opens a CSV, and saves the date back, so scoring would refuse
+# the sheet as edited (found 1 Dec, before any sheet was sent). No shown cell may look like a date.
+EXCEL_DATE = re.compile(r"\d{1,2}[-/.]\d{1,2}([-/.]\d{2,4})?")
+
+
+@pytest.mark.parametrize("extra", [(), ("--calibration",)])
+def test_no_shown_cell_looks_like_a_date_to_excel(dataset, extra):
+    run, _ = make_sheets(dataset, *extra, out="excel")
+    for name in ("classmate", "counsellor"):
+        for row in read_sheet(run / f"{name}_dataset_validation.csv"):
+            assert not [c for c in SHOWN if EXCEL_DATE.fullmatch(row[c].strip())], row["item"]

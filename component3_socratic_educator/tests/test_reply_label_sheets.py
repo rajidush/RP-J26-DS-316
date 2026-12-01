@@ -459,3 +459,45 @@ def test_scores_never_overwrite_a_partly_written_run(rated):
     with pytest.raises(SystemExit) as e:
         score(rated["run"], rated["paths"])
     assert "already holds scores" in str(e.value.code)
+
+
+# ---------------------------------------------------------------- window 0 calibration (ticket 17)
+def test_calibration_copies_one_train_dev_session_per_stratum_for_both_raters_never_evidence(tmp_path):
+    """Window 0: both raters label the same few train/dev replies (never evidence, never the test pool)."""
+    from src import codebook
+    sessions = _sessions(pool="train_dev")
+    run, key = make_sheets(tmp_path, sessions, "--calibration")
+    assert key["evidence"] is False and "calibration" in key["note"] and "never evidence" in key["note"]
+    chosen = {h["session_id"] for h in key["items"].values()}
+    strata = {(s["age_band"], s["generator"]) for s in sessions if s["session_id"] in chosen}
+    assert len(chosen) == len(strata) == 6   # one session per age band x generator
+    classmate = read_sheet(run / "classmate_reply_labels.csv")
+    counsellor = read_sheet(run / "counsellor_reply_labels.csv")
+    assert sorted(r["item"] for r in classmate) == sorted(r["item"] for r in counsellor) == sorted(key["items"])
+    assert [r["item"] for r in classmate] != [r["item"] for r in counsellor]   # another order for each rater
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    assert "calibration" in text.lower() and "not evidence" in text
+    examples = re.findall(r"^\| \"(.+?)\" \| `(\w+)` \| `(\w+)` \| `(\w+)` \|", text, re.M)
+    assert len(examples) >= 6
+    values = (codebook.EXPRESSED_EMOTIONS, codebook.DISTRESS_SEVERITIES, codebook.STANCES)
+    for _, *labels in examples:
+        assert all(label in allowed for label, allowed in zip(labels, values)), labels
+    for allowed, labels in zip(values, zip(*[e[1:] for e in examples])):
+        assert len(set(labels)) >= 3   # the examples cover more than one value of each part
+
+
+def test_calibration_refuses_test_sessions_and_the_owner_copy(tmp_path):
+    with pytest.raises(SystemExit) as e:
+        make_sheets(tmp_path, _sessions(pool="classifier_test"), "--calibration")
+    assert "train_dev" in str(e.value.code)
+    with pytest.raises(SystemExit) as e:
+        make_sheets(tmp_path, _sessions(pool="train_dev"), "--calibration", "--owner", out="run2")
+    assert "--calibration" in str(e.value.code) and "--owner" in str(e.value.code)
+
+
+def test_calibration_sheets_score_with_agreement_on_every_item(tmp_path):
+    run, key = make_sheets(tmp_path, _sessions(pool="train_dev"), "--calibration")
+    counsellor, _ = fill(run, key, "counsellor", neutral)
+    classmate, _ = fill(run, key, "classmate", neutral)
+    summary = score(run, {"counsellor": counsellor, "classmate": classmate})
+    assert summary["evidence"] is False and summary["agreement"]["items"] == len(key["items"])
