@@ -4,7 +4,7 @@
 **Component:** Component 1 — Screen Monitoring  
 **Owner:** IT23377844  
 **Status:** Implemented — mirrors `comp1_to_comp3.schema.json`  
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 ---
 
@@ -48,6 +48,7 @@ explains it. If the two ever disagree, **the JSON schema wins**.
 | `context_metadata.duration_visible_ms` | integer | — | ms since the incident's first flagged frame (0 on the first payload). |
 | `context_metadata.model_version` | string | — | Model that decided, e.g. `"violence-vit-screen-ft-v2"` or `"nsfw_image_detection"` (not listed in the schema; extra keys are allowed). |
 | `context_metadata.category` | enum: `violence`, `adult_content` | — | Which model triggered. Always emitted since 2026-11-30. |
+| `context_metadata.frame_score` | number, 0–1 | — | Only when the overlay is on (`run_monitor.py --respond`): this frame's own score. In that mode `confidence_score` is the score that **triggered the action on screen** (the frame that showed the overlay, or the last blur → block escalation), so later frames of the same incident report the triggering score in `confidence_score` and their own in `frame_score`. Without `--respond` it is not emitted and `confidence_score` is the frame's own score. |
 
 `category` sits inside `context_metadata`, **not** at the top level. Component 3
 builds its `TriggerPayload` dataclass with `TriggerPayload(**payload)`, so a new
@@ -113,4 +114,5 @@ contract** and is not emitted. Mapping, for anyone who used it:
 |---|---|---|
 | 2026-09-29 | IT23377844 | Initial draft — defines five output fields. |
 | 2026-10-07 | IT23377844 | Rewritten to mirror `comp1_to_comp3.schema.json`; old draft marked superseded. Real payloads now emitted from the fine-tuned detector. No schema change. |
+| 2026-12-01 | IT23377844 | `--respond` mode: `confidence_score` = score that triggered the action on screen; new optional `context_metadata.frame_score` = the frame's own score. Added to the schema; top-level fields unchanged. |
 | 2026-11-30 | IT23377844 | Second model: adult content (`Falconsai/nsfw_image_detection`) → `risk_category: "explicit_visual"`. New optional `context_metadata.category` (`violence` / `adult_content`), added to the schema; top-level fields unchanged. |

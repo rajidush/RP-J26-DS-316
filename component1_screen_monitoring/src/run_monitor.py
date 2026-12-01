@@ -188,6 +188,13 @@ def run_with_overlay(args, detector=None, adult_detector=None) -> None:
     gate = CaptureGate(controller, overlay)       # pass-through where capture exclusion works
     stop = threading.Event()
 
+    def on_result(frame, detection, payload):
+        # Overlay decides first; the payload sent on carries the score that
+        # triggered the action on screen (controller.sent_payload).
+        gate.on_result(frame, detection, payload)
+        if payload is not None:
+            _print_payload(validate_payload(controller.sent_payload(payload)))
+
     def worker():
         try:
             if args.mock:
@@ -195,8 +202,9 @@ def run_with_overlay(args, detector=None, adult_detector=None) -> None:
                 play_mock(controller, _mock_frame_fn(), script=script, should_stop=stop.is_set)
             else:
                 run_monitoring_loop(detector, interval=args.interval,
-                                    max_iterations=args.max_iterations, on_payload=_print_payload,
-                                    strategy=args.strategy, on_result=gate.on_result,
+                                    max_iterations=args.max_iterations,
+                                    on_payload=lambda p: None,      # printed in on_result
+                                    strategy=args.strategy, on_result=on_result,
                                     should_stop=stop.is_set, frame_gate=gate.allow,
                                     capture_fn=gate.wrap(lambda: capture_frame(monitor_index=1)),
                                     adult_detector=adult_detector)

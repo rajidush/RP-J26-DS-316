@@ -18,7 +18,8 @@
       "properties": {
         "app_or_window": { "type": "string" },
         "duration_visible_ms": { "type": "integer" },
-        "category": { "type": "string", "enum": ["violence", "adult_content"], "description": "Which Component 1 model triggered: violence -> risk_category violence; adult_content -> risk_category explicit_visual. Optional." }
+        "category": { "type": "string", "enum": ["violence", "adult_content"], "description": "Which Component 1 model triggered: violence -> risk_category violence; adult_content -> risk_category explicit_visual. Optional." },
+        "frame_score": { "type": "number", "minimum": 0, "maximum": 1, "description": "Only with the blur/block overlay on (run_monitor.py --respond): this frame's own score. confidence_score is then the score that triggered the action on screen. Optional." }
       }
     }
   }

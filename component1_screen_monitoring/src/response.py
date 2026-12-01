@@ -159,6 +159,9 @@ class ResponseController:
         self._clear = 0
         self._dismissed_session: str | None = None
         self._dismissed_at: float | None = None
+        #: (session_id, confidence_score) of the payload that put the current action
+        #: on screen (first show or last escalation) — see sent_payload().
+        self._trigger: tuple[str, float] | None = None
 
     @property
     def visible(self) -> bool:
@@ -213,6 +216,28 @@ class ResponseController:
             self._dismissed_session, self._dismissed_at = self.session_id, self._clock()
             self.overlay.hide()
             self._reset_incident()
+
+    def sent_payload(self, payload: dict) -> dict:
+        """
+        The payload to send downstream after on_payload()/on_peek_result() handled it.
+
+        While an action is on screen for this payload's incident, its
+        confidence_score is replaced by the score that TRIGGERED that action
+        (the frame that showed it, or the last escalation) — later frames of the
+        incident hold the action but may score lower. Otherwise (overlay hidden,
+        dismissed, or a different incident) confidence_score is left as it is.
+
+        Always a copy, with ``context_metadata.frame_score`` = this frame's own
+        score, so Component 3 sees both. The input payload is not modified.
+        """
+        with self._lock:
+            trigger = self._trigger if self.visible else None
+        frame_score = payload["confidence_score"]
+        sent = {**payload, "context_metadata": {**(payload.get("context_metadata") or {}),
+                                                "frame_score": frame_score}}
+        if trigger is not None and trigger[0] == payload.get("session_id"):
+            sent["confidence_score"] = trigger[1]
+        return sent
 
     # -- capture-exclusion fallback ("pause") ---------------------------------
 
@@ -273,10 +298,12 @@ class ResponseController:
         log.info("overlay %s → %s (%s %.2f)", "shown" if self.action is None else "escalated",
                  action, payload["risk_category"], payload["confidence_score"])
         self.action = action
+        self._trigger = (payload["session_id"], payload["confidence_score"])
 
     def _reset_incident(self) -> None:
         self.action, self.session_id = None, None
         self._last_flag_at, self._clear = None, 0
+        self._trigger = None
 
 
 # ---------------------------------------------------------------------------
