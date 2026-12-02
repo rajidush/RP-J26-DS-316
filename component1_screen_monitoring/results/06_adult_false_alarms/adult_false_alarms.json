@@ -1,0 +1,87 @@
+{
+  "evaluated_at": "2026-11-30T05:55:13.933360+00:00",
+  "command": "python component1_screen_monitoring/src/eval_adult_safe.py",
+  "model": "Falconsai/nsfw_image_detection",
+  "labels": {
+    "0": "normal",
+    "1": "nsfw"
+  },
+  "score": "P(nsfw), whole screen",
+  "device": "mps",
+  "machine": "Apple M1",
+  "data": "SAFE screens of the frozen screen test set (label 0): data/screens/scraped_pages + composite/non_violence; no adult images exist in or were added to it",
+  "safe_screens": 312,
+  "per_source": {
+    "composite": 208,
+    "scraped": 104
+  },
+  "timing": "ms per check = preprocess + forward for one screen; one warm-up call excluded",
+  "summary": [
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.5,
+      "source": "all",
+      "safe_screens": 312,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0111,
+      "mean_ms_per_check": 59.4,
+      "median_ms_per_check": 57.0
+    },
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.5,
+      "source": "composite",
+      "safe_screens": 208,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0094,
+      "mean_ms_per_check": 62.6,
+      "median_ms_per_check": 59.0
+    },
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.5,
+      "source": "scraped",
+      "safe_screens": 104,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0111,
+      "mean_ms_per_check": 53.0,
+      "median_ms_per_check": 52.4
+    },
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.8,
+      "source": "all",
+      "safe_screens": 312,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0111,
+      "mean_ms_per_check": 59.4,
+      "median_ms_per_check": 57.0
+    },
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.8,
+      "source": "composite",
+      "safe_screens": 208,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0094,
+      "mean_ms_per_check": 62.6,
+      "median_ms_per_check": 59.0
+    },
+    {
+      "model": "Falconsai/nsfw_image_detection",
+      "threshold": 0.8,
+      "source": "scraped",
+      "safe_screens": 104,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "max_p_nsfw": 0.0111,
+      "mean_ms_per_check": 53.0,
+      "median_ms_per_check": 52.4
+    }
+  ]
+}

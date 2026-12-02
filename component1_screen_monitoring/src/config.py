@@ -42,6 +42,15 @@ PRETRAINED_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "violence-vit-pretraine
 #: deployed model until the switch to ft-v2). Select either with --model-dir.
 RLVS_FT_V1_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "violence-vit-screen-ft-v1"
 
+#: Second model — adult (18+) content: the pretrained Hugging Face model
+#: Falconsai/nsfw_image_detection (ViT, labels read from config.id2label; we use
+#: P("nsfw")). Downloaded to the Hugging Face cache on first use; no fine-tuning of ours.
+ADULT_MODEL_ID: str = "Falconsai/nsfw_image_detection"
+
+#: Adult detection runs alongside the violence model unless turned off
+#: (run_monitor.py --no-adult, or the dashboard toggle).
+ADULT_DETECTION_ENABLED: bool = True
+
 #: Where checkpoints come from: Google Drive, pp1_component1/checkpoints/<folder name>/.
 MODEL_DOWNLOAD_HINT: str = "Google Drive: pp1_component1/checkpoints/{name}"
 
@@ -66,6 +75,7 @@ RESULTS_SCREEN_EVAL: Path = RESULTS_DIR / "03_screen_eval_pretrained"
 RESULTS_SCREEN_FINETUNE: Path = RESULTS_DIR / "04_screen_finetune"
 RESULTS_MODEL_COMPARISON: Path = RESULTS_DIR / "05_model_comparison"
 RESULTS_FUNCTION2: Path = RESULTS_DIR / "function2"
+RESULTS_ADULT_FALSE_ALARMS: Path = RESULTS_DIR / "06_adult_false_alarms"
 
 #: RLVS train/val/test split the checkpoints were trained with (notebook section 2).
 SPLITS_CSV: Path = RESULTS_RLVS_FINETUNE / "splits.csv"
@@ -84,6 +94,12 @@ BLOCK_CATEGORIES: frozenset[str] = frozenset({"explicit_visual", "self_harm_imag
 #: Also the confidence that overrides a user's dismissal (see DISMISS_GRACE_S).
 BLOCK_THRESHOLD: float = 0.85
 
+#: Adult content: P(nsfw) at or above this is flagged AND blocked — there is no
+#: blur tier. The payload's risk_category is "explicit_visual" (in BLOCK_CATEGORIES)
+#: and context_metadata.category is "adult_content". False alarms on the safe
+#: screen test set: results/06_adult_false_alarms/.
+ADULT_BLOCK_THRESHOLD: float = 0.80
+
 #: The overlay stays up at least this long after the LAST flagged payload.
 MIN_HOLD_S: float = 5.0
 
@@ -95,7 +111,7 @@ CLEAR_FRAMES: int = 2
 DISMISS_GRACE_S: float = 10.0
 
 #: End-to-end latency log (frame captured → payload → overlay visible).
-E2E_LATENCY_JSON: Path = COMPONENT_ROOT / "results" / "e2e_latency.json"
+E2E_LATENCY_JSON: Path = RESULTS_FUNCTION2 / "e2e_latency.json"
 
 #: What the monitor does while the overlay is visible but could NOT be excluded
 #: from screen capture (capture_exclusion.exclude_from_capture() returned False —

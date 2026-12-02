@@ -63,7 +63,8 @@ def test_flagged_payload_matches_schema():
         "content_type": "image",
         "risk_category": "violence",
         "confidence_score": 0.93,
-        "context_metadata": {"duration_visible_ms": 4000, "model_version": "violence-vit-screen-ft-v2"},
+        "context_metadata": {"duration_visible_ms": 4000, "model_version": "violence-vit-screen-ft-v2",
+                             "category": "violence"},
     }
 
 
@@ -273,7 +274,7 @@ def test_run_monitor_mode_selects_strategy(monkeypatch, capsys, argv, strategy):
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "capture_and_classify",
-                        lambda d, strategy: seen.update(strategy=strategy))
+                        lambda d, strategy, adult_detector=None: seen.update(strategy=strategy))
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", "--once", *argv])
     run_monitor.main()
     assert seen["strategy"] == strategy
@@ -337,7 +338,8 @@ def test_run_monitor_mode_model_dir_and_respond_together(monkeypatch, tmp_path, 
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "run_with_overlay",
-                        lambda args, detector=None: seen.update(args=args, detector=detector))
+                        lambda args, detector=None, adult_detector=None:
+                        seen.update(args=args, detector=detector))
     model_dir = tmp_path / "some-model"
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", *argv, "--model-dir", str(model_dir)])
     run_monitor.main()

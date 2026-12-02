@@ -60,9 +60,14 @@ def _epoch(iso: str) -> float:
     return datetime.fromisoformat(iso).timestamp()
 
 
+def _category(payload: dict) -> str:
+    """Which model triggered: context_metadata.category, else the risk_category."""
+    return (payload.get("context_metadata") or {}).get("category") or payload["risk_category"]
+
+
 def _caption(payload: dict) -> str:
     return (f"Potentially harmful content detected\n"
-            f"({payload['risk_category']}, confidence {payload['confidence_score']:.2f})")
+            f"({_category(payload)}, confidence {payload['confidence_score']:.2f})")
 
 
 # ---------------------------------------------------------------------------
@@ -84,6 +89,7 @@ class E2ELatencyLog:
     def start(self, payload: dict, action: str, captured_at: str, emitted_at: float) -> dict:
         rec = {"session_id": payload["session_id"], "action": action,
                "risk_category": payload["risk_category"],
+               "category": _category(payload),
                "confidence_score": payload["confidence_score"],
                "source": self.source, "strategy": self.strategy,
                "frame_captured_at": captured_at, "payload_emitted_at": _iso(emitted_at),
@@ -153,6 +159,9 @@ class ResponseController:
         self._clear = 0
         self._dismissed_session: str | None = None
         self._dismissed_at: float | None = None
+        #: (session_id, confidence_score) of the payload that put the current action
+        #: on screen (first show or last escalation) — see sent_payload().
+        self._trigger: tuple[str, float] | None = None
 
     @property
     def visible(self) -> bool:
@@ -207,6 +216,28 @@ class ResponseController:
             self._dismissed_session, self._dismissed_at = self.session_id, self._clock()
             self.overlay.hide()
             self._reset_incident()
+
+    def sent_payload(self, payload: dict) -> dict:
+        """
+        The payload to send downstream after on_payload()/on_peek_result() handled it.
+
+        While an action is on screen for this payload's incident, its
+        confidence_score is replaced by the score that TRIGGERED that action
+        (the frame that showed it, or the last escalation) — later frames of the
+        incident hold the action but may score lower. Otherwise (overlay hidden,
+        dismissed, or a different incident) confidence_score is left as it is.
+
+        Always a copy, with ``context_metadata.frame_score`` = this frame's own
+        score, so Component 3 sees both. The input payload is not modified.
+        """
+        with self._lock:
+            trigger = self._trigger if self.visible else None
+        frame_score = payload["confidence_score"]
+        sent = {**payload, "context_metadata": {**(payload.get("context_metadata") or {}),
+                                                "frame_score": frame_score}}
+        if trigger is not None and trigger[0] == payload.get("session_id"):
+            sent["confidence_score"] = trigger[1]
+        return sent
 
     # -- capture-exclusion fallback ("pause") ---------------------------------
 
@@ -267,10 +298,12 @@ class ResponseController:
         log.info("overlay %s → %s (%s %.2f)", "shown" if self.action is None else "escalated",
                  action, payload["risk_category"], payload["confidence_score"])
         self.action = action
+        self._trigger = (payload["session_id"], payload["confidence_score"])
 
     def _reset_incident(self) -> None:
         self.action, self.session_id = None, None
         self._last_flag_at, self._clear = None, 0
+        self._trigger = None
 
 
 # ---------------------------------------------------------------------------
@@ -337,15 +370,22 @@ MOCK_SCRIPT: list[tuple[str, float] | None] = [
     None, None, None, None,     # 2 clear frames reached, but hidden only once 5 s since last flag
     None, None,
     ("violence", 0.92),         # ≥ BLOCK_THRESHOLD → block
-    ("explicit_visual", 0.88),  # always block; hold extended
+    ("explicit_visual", 0.88),  # adult content: always block; hold extended
     None, None, None, None,     # hides ≥ 5 s after the last flag
     None, None, None,
 ]
 
 
+#: risk_category → context_metadata.category, as component1.build_payload emits it.
+_MOCK_DETECTOR_CATEGORY = {"violence": "violence", "explicit_visual": "adult_content"}
+
+
 def mock_payload(category: str, confidence: float, session_id: str,
                  timestamp: str | None = None) -> dict:
-    """A schema-valid TriggerPayload for the mock demo."""
+    """A schema-valid TriggerPayload for the mock demo (*category* = risk_category)."""
+    metadata = {"duration_visible_ms": 0}
+    if category in _MOCK_DETECTOR_CATEGORY:
+        metadata["category"] = _MOCK_DETECTOR_CATEGORY[category]
     return {
         "session_id": session_id,
         "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
@@ -353,7 +393,7 @@ def mock_payload(category: str, confidence: float, session_id: str,
         "content_type": "image",
         "risk_category": category,
         "confidence_score": confidence,
-        "context_metadata": {"duration_visible_ms": 0},
+        "context_metadata": metadata,
     }
 
 
