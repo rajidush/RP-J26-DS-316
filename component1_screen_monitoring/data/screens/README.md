@@ -123,6 +123,32 @@ robots.txt or errors). 7 removed (bot-check / access-denied / 403 / 404 /
 CAPTCHA pages and one blank page), logged as `removed_after_review` in
 `train_sources.csv`; no violent imagery found. 441 kept.
 
+## Shooting TEST set (approved exception — test only)
+
+Measures how well the models detect **shooting** on screen (`results/07_shooting_eval/`).
+Never used for training (see the note at the top).
+
+| File | What |
+|---|---|
+| `urls_shooting.txt` | 32 approved URLs, each tagged `type=game/movie/news`. Skipped (robots.txt) and dropped (real war) lines are kept as comments with the reason. In git, so training can exclude them. |
+| `shooting_pages/<sourceid>_<n>.png` | Viewport screenshots (scraper as above, 2 s delay, robots.txt): 94 captured |
+| `shooting_sources.csv` | every scrape attempt |
+| `shooting_review.csv` | one row per screenshot: `decision` kept/removed, `type`, `shot` (`firing` = muzzle flash / tracer / discharge visible; `aiming` = gun clearly pointed at a target or the camera), `reason` for every removal |
+
+Review (2026-12-02): **21 kept, 73 removed.** Removed screens show text, ads,
+pop-ups, a bot check, faces without guns, guns held but not aimed, or images
+cut off by the viewport. No news page showed injured people, bodies, blood or
+gore, and the two real-war pages were dropped before scraping. The
+XD-Violence shooting (B2) composites are **pending**, waiting for the videos.
+
+```bash
+python src/scrape_screenshots.py --urls data/screens/urls_shooting.txt \
+    --out data/screens/shooting_pages --log data/screens/shooting_sources.csv
+# review every screenshot → shooting_review.csv
+python src/check_shooting_leakage.py      # → results/07_shooting_eval/shooting_leakage.json
+python src/eval_shooting.py               # → results/07_shooting_eval/
+```
+
 ## Sources (TEST set)
 
 | Folder | Class | How it is made | Log |

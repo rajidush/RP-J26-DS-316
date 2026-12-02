@@ -66,6 +66,8 @@ RESULTS_SCREEN_EVAL: Path = RESULTS_DIR / "03_screen_eval_pretrained"
 RESULTS_SCREEN_FINETUNE: Path = RESULTS_DIR / "04_screen_finetune"
 RESULTS_MODEL_COMPARISON: Path = RESULTS_DIR / "05_model_comparison"
 RESULTS_FUNCTION2: Path = RESULTS_DIR / "function2"
+#: Shooting TEST set (test only — approved exception, see data/screens/README.md).
+RESULTS_SHOOTING_EVAL: Path = RESULTS_DIR / "07_shooting_eval"
 
 #: RLVS train/val/test split the checkpoints were trained with (notebook section 2).
 SPLITS_CSV: Path = RESULTS_RLVS_FINETUNE / "splits.csv"

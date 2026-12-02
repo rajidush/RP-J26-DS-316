@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "checks": {
+    "url_lists_shared_urls": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_shooting": 32,
+      "n_train": 192
+    },
+    "url_lists_shared_websites": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_urls": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_shooting_scraped": 32
+    },
+    "scraped_shared_websites": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "shared_page_ids_with_training": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_shooting_pages": 32
+    },
+    "identical_screenshots_with_training": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "identical_screenshots_with_test_pages": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_screenshots_without_review": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_review_rows_without_screenshot": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_duplicate_review_rows": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_bad_decision": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_kept_without_valid_type": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_kept_without_valid_shot": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_removed_without_reason": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    }
+  },
+  "screens": {
+    "captured": 94,
+    "kept": 21,
+    "removed": 73,
+    "kept_by_type": {
+      "game": 7,
+      "news": 4,
+      "movie": 10
+    },
+    "kept_by_shot": {
+      "aiming": 16,
+      "firing": 5
+    }
+  },
+  "composites": "PENDING \u2014 XD-Violence shooting (B2) test videos not downloaded yet; frame-level checks (shared videos / frames) will be added with them"
+}

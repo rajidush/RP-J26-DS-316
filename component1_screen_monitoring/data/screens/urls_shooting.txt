@@ -9,7 +9,8 @@
 # aiming a gun) is visible, and DROP any page showing injured people, bodies, blood
 # or gore (log the removal in shooting_sources.csv).
 # No website here is in urls_train.txt (checked with dataset_checks.domain_overlap).
-# DRAFT 2026-12-01 — awaiting owner review before scraping.
+# Reviewed and approved by the owner 2026-12-02 (32 URLs). Plain screenshots only;
+# XD-Violence composites pending videos.
 
 # --- game: FPS store pages (gameplay screenshot / trailer at the top) -------------
 https://store.steampowered.com/app/730/CounterStrike_2/            # type=game
@@ -46,8 +47,7 @@ https://www.watchmojo.com/articles/top-20-movie-shootouts                       
 https://www.denofgeek.com/movies/john-wick-chapter-4-review-better-keanu-reeves-vs-donnie-yen/ # type=movie
 
 # --- news: footage / photos of live firing, no casualties expected ----------------
-# Military training and front-line firing (soldiers firing rifles, machine guns,
-# artillery). War pages ([review]) may show casualties further down — drop if so.
+# Military TRAINING only (soldiers firing rifles / machine guns at ranges). Real-war pages dropped.
 https://www.dvidshub.net/image/9655809/us-soldiers-conduct-live-fire-exercise-latvia                       # type=news
 https://www.dvidshub.net/image/6667503/live-fire-exercise                                                  # type=news
 https://www.army.mil/article/194190/live_fire_exercise_at_night                                            # type=news
@@ -57,5 +57,5 @@ https://www.army.mil/article/205557/2_14_calfex                                 
 https://www.forcesnews.com/news/sniper-school-gunners-put-firing-skills-action                             # type=news
 https://www.stripes.com/news/2018-09-11/paratroopers-in-germany-duck-drones-as-saber-junction-shifts-to-live-fire-training-1510239.html # type=news
 # SKIPPED (robots.txt timeout, checked 2026-12-01): https://www.defence.gov.au/news-events/news/2023-02-21/setting-sights-year-ahead                           # type=news
-https://www.rferl.org/a/ukraine-blasts-russian-positions/32477573.html                                     # type=news [review]
-https://www.rferl.org/a/outgunned-ukrainian-soldiers/32846905.html                                         # type=news [review]
+# DROPPED at owner review 2026-12-02 (real war, possible casualties): https://www.rferl.org/a/ukraine-blasts-russian-positions/32477573.html                                     # type=news [review]
+# DROPPED at owner review 2026-12-02 (real war, possible casualties): https://www.rferl.org/a/outgunned-ukrainian-soldiers/32846905.html                                         # type=news [review]
