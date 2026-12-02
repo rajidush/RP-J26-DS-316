@@ -12,3 +12,6 @@ pytest>=8.0
 
 # Only for the reading-level check (python -m evidence.readability_check). Version used on 20 Oct:
 # textstat==0.7.13
+
+# Only for the off-the-shelf assessor arm (ticket 13, src/off_the_shelf_assessor.py) and its latency run:
+# onnxruntime tokenizers numpy huggingface_hub

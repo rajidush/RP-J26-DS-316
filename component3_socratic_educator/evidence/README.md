@@ -27,7 +27,7 @@ evidence/
 | `evaluate_emotion_rules` | prints to the terminal; save its output under `evaluate/` |
 | `simulate_children` (one folder up; run from `notebooks/simulate_children_colab.ipynb`) | `evaluate/simulated_children_<date>/` |
 | `inquire_finetune.py label-sheets` / `label-score` (one folder up) | `evaluate/` (scores into the sheets' run folder) |
-| `run_end_to_end`, `measure_latency`, `validate_schemas`, `readability_check` | `system/` |
+| `run_end_to_end`, `measure_latency`, `measure_assessor_latency`, `validate_schemas`, `readability_check` | `system/` |
 | `score_human_review --run intercept/<run>` | into the reviewed run's own folder |
 
 ## Contents

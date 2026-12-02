@@ -412,6 +412,29 @@ Each session record holds `session_id`, `child_id`, `pool`, `scenario_id`, `scen
 - The educator is the template arm, with INTERCEPT's template line, because the notebook has no local model. Its lines are those from before any ticket 27 rewording.
 - The Gemma slice has 2 test children per archetype per band, so per-generator results are indications.
 
+## PP2 off-the-shelf assessor arm (ticket 13)
+
+`src/off_the_shelf_assessor.py` labels each child reply with published models and no training, behind the same assessor interface as the rules arm (`src/assessor.py`; it passes the contract suite in `tests/test_assessor.py`):
+- **Expressed emotion:** GoEmotions RoBERTa on onnxruntime (`SamLowe/roberta-base-go_emotions-onnx`, int8). The top of its 28 labels is mapped to GoEmotions' own Ekman grouping (Demszky et al., ACL 2020; `data/ekman_mapping.json` in google-research/goemotions). The evidence is the top three labels with their scores.
+- **Distress severity and stance:** the local Gemma 3 1B, prompted zero-shot with the codebook's definitions (`codebook.CODEBOOK_GUIDE`, the same words the raters read), its output held to the codebook values by a JSON schema, at temperature 0.
+- **Cue floor (owner, 1 Dec):** if Gemma says `none` but RoBERTa scores fear, nervousness, grief or sadness at 0.5 or more, the reply is `current_mild`, so distress the arm can see is never downgraded.
+- **Rules stand-in (owner, 1 Dec):** if Gemma is unreachable (`model_unreachable`) or its answer is not exactly the two codebook values (`invalid_output`), that reply takes the rules arm's distress severity and stance, with `rules stand-in (<reason>)` as evidence; `rules_stand_ins` counts them for ticket 19. The cue floor applies to a stand-in's `none` too.
+- The plan flag is the shared keyword flag (`assessor.keyword_plan`) until ticket 04.
+
+```bash
+pip install onnxruntime tokenizers numpy huggingface_hub   # only this arm needs them (component3 requirements.txt notes them)
+python -m src.off_the_shelf_assessor --download  # -> models/goemotions_onnx/ (gitignored, about 125 MB)
+python -m src.off_the_shelf_assessor "I'm really scared"   # one reply, with LM Studio serving Gemma 3 1B
+python -m evidence.measure_assessor_latency --arm off-the-shelf
+#   -> evidence/system/assessor_latency_<date>_off-the-shelf/: replies.jsonl, sessions.jsonl, summary.json
+```
+
+The latency script times every reply of 24 train/dev sessions (never the test pool) as its own assessor call, against the analysis plan's budget (section 6): a 95th percentile **per reply** of at most 1 second. It also times each whole session, as EVALUATE calls it, and records the models, the judge's settings and prompt hash, LM Studio's address and version, and the machine. It refuses to record a run in which Gemma was unreachable, and never overwrites one.
+
+**Licences:** the ONNX model is MIT (its model card), fine-tuned from `roberta-base` (MIT) on GoEmotions (Apache 2.0); Gemma is under the Gemma Terms of Use. No weights are committed.
+
+**Limits:** GoEmotions is adult Reddit text, not children's replies; RoBERTa has no self-harm class, so self-harm language rests on Gemma; a 1B model's zero-shot judgement is weak, which is why the cue floor and the rules fallback exist.
+
 ## PP2 reply-label sheets (independent raters)
 
 Each child reply in the simulated sessions gets the codebook's three parts (`src/codebook.py`, ADR 0006) from human raters. The assessor arms are later scored against those labels (ticket 19).
