@@ -13,6 +13,9 @@ DEFAULT_AGE_BAND = "8-10"
 
 # CONTRACT state: escalation_flag=True when the risk level is one of these...
 ESCALATION_RISK_LEVELS = {"high"}
+# ADR 0008 (ticket 25, the counsellor's advice of 2 Nov, owner 4 Nov): at these risk levels a child who refuses
+# to talk, or says "I don't know" to a move and to its easier form, is flagged for a parent too.
+DISENGAGEMENT_ESCALATION_RISK_LEVELS = {"moderate", "high"}
 # ...or EVALUATE's emotional state is one of these, whatever the risk level
 # (14 Oct, ADR 0005: a distressed child at moderate risk was not escalated).
 ESCALATION_EMOTIONAL_STATES = {"distressed"}

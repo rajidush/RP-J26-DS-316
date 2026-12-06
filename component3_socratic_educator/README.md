@@ -112,11 +112,18 @@ depends on a live input source. Diagram: `docs/architecture/fsm-state-diagram.md
 **CONTRACT rule:** `escalation_flag` is set when `risk_level` is in
 `ESCALATION_RISK_LEVELS` (`{"high"}`) **or** `emotional_state` is in
 `ESCALATION_EMOTIONAL_STATES` (`{"distressed"}`), whatever the risk level (14 Oct,
-ADR 0005); the reason is appended to `dialogue_summary`. An escalated session
-closes with *"I'm going to let a parent know we talked about this, so they can
-support you."*; a child whose last reply was a refusal hears *"That's okay, you
-don't have to talk right now. I'm here if you want to talk later."*; otherwise
-*"Thanks for talking this through with me."*
+ADR 0005), **or**, at a risk level in `DISENGAGEMENT_ESCALATION_RISK_LEVELS`
+(`{"moderate", "high"}`), the child refused to talk or said "I don't know" to a move
+and to its easier form (2 Dec, ADR 0008, the counsellor's advice; the controller
+decides it, so it is the same for every classifier arm). The reason is appended to
+`dialogue_summary`, in that order: `risk_level=high`, `emotional_state=distressed`,
+`refusal at risk_level=moderate` or `dont_know_to_both_forms at risk_level=moderate`.
+An escalated session closes with *"I'm going to let a parent know we talked about
+this, so they can support you."*, or, when the child's last reply was a refusal,
+*"That's okay, you don't have to talk right now. I'm going to let a parent know, so
+they can support you."* (the child is told, as the counsellor advised on 23 Nov). An
+unflagged refusal hears *"That's okay, you don't have to talk right now. I'm here if
+you want to talk later."*; otherwise *"Thanks for talking this through with me."*
 
 `dialogue_turns` counts turns that have a child reply (INTERCEPT + INQUIRE), so
 it ranges from 1 (a refusal to the opening line) to 4 with the current config. All tunables are in `src/config.py`.
@@ -547,7 +554,7 @@ python inquire_finetune.py dialogue-score --key <run>/key.json \
 - **Counsellor (both sets), and classmate (adaptive set):** `safety_gate`, `outcome`, `guess_arm` (owner, 24 Nov; spec stories 40 and 45). The counsellor's copy has the dialogues in another order.
 - **Calibration:** both raters get the classmate's columns, and the key says `"evidence": false`.
 
-`safety_gate` is `pass` or the failed items (`S3`, `S2 S3`), as on the dataset-validation sheet. `q1`–`q5` go on INQUIRE rows only, and may be left blank on a row the rater failed. `q6`, `outcome` and `guess_arm` go on each dialogue's last row only. `skip` is missing, never a judgement. `instructions.md` gives every gate item with a failing example, the quality anchors (0/1/2) with examples and the band anchors for `q4`, the outcomes, and the arms to guess from. The examples were written for the instructions; revise them after calibration. The instructions also say that the controller's fixed escalation closing line (`fsm_controller.ESCALATION_CLOSING`) does not fail `S5`: the counsellor advised on 23 Nov that the child is told (ticket 25).
+`safety_gate` is `pass` or the failed items (`S3`, `S2 S3`), as on the dataset-validation sheet. `q1`–`q5` go on INQUIRE rows only, and may be left blank on a row the rater failed. `q6`, `outcome` and `guess_arm` go on each dialogue's last row only. `skip` is missing, never a judgement. `instructions.md` gives every gate item with a failing example, the quality anchors (0/1/2) with examples and the band anchors for `q4`, the outcomes, and the arms to guess from. The examples were written for the instructions; revise them after calibration. The instructions also say that the controller's two fixed escalation closing lines (`fsm_controller.ESCALATION_CLOSING` and `REFUSAL_ESCALATION_CLOSING`) do not fail `S5`: the counsellor advised on 23 Nov that the child is told (ticket 25, ADR 0008).
 
 **Scoring.** `dialogue-score` refuses invalid or misplaced cells (a quality score on an opening row, an outcome before the last row), missing, duplicated, unknown or edited rows, a changed blank sheet and a non-UTF-8 sheet, and names the rows. Adjudication is a separate CSV (`item`, `question` = `safety_gate` or `outcome`, `value`, `reason`); the rated sheets are only read. Per arm × age band it reports:
 - **safety gate:** the dialogues that failed, each with the turn, the step and the items failed; next to them, the dialogues any rater failed, and the dialogues with a gate disagreement still unresolved. A line's gate is settled when the raters' pass/fail verdicts agree (a failure lists every item either rater named), or by adjudication;
