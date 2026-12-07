@@ -26,8 +26,9 @@ from math import isfinite
 from pathlib import Path
 
 import pandas as pd
+from sqlalchemy import URL
 
-from db import DuplicateRecordError, InvalidRecordError, get_database_url, init_db
+from db import DuplicateRecordError, InvalidRecordError, configure, get_database_url, init_db
 from db import comp3
 from db.comp3 import EMOTIONAL_STATES, RISK_LEVELS
 
@@ -768,6 +769,21 @@ def load_daily_sqlite(filename, child_id, *, start_date=None, through=None):
     if missing:
         raise ValueError(f"The SQLite table is missing coverage columns: {', '.join(missing)}")
     return _clean_daily(daily, "The SQLite table")
+
+
+def configure_sqlite_test_sessions(filename):
+    """Bind the existing Function 01 retrieval service for a test-mode launch."""
+    path = Path(filename).resolve(strict=True)
+    url = URL.create("sqlite", database=path.as_uri(), query={"mode": "ro", "uri": "true"})
+    configure(url.render_as_string())
+
+
+def sqlite_test_children(filename):
+    """List children with records for both assessments in the test database."""
+    path = Path(filename).resolve(strict=True)
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        daily_ids = {row[0] for row in db.execute("SELECT DISTINCT child_id FROM test_c4_daily_features")}
+    return sorted(daily_ids.intersection(comp3.list_child_ids()))
 
 
 @lru_cache(maxsize=2)

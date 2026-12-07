@@ -108,6 +108,9 @@ def render_profiles(repository):
 
 
 theme.page_header("Child Profiles", "Manage the child profiles saved on this device.")
+if child_selection.sqlite_test_enabled():
+    st.info("SQLite testing mode uses synthetic children. Select a synthetic test child in the sidebar.")
+    st.stop()
 try:
     with closing(ChildProfileRepository()) as repository:
         render_profiles(repository)
