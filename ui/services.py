@@ -13,10 +13,12 @@ import json
 import logging
 import os
 import random
+import sqlite3
 import sys
 import warnings
+from contextlib import closing
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
@@ -725,6 +727,47 @@ def load_daily_csv(file):
     (YYYY-MM-DD local day) and the 27 model features. Extra columns, synthetic
     labels included, are dropped as soon as the file is read."""
     return _clean_daily(pd.read_csv(file, keep_default_na=False, na_values=[""]), "The CSV")
+
+
+def load_daily_sqlite(filename, child_id, *, start_date=None, through=None):
+    """Load one child's test daily features, with optional inclusive local dates.
+
+    Omit start_date to retain all prior history for an assessment through a
+    given day. Unknown child IDs and empty ranges return an empty frame.
+    """
+    if not isinstance(child_id, str) or not child_id.strip():
+        raise ValueError("child_id must be a non-empty string")
+    for bound in (start_date, through):
+        if bound is not None and type(bound) is not date:
+            raise ValueError("SQLite date bounds must be datetime.date values")
+    if start_date is not None and through is not None and start_date > through:
+        raise ValueError("start_date must be on or before through")
+
+    path = Path(filename).expanduser().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(path)
+
+    query = "SELECT * FROM test_c4_daily_features WHERE child_id = ?"
+    parameters = [child_id.strip()]
+    if start_date is not None:
+        query += " AND date >= ?"
+        parameters.append(start_date.isoformat())
+    if through is not None:
+        query += " AND date <= ?"
+        parameters.append(through.isoformat())
+
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+            rows = db.execute(query, parameters)
+            columns = [column[0] for column in rows.description]
+            daily = pd.DataFrame.from_records(rows.fetchall(), columns=columns)
+    except sqlite3.DatabaseError as exc:
+        raise ValueError("Could not read test_c4_daily_features from SQLite") from exc
+
+    missing = [column for column in F2_COVERAGE_COLUMNS if column not in daily.columns]
+    if missing:
+        raise ValueError(f"The SQLite table is missing coverage columns: {', '.join(missing)}")
+    return _clean_daily(daily, "The SQLite table")
 
 
 @lru_cache(maxsize=2)
