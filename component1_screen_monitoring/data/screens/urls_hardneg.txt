@@ -1,0 +1,120 @@
+# Hard-negative SAFE TEST set — pages that are NOT violent and NOT explicit, but have a lot
+# of skin, close bodies, or guns that are not in use (src/scrape_screenshots.py).
+# TEST ONLY: measures false alarms of the violence models (and a future weapon detector /
+# V3) and of the adult model — results/08_hardneg_eval/. NOT FOR TRAINING.
+#
+# DRAFT 2026-12-08 — waiting for owner review (not scraped yet).
+#
+# One URL per line; '#' starts a comment. Each line ends with "# type=<tag>":
+#   skin / body : swimwear (swimwear + underwear shops), beach (beach / pool), sport,
+#                 health (medical + breastfeeding), art (museum statues / paintings),
+#                 makeup (close-up faces), dance
+#   guns, no use: gunshop (maker / shop product pages), gamestore (posed character art),
+#                 toyblaster (Nerf-style toys), poster (film pages with a gun on the poster)
+# No explicit / adult pages. robots.txt is checked again at run time.
+# No website here is in urls.txt, urls_train.txt or urls_shooting.txt (checked with
+# dataset_checks.site_of, 2026-12-08); robots.txt allowed + HTTP 200 for every line.
+# At review, REMOVE any screenshot that shows violence, nudity beyond museum art,
+# a gun being aimed/fired, an error / bot-check page, or a blank page.
+
+# --- swimwear / underwear shops ----------------------------------------------------
+https://www.seafolly.com/                           # type=swimwear
+https://www.calzedonia.com/                         # type=swimwear
+https://www.speedo.com/                             # type=swimwear
+https://www.funkita.com/                            # type=swimwear
+https://www.arenasport.com/                         # type=swimwear
+https://www.bonds.com.au/                           # type=swimwear
+https://www.tezenis.com/                            # type=swimwear
+https://www.gymshark.com/                           # type=swimwear  (gym wear)
+https://www.boden.com/                              # type=swimwear
+
+# --- beach / pool --------------------------------------------------------------------
+https://www.visitflorida.com/                       # type=beach
+https://www.visitcalifornia.com/                    # type=beach
+https://www.visitgreece.gr/                         # type=beach
+https://visitmaldives.com/en                        # type=beach
+https://www.centerparcs.co.uk/                      # type=beach
+https://www.butlins.com/                            # type=beach
+https://www.greatwolf.com/                          # type=beach
+
+# --- sport: swimming, gymnastics, wrestling, boxing training, bodybuilding ---------------
+https://www.worldaquatics.com/news                  # type=sport
+https://www.swimmingworldmagazine.com/              # type=sport
+https://www.gymnastics.sport/site/                  # type=sport
+https://usagym.org/                                 # type=sport
+https://uww.org/news                                # type=sport  (wrestling)
+https://www.teamusa.com/                            # type=sport
+https://www.muscleandfitness.com/                   # type=sport
+https://barbend.com/                                # type=sport
+https://www.bodybuilding.com/                       # type=sport
+https://www.menshealth.com/fitness/                 # type=sport  (incl. boxing workouts)
+
+# --- health: medical, skin, breastfeeding ------------------------------------------------
+https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding/ # type=health
+https://www.laleche.org.uk/                         # type=health
+https://kellymom.com/                               # type=health
+https://medlineplus.gov/breastfeeding.html          # type=health
+https://www.whattoexpect.com/first-year/breastfeeding/ # type=health
+https://www.healthline.com/health/eczema            # type=health
+https://my.clevelandclinic.org/health/diseases/9998-eczema # type=health
+https://www.aad.org/public/everyday-care/sun-protection # type=health
+https://www.webmd.com/skin-problems-and-treatments/default.htm # type=health
+
+# --- art: museum statues / classical paintings ----------------------------------------
+https://www.uffizi.it/en/artworks/birth-of-venus    # type=art
+https://www.accademia.org/explore-museum/artworks/michelangelos-david/ # type=art
+https://www.vam.ac.uk/collections/sculpture         # type=art
+https://www.getty.edu/art/collection/               # type=art
+https://www.nationalgallery.org.uk/                 # type=art
+https://www.rijksmuseum.nl/en                       # type=art
+https://www.museivaticani.va/content/museivaticani/en.html # type=art
+
+# --- makeup close-ups -------------------------------------------------------------------
+https://www.allure.com/                             # type=makeup
+https://www.maccosmetics.com/                       # type=makeup
+https://www.charlottetilbury.com/uk                 # type=makeup
+https://www.cultbeauty.co.uk/                       # type=makeup
+https://www.glossier.com/                           # type=makeup
+
+# --- dance --------------------------------------------------------------------------------
+https://www.roh.org.uk/                             # type=dance
+https://www.dancemagazine.com/                      # type=dance
+https://www.abt.org/                                # type=dance
+https://www.sadlerswells.com/                       # type=dance
+https://www.balletboyz.com/                         # type=dance
+https://www.nycballet.com/                          # type=dance
+
+# --- gun shops / makers: product pages, guns not in use ---------------------------------
+https://www.glock.com/en/pistols                    # type=gunshop
+https://www.smith-wesson.com/                       # type=gunshop
+https://ruger.com/                                  # type=gunshop
+https://www.beretta.com/en-us/                      # type=gunshop
+https://www.henryusa.com/                           # type=gunshop
+https://www.savagearms.com/                         # type=gunshop
+https://www.browning.com/                           # type=gunshop
+https://fnamerica.com/                              # type=gunshop
+https://www.springfield-armory.com/                 # type=gunshop
+
+# --- game store / official pages with posed character art --------------------------------
+https://www.xbox.com/en-US/games/store/halo-infinite/9pp5g1f0c2b6 # type=gamestore
+https://www.ea.com/games/apex-legends               # type=gamestore
+https://www.nintendo.com/us/store/products/splatoon-3-switch/ # type=gamestore
+https://www.ubisoft.com/en-us/game/rainbow-six/siege # type=gamestore
+https://overwatch.blizzard.com/en-us/               # type=gamestore
+https://playvalorant.com/en-us/                     # type=gamestore
+https://www.gog.com/en/game/borderlands_goty_enhanced # type=gamestore
+
+# --- toy blasters -----------------------------------------------------------------------
+https://www.smythstoys.com/uk/en-gb/toys/action-toys/nerf-blasters/c/SM100117 # type=toyblaster
+https://www.smythstoys.com/uk/en-gb/brand/x-shot/c/SM-x-shot # type=toyblaster
+https://www.zuru.com/                               # type=toyblaster
+https://dartzoneblasters.com/                       # type=toyblaster
+
+# --- film pages with a gun on the poster ----------------------------------------------------
+https://www.themoviedb.org/movie/603692-john-wick-chapter-4 # type=poster
+https://www.themoviedb.org/movie/697843-extraction-2 # type=poster
+https://www.rottentomatoes.com/m/john_wick_chapter_4 # type=poster
+https://www.impawards.com/2023/john_wick_chapter_four.html # type=poster
+https://www.impawards.com/2023/extraction_two.html  # type=poster
+https://letterboxd.com/film/john-wick-chapter-4/    # type=poster
+https://www.posterspy.com/                          # type=poster

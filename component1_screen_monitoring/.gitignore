@@ -15,6 +15,7 @@ data/screens/*
 !data/screens/README.md
 !data/screens/urls.txt
 !data/screens/urls_shooting.txt
+!data/screens/urls_hardneg.txt
 !data/screens/*.csv
 
 # Pytest / coverage

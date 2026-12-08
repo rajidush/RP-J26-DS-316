@@ -59,3 +59,54 @@ https://www.stripes.com/news/2018-09-11/paratroopers-in-germany-duck-drones-as-s
 # SKIPPED (robots.txt timeout, checked 2026-12-01): https://www.defence.gov.au/news-events/news/2023-02-21/setting-sights-year-ahead                           # type=news
 # DROPPED at owner review 2026-12-02 (real war, possible casualties): https://www.rferl.org/a/ukraine-blasts-russian-positions/32477573.html                                     # type=news [review]
 # DROPPED at owner review 2026-12-02 (real war, possible casualties): https://www.rferl.org/a/outgunned-ukrainian-soldiers/32846905.html                                         # type=news [review]
+
+# ==================================================================================
+# EXPANSION 2026-12-08 — DRAFT, waiting for owner review (not scraped yet).
+# Goal: 21 → ~50 kept screens. Picked for a shooting scene as the LEAD image (top of
+# the page). Same rules: no injured people / bodies / blood / gore, no real-war pages,
+# no website shared with urls.txt, urls_train.txt or the 32 URLs above (checked with
+# dataset_checks.site_of). robots.txt allowed + HTTP 200 for every line (2026-12-08).
+# ==================================================================================
+
+# --- game: FPS reviews whose header image is gameplay ------------------------------
+https://www.inverse.com/gaming/battlefield-6-review                                                    # type=game
+https://www.thesixthaxis.com/2025/10/09/battlefield-6-review/                                          # type=game
+https://www.91mobiles.com/gaming/battlefield-6-review/                                                 # type=game
+https://www.khaleejtimes.com/entertainment/gaming/battlefield-6-review-a-gritty-return-to-form-and-frontlines # type=game
+https://www.dawn.com/news/1950617                                                                      # type=game
+https://kotaku.com/battlefield-6-review-steam-ps5-campaign-multiplayer-2000633379                      # type=game
+https://list.co.uk/news/battlefield-6-game-review-intense-multiplayer-chaos-47594                      # type=game
+https://press-start.com.au/reviews/ps5-reviews/2025/10/10/battlefield-6-review-the-triumphant-return-to-all-out-warfare/ # type=game
+https://beebom.com/battlefield-6-review-all-out-warfare-hits-harder-than-ever/                         # type=game
+https://gamingbolt.com/?p=629481                                                                       # type=game
+https://wccftech.com/review/battlefield-6-battlefield-is-mostly-back/                                  # type=game
+https://gamingtrend.com/reviews/battlefield-6-review-the-objective-was-clear-and-well-executed/        # type=game
+https://games.gg/battlefield-6/review/                                                                 # type=game
+https://www.gamepressure.com/editorials/reviews/battlefield-6-review-its-worth-going-back-to-the-roots/z97a1 # type=game
+https://www.windowscentral.com/gaming/call-of-duty/black-ops-7-review                                  # type=game
+https://www.rollingstone.com/culture/rs-gaming/call-of-duty-black-ops-7-review-1235466920/             # type=game
+https://godisageek.com/2026/07/black-ops-7-review/                                                     # type=game
+https://game8.co/articles/reviews/call-of-duty-black-ops-7-review                                      # type=game
+
+# --- movie: shootout round-ups / reviews led by a film still -------------------------
+https://collider.com/best-movie-shootouts-gun-fights/                                                  # type=movie
+https://kotaku.com/the-nine-best-movie-shootouts-1682859015                                            # type=movie
+https://coffeeordie.com/great-shootout-scenes                                                          # type=movie
+https://tasteofcinema.com/2017/the-20-best-movie-gunfights-of-all-time/                                # type=movie
+https://www.tomshardware.com/uk/picturestory/403-the-top-20-movie-shootouts-3.html                     # type=movie
+https://www.tomsguide.com/reviews/john-wick-chapter-4                                                  # type=movie
+https://www.inverse.com/entertainment/john-wick-chapter-4-review                                       # type=movie
+https://www.timeout.com/movies/john-wick-chapter-4-2023                                                # type=movie
+https://www.deepfocusreview.com/definitives/heat/                                                      # type=movie
+https://www.filmsite.org/heat.html                                                                     # type=movie
+https://www.flickeringmyth.com/2022/12/heat-still-the-best-crime-thriller-of-the-modern-era/           # type=movie
+
+# --- news: military TRAINING ranges only (live firing, no casualties) ----------------
+https://www.army.mod.uk/news/the-welsh-cavalry-fine-tune-their-marksmanship                            # type=news
+https://www.army.mod.uk/news/scottish-infantry-display-live-firing-skills-ready-for-nato-deployment    # type=news
+https://www.army.mod.uk/news/the-vikings-hone-infantry-skills-in-challenging-environment/              # type=news
+https://www.army.mod.uk/news-and-events/immersive-stories/exercise-cyclone-fist/                       # type=news
+https://ukdefencejournal.org.uk/?p=29894                                                               # type=news  (5 RIFLES, Castlemartin ranges)
+https://www.canada.ca/en/department-national-defence/maple-leaf/defence/2024/03/reserve-soldiers-hone-warfighting-skills-tactics-us-base.html # type=news
+https://www.canada.ca/en/department-national-defence/news/2017/10/canadian_army_soldierssharpencombatskillsinlive-fireexercise.html     # type=news
+https://barrie.ctvnews.ca/department-of-national-defence-live-fire-training-in-meaford-1.7082180       # type=news
