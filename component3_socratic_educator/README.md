@@ -282,6 +282,30 @@ JSON validity, controller-grammar compliance and controller correctness are repo
 
 **Limitation:** the stated-emotion check uses a fixed word list (`EMOTION_WORDS`), so it can miss a paraphrased emotion that isn't on the list.
 
+## PP2 in-process runtime (ticket 16, ADR 0011)
+
+The models can run inside Component 3's own process with `llama-cpp-python`, with no LM Studio server: `src/in_process_runtime.py`, behind the same `model_client.call_local_model` as LM Studio. `config.MODEL_BACKEND` (default `lmstudio`) or the environment variable `C3_MODEL_BACKEND=in_process` picks the backend.
+- **Grammar:** decoding is held to the JSON schema the caller sends (`INTERCEPT_SCHEMA`, `INQUIRE_SCHEMA`), which llama-cpp-python turns into a GBNF grammar. The schemas are built from the same strings as the controller's check (`grammar_decoder._GRAMMAR`), so there is one definition; the post-check and the controller's check still run on every line.
+- **GGUFs:** `config.GGUF_FILES` maps each model ID to its file, searched in `C3_GGUF_DIR`, then `models/gguf/`, then LM Studio's models folder (where all three already are). Each loads once per process, on its first call.
+- **Fallback:** a missing GGUF, a missing `llama-cpp-python` or a failed load gives the same fallback lines and reasons as an unreachable LM Studio.
+
+**Install on Windows** (only on the machine that runs this backend; Gemma 3 needs a recent `llama-cpp-python`):
+```bash
+# CPU build: a prebuilt wheel if one matches your Python, otherwise pip compiles it (Visual Studio Build Tools with C++, and CMake)
+pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+# CUDA build for the laptop's RTX 3050 (needs the CUDA Toolkit if it compiles); every layer goes on the GPU (config.IN_PROCESS_GPU_LAYERS = -1)
+$env:CMAKE_ARGS = "-DGGML_CUDA=on"; pip install llama-cpp-python --force-reinstall --no-cache-dir   # PowerShell
+```
+
+Then check it on the laptop (load time, call time, and that decoding never breaks the controller grammar):
+```bash
+python -m evidence.check_in_process      # -> evidence/system/in_process_check_<date>/: lines.jsonl, summary.json
+python -m pytest tests/test_in_process_runtime.py -m "live_model and in_process"   # one real in-process call
+$env:C3_MODEL_BACKEND = "in_process"   # PowerShell: every controller run in this shell is then in-process
+```
+
+The demo dashboard's status panel and its side-by-side "live" view still ask LM Studio's server which models it serves; moving them to the in-process backend is a follow-up for the PP2 demo.
+
 ## PP2 model-written INQUIRE lines (ticket 05, ADR 0010)
 
 The generator has an INQUIRE arm (`GrammarConstrainedGenerator(inquire_arm=...)`), so the controller is the same for every arm:

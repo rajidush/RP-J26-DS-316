@@ -16,7 +16,13 @@ LM_STUDIO_URL = "http://127.0.0.1:1234/v1/chat/completions"
 def call_local_model(prompt: str, timeout: float = 30.0, response_format: dict | None = None,
                      max_tokens: int = 60, temperature: float | None = None,
                      model: str | None = None) -> tuple[str, float]:
-    # `model` is for the viva demo's shadow calls (src/shadow.py); the dialogue never passes it.
+    # `model` names the GGUF/served model; INTERCEPT and the judge use config.LOCAL_MODEL_ID.
+    # config.model_backend() picks LM Studio's server or the in-process runtime (ticket 16, ADR 0011);
+    # both take this call and return (text, seconds), and both raise when no model can answer.
+    if config.model_backend() == "in_process":
+        from . import in_process_runtime   # loads llama-cpp-python only when this backend is chosen
+        return in_process_runtime.RUNTIME.chat(prompt, model or config.LOCAL_MODEL_ID, max_tokens, temperature,
+                                               response_format)
     payload = {
         "model": model or config.LOCAL_MODEL_ID,
         "messages": [{"role": "user", "content": prompt}],

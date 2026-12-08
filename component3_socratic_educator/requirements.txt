@@ -2,9 +2,10 @@ jsonschema>=4.20
 rfc3339-validator>=0.1.4   # lets jsonschema check "format": "date-time"
 pytest>=8.0
 
-# The dialogue reaches the model over LM Studio's HTTP API (src/model_client.py),
-# so it needs no extra package. PP2 moves to an in-process runtime:
-# llama-cpp-python>=0.2
+# The dialogue reaches the model over LM Studio's HTTP API (src/model_client.py) by default,
+# which needs no extra package. The in-process backend (ticket 16, C3_MODEL_BACKEND=in_process)
+# needs llama-cpp-python, recent enough for Gemma 3 (README: Windows CPU and CUDA builds):
+# llama-cpp-python
 
 # Only for the token-masking trace (python -m evidence.trace_token_masking);
 # tests/test_token_mask.py skips its torch tests without torch. Versions used on 18 Oct:
