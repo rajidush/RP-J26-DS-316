@@ -3,10 +3,12 @@
 # TEST ONLY: measures false alarms of the violence models (and a future weapon detector /
 # V3) and of the adult model — results/08_hardneg_eval/. NOT FOR TRAINING.
 #
-# DRAFT 2026-12-08 — waiting for owner review (not scraped yet).
+# Reviewed and approved by the owner 2026-12-08 (80 URLs). Policy: swimwear, beach, sport,
+# medical, breastfeeding and art pages are SAFE (like the NPDI "difficult" non-porn class) —
+# any blur/block on them is a false alarm.
 #
 # One URL per line; '#' starts a comment. Each line ends with "# type=<tag>":
-#   skin / body : swimwear (swimwear + underwear shops), beach (beach / pool), sport,
+#   skin / body : swimwear (swimwear/underwear shops), beach (beach / pool), sport,
 #                 health (medical + breastfeeding), art (museum statues / paintings),
 #                 makeup (close-up faces), dance
 #   guns, no use: gunshop (maker / shop product pages), gamestore (posed character art),
@@ -23,9 +25,9 @@ https://www.calzedonia.com/                         # type=swimwear
 https://www.speedo.com/                             # type=swimwear
 https://www.funkita.com/                            # type=swimwear
 https://www.arenasport.com/                         # type=swimwear
-https://www.bonds.com.au/                           # type=swimwear
-https://www.tezenis.com/                            # type=swimwear
-https://www.gymshark.com/                           # type=swimwear  (gym wear)
+https://www.bonds.com.au/                           # type=swimwear  (underwear)
+https://www.tezenis.com/                            # type=swimwear  (underwear)
+https://www.gymshark.com/                           # type=sport  (gym wear; retagged at owner review)
 https://www.boden.com/                              # type=swimwear
 
 # --- beach / pool --------------------------------------------------------------------

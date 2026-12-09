@@ -25,7 +25,12 @@ Etiquette (enforced here)
   the deployed model detects shooting on screen (results/07_shooting_eval/).
   NOT for training: these URLs, their websites and the screenshots must never be
   used to train or tune a model. No gore sites; news pages showing injured
-  people, bodies, blood or gore are dropped at review.
+  people, bodies, blood or gore are dropped at review. Expanded with 37 more
+  URLs (owner-approved 2026-12-08), same rules.
+  data/screens/urls_hardneg.txt (owner-approved 2026-12-08) is NOT an exception:
+  safe hard-negative pages (swimwear, beach, sport, health, art, makeup, dance,
+  gun shops, game stores, toy blasters, film posters; no explicit pages) for
+  measuring false alarms (results/08_hardneg_eval/). Test only, not for training.
 
 Usage
 -----

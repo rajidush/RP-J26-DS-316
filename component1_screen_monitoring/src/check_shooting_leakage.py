@@ -54,8 +54,9 @@ def _md5s(folder: Path) -> dict[str, str]:
     return {hashlib.md5(p.read_bytes()).hexdigest(): p.name for p in sorted(folder.glob("*.png"))}
 
 
-def review_problems(review: list[dict], files: set[str]) -> dict[str, list]:
-    """Problems with shooting_review.csv against the screenshots on disk."""
+def review_problems(review: list[dict], files: set[str], types=TYPES,
+                    shots=SHOTS) -> dict[str, list]:
+    """Problems with a review CSV against the screenshots on disk (shots=None: no shot tag)."""
     names = [r["filename"] for r in review]
     dup = sorted(n for n, c in Counter(names).items() if c > 1)
     kept = [r for r in review if r["decision"] == "kept"]
@@ -65,8 +66,9 @@ def review_problems(review: list[dict], files: set[str]) -> dict[str, list]:
         "review_rows_without_screenshot": sorted(set(names) - files),
         "duplicate_review_rows": dup,
         "bad_decision": sorted(r["filename"] for r in review if r["decision"] not in ("kept", "removed")),
-        "kept_without_valid_type": sorted(r["filename"] for r in kept if r["type"] not in TYPES),
-        "kept_without_valid_shot": sorted(r["filename"] for r in kept if r["shot"] not in SHOTS),
+        "kept_without_valid_type": sorted(r["filename"] for r in kept if r["type"] not in types),
+        **({} if shots is None else
+           {"kept_without_valid_shot": sorted(r["filename"] for r in kept if r["shot"] not in shots)}),
         "removed_without_reason": sorted(r["filename"] for r in removed if not r["reason"].strip()),
     }
 

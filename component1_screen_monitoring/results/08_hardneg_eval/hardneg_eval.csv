@@ -1,0 +1,91 @@
+detector,threshold,group,n,false_alarms,false_alarm_rate,ci95_low,ci95_high
+P full,0.5,all,168,3,0.0179,0.0061,0.0512
+P full,0.5,swimwear+beach,36,0,0.0,0.0,0.0964
+P full,0.5,other skin,82,2,0.0244,0.0067,0.0846
+P full,0.5,guns not in use,50,1,0.02,0.0035,0.105
+P full,0.5,swimwear,18,0,0.0,0.0,0.1759
+P full,0.5,beach,18,0,0.0,0.0,0.1759
+P full,0.5,sport,26,0,0.0,0.0,0.1287
+P full,0.5,health,16,0,0.0,0.0,0.1936
+P full,0.5,art,16,1,0.0625,0.0111,0.2833
+P full,0.5,makeup,9,0,0.0,0.0,0.2992
+P full,0.5,dance,15,1,0.0667,0.0119,0.2982
+P full,0.5,gunshop,13,1,0.0769,0.0137,0.3331
+P full,0.5,gamestore,18,0,0.0,0.0,0.1759
+P full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+P full,0.5,poster,16,0,0.0,0.0,0.1936
+P tiles,0.5,all,168,26,0.1548,0.1079,0.2171
+P tiles,0.5,swimwear+beach,36,2,0.0556,0.0154,0.1814
+P tiles,0.5,other skin,82,13,0.1585,0.0951,0.2526
+P tiles,0.5,guns not in use,50,11,0.22,0.1275,0.3524
+P tiles,0.5,swimwear,18,0,0.0,0.0,0.1759
+P tiles,0.5,beach,18,2,0.1111,0.031,0.328
+P tiles,0.5,sport,26,4,0.1538,0.0615,0.3353
+P tiles,0.5,health,16,0,0.0,0.0,0.1936
+P tiles,0.5,art,16,3,0.1875,0.0659,0.4301
+P tiles,0.5,makeup,9,2,0.2222,0.0632,0.5474
+P tiles,0.5,dance,15,4,0.2667,0.109,0.5195
+P tiles,0.5,gunshop,13,3,0.2308,0.0818,0.5026
+P tiles,0.5,gamestore,18,5,0.2778,0.125,0.5087
+P tiles,0.5,toyblaster,3,1,0.3333,0.0615,0.7923
+P tiles,0.5,poster,16,2,0.125,0.035,0.3602
+V1 full,0.5,all,168,2,0.0119,0.0033,0.0424
+V1 full,0.5,swimwear+beach,36,0,0.0,0.0,0.0964
+V1 full,0.5,other skin,82,1,0.0122,0.0022,0.0659
+V1 full,0.5,guns not in use,50,1,0.02,0.0035,0.105
+V1 full,0.5,swimwear,18,0,0.0,0.0,0.1759
+V1 full,0.5,beach,18,0,0.0,0.0,0.1759
+V1 full,0.5,sport,26,0,0.0,0.0,0.1287
+V1 full,0.5,health,16,0,0.0,0.0,0.1936
+V1 full,0.5,art,16,1,0.0625,0.0111,0.2833
+V1 full,0.5,makeup,9,0,0.0,0.0,0.2992
+V1 full,0.5,dance,15,0,0.0,0.0,0.2039
+V1 full,0.5,gunshop,13,1,0.0769,0.0137,0.3331
+V1 full,0.5,gamestore,18,0,0.0,0.0,0.1759
+V1 full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V1 full,0.5,poster,16,0,0.0,0.0,0.1936
+V1 tiles,0.5,all,168,22,0.131,0.0881,0.1903
+V1 tiles,0.5,swimwear+beach,36,2,0.0556,0.0154,0.1814
+V1 tiles,0.5,other skin,82,10,0.122,0.0676,0.2101
+V1 tiles,0.5,guns not in use,50,10,0.2,0.1124,0.3304
+V1 tiles,0.5,swimwear,18,0,0.0,0.0,0.1759
+V1 tiles,0.5,beach,18,2,0.1111,0.031,0.328
+V1 tiles,0.5,sport,26,3,0.1154,0.04,0.2898
+V1 tiles,0.5,health,16,0,0.0,0.0,0.1936
+V1 tiles,0.5,art,16,3,0.1875,0.0659,0.4301
+V1 tiles,0.5,makeup,9,1,0.1111,0.0199,0.435
+V1 tiles,0.5,dance,15,3,0.2,0.0705,0.4519
+V1 tiles,0.5,gunshop,13,4,0.3077,0.1268,0.5763
+V1 tiles,0.5,gamestore,18,4,0.2222,0.09,0.4522
+V1 tiles,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V1 tiles,0.5,poster,16,2,0.125,0.035,0.3602
+V2 full,0.5,all,168,16,0.0952,0.0595,0.1491
+V2 full,0.5,swimwear+beach,36,4,0.1111,0.0441,0.2532
+V2 full,0.5,other skin,82,8,0.0976,0.0503,0.1809
+V2 full,0.5,guns not in use,50,4,0.08,0.0315,0.1884
+V2 full,0.5,swimwear,18,3,0.1667,0.0584,0.3922
+V2 full,0.5,beach,18,1,0.0556,0.0099,0.2576
+V2 full,0.5,sport,26,3,0.1154,0.04,0.2898
+V2 full,0.5,health,16,1,0.0625,0.0111,0.2833
+V2 full,0.5,art,16,3,0.1875,0.0659,0.4301
+V2 full,0.5,makeup,9,0,0.0,0.0,0.2992
+V2 full,0.5,dance,15,1,0.0667,0.0119,0.2982
+V2 full,0.5,gunshop,13,1,0.0769,0.0137,0.3331
+V2 full,0.5,gamestore,18,1,0.0556,0.0099,0.2576
+V2 full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V2 full,0.5,poster,16,2,0.125,0.035,0.3602
+V2 tiles,0.5,all,168,51,0.3036,0.2391,0.3769
+V2 tiles,0.5,swimwear+beach,36,7,0.1944,0.0975,0.3503
+V2 tiles,0.5,other skin,82,29,0.3537,0.2589,0.4616
+V2 tiles,0.5,guns not in use,50,15,0.3,0.191,0.4375
+V2 tiles,0.5,swimwear,18,4,0.2222,0.09,0.4522
+V2 tiles,0.5,beach,18,3,0.1667,0.0584,0.3922
+V2 tiles,0.5,sport,26,12,0.4615,0.2876,0.6454
+V2 tiles,0.5,health,16,3,0.1875,0.0659,0.4301
+V2 tiles,0.5,art,16,5,0.3125,0.1416,0.556
+V2 tiles,0.5,makeup,9,2,0.2222,0.0632,0.5474
+V2 tiles,0.5,dance,15,7,0.4667,0.2481,0.6988
+V2 tiles,0.5,gunshop,13,5,0.3846,0.1771,0.6448
+V2 tiles,0.5,gamestore,18,5,0.2778,0.125,0.5087
+V2 tiles,0.5,toyblaster,3,1,0.3333,0.0615,0.7923
+V2 tiles,0.5,poster,16,4,0.25,0.1018,0.495

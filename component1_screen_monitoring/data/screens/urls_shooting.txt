@@ -61,7 +61,7 @@ https://www.stripes.com/news/2018-09-11/paratroopers-in-germany-duck-drones-as-s
 # DROPPED at owner review 2026-12-02 (real war, possible casualties): https://www.rferl.org/a/outgunned-ukrainian-soldiers/32846905.html                                         # type=news [review]
 
 # ==================================================================================
-# EXPANSION 2026-12-08 — DRAFT, waiting for owner review (not scraped yet).
+# EXPANSION 2026-12-08 — reviewed and approved by the owner 2026-12-08 (37 URLs).
 # Goal: 21 → ~50 kept screens. Picked for a shooting scene as the LEAD image (top of
 # the page). Same rules: no injured people / bodies / blood / gore, no real-war pages,
 # no website shared with urls.txt, urls_train.txt or the 32 URLs above (checked with

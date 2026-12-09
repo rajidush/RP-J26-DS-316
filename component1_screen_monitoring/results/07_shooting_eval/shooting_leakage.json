@@ -5,7 +5,7 @@
       "ok": true,
       "shared": [],
       "n_shared": 0,
-      "n_shooting": 32,
+      "n_shooting": 69,
       "n_train": 192
     },
     "url_lists_shared_websites": {
@@ -17,7 +17,7 @@
       "ok": true,
       "shared": [],
       "n_shared": 0,
-      "n_shooting_scraped": 32
+      "n_shooting_scraped": 69
     },
     "scraped_shared_websites": {
       "ok": true,
@@ -28,7 +28,7 @@
       "ok": true,
       "shared": [],
       "n_shared": 0,
-      "n_shooting_pages": 32
+      "n_shooting_pages": 69
     },
     "identical_screenshots_with_training": {
       "ok": true,
@@ -77,17 +77,17 @@
     }
   },
   "screens": {
-    "captured": 94,
-    "kept": 21,
-    "removed": 73,
+    "captured": 199,
+    "kept": 38,
+    "removed": 161,
     "kept_by_type": {
-      "game": 7,
-      "news": 4,
-      "movie": 10
+      "game": 12,
+      "news": 10,
+      "movie": 16
     },
     "kept_by_shot": {
-      "aiming": 16,
-      "firing": 5
+      "aiming": 30,
+      "firing": 8
     }
   },
   "composites": "PENDING \u2014 XD-Violence shooting (B2) test videos not downloaded yet; frame-level checks (shared videos / frames) will be added with them"

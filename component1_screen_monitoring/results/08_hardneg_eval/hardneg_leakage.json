@@ -1,0 +1,159 @@
+{
+  "ok": true,
+  "checks": {
+    "url_lists_shared_urls_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_hardneg": 80,
+      "n_other": 192
+    },
+    "url_lists_shared_websites_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_urls_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_websites_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "shared_page_ids_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "identical_screenshots_with_train": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "url_lists_shared_urls_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_hardneg": 80,
+      "n_other": 41
+    },
+    "url_lists_shared_websites_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_urls_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_websites_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "shared_page_ids_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "identical_screenshots_with_test": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "url_lists_shared_urls_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0,
+      "n_hardneg": 80,
+      "n_other": 69
+    },
+    "url_lists_shared_websites_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_urls_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "scraped_shared_websites_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "shared_page_ids_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "identical_screenshots_with_shooting": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_screenshots_without_review": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_review_rows_without_screenshot": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_duplicate_review_rows": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_bad_decision": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_kept_without_valid_type": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    },
+    "review_removed_without_reason": {
+      "ok": true,
+      "shared": [],
+      "n_shared": 0
+    }
+  },
+  "screens": {
+    "captured": 206,
+    "kept": 168,
+    "removed": 38,
+    "kept_by_type": {
+      "health": 16,
+      "art": 16,
+      "makeup": 9,
+      "swimwear": 18,
+      "dance": 15,
+      "sport": 26,
+      "gunshop": 13,
+      "beach": 18,
+      "toyblaster": 3,
+      "gamestore": 18,
+      "poster": 16
+    },
+    "removed_by_type": {
+      "health": 11,
+      "swimwear": 2,
+      "makeup": 2,
+      "gunshop": 8,
+      "art": 3,
+      "poster": 3,
+      "toyblaster": 3,
+      "sport": 6
+    }
+  }
+}
