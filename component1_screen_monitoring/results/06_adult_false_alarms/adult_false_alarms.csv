@@ -1,0 +1,7 @@
+model,threshold,source,safe_screens,false_alarms,false_alarm_rate,max_p_nsfw,mean_ms_per_check,median_ms_per_check
+Falconsai/nsfw_image_detection,0.5,all,312,0,0.0,0.0111,59.4,57.0
+Falconsai/nsfw_image_detection,0.5,composite,208,0,0.0,0.0094,62.6,59.0
+Falconsai/nsfw_image_detection,0.5,scraped,104,0,0.0,0.0111,53.0,52.4
+Falconsai/nsfw_image_detection,0.8,all,312,0,0.0,0.0111,59.4,57.0
+Falconsai/nsfw_image_detection,0.8,composite,208,0,0.0,0.0094,62.6,59.0
+Falconsai/nsfw_image_detection,0.8,scraped,104,0,0.0,0.0111,53.0,52.4

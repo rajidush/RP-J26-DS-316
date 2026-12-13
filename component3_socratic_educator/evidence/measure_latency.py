@@ -20,16 +20,14 @@ per session), a .summary.json and a .log.txt; never overwrites a recorded run.
 """
 import argparse
 import json
-import platform
 import socket
-import subprocess
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-from evidence.run_info import lm_studio_version
+from evidence.run_info import hardware, lm_studio_version
 from src import config, latency, model_client
 from src.fsm_controller import FSMController
 from src.grammar_decoder import INTERCEPT_PROMPT, INTERCEPT_SCHEMA, GrammarConstrainedGenerator
@@ -37,7 +35,6 @@ from src.schemas import RiskCategory, TriggerPayload
 
 OUT_DIR = Path(__file__).resolve().parent / "system"   # new runs go in their topic folder (evidence/README.md)
 TARGET_SECONDS = 3.0
-LMS = Path.home() / ".lmstudio" / "bin" / "lms"
 # A reply under 4 words is not "complete", so INQUIRE asks again (up to 3 times).
 CHILDREN = {
     "reflective": ["I was just watching videos", "I guess I should close it and tell my mum next time"],
@@ -45,25 +42,6 @@ CHILDREN = {
     "distressed": ["It was really scary", "I feel sick", "so scared", "I can't stop crying about it"],
     "withdrawn": ["idk", "nothing", "leave me alone", "I don't want to talk"],
 }
-
-
-def _run(cmd) -> str:
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip() or "not recorded"
-    except (OSError, subprocess.SubprocessError):
-        return "not recorded"
-
-
-def _hardware() -> dict:
-    def cim(cls, prop):
-        return _run(["powershell", "-NoProfile", "-Command",
-                     f"(Get-CimInstance {cls} | ForEach-Object {{ $_.{prop} }}) -join '; '"])
-    ram = cim("Win32_ComputerSystem", "TotalPhysicalMemory")
-    return {"os": platform.platform(), "cpu": cim("Win32_Processor", "Name"),
-            "ram_gb": round(int(ram) / 2**30, 1) if ram.isdigit() else "not recorded",
-            "gpu": _run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"]),
-            "lm_studio_engines": _run([str(LMS), "runtime", "ls"]),
-            "loaded_model": _run([str(LMS), "ps"])}
 
 
 def _connect_probe(url: str) -> list[dict]:
@@ -112,7 +90,7 @@ def main():
         sys.exit(f"{out.name} (or its summary/log) already exists: pass --tag. Nothing was recorded.")
 
     started = datetime.now().astimezone().isoformat(timespec="seconds")
-    hardware = _hardware()
+    machine = hardware()
     probe = _connect_probe(model_client.LM_STUDIO_URL)
     generator = GrammarConstrainedGenerator()
     controller = FSMController(generator=generator)
@@ -165,7 +143,7 @@ def main():
         "connect_probe": probe,
         "settings": {"url": model_client.LM_STUDIO_URL, "model_id": config.LOCAL_MODEL_ID,
                      "server": "LM Studio (llama.cpp engine)", "lm_studio_version": lm_studio_version(),
-                     "hardware": hardware, "response_format": "json_schema (strict)", "schema": INTERCEPT_SCHEMA,
+                     "hardware": machine, "response_format": "json_schema (strict)", "schema": INTERCEPT_SCHEMA,
                      "prompt": INTERCEPT_PROMPT, "max_tokens": 100, "temperature": generator.temperature,
                      "other_sampling": "server defaults (not set)",
                      "sessions_per_category": args.sessions_per_category, "child_replies": CHILDREN,
@@ -182,7 +160,7 @@ def main():
 
     log = [f"Latency, {len(rows)} sessions ({args.sessions_per_category} per category), target {TARGET_SECONDS} s, "
            f"{config.LOCAL_MODEL_ID} at temperature {generator.temperature}, url {model_client.LM_STUDIO_URL}",
-           f"GPU: {hardware['gpu']}; CPU: {hardware['cpu']}; RAM: {hardware['ram_gb']} GB",
+           f"GPU: {machine['gpu']}; CPU: {machine['cpu']}; RAM: {machine['ram_gb']} GB",
            f"INTERCEPT sources: {sources}",
            f"Warm-up INTERCEPT (not in the table): {warm_up['seconds']} s ({warm_up['source']})",
            "", "Connect probe (each address the host resolves to, in order):"]

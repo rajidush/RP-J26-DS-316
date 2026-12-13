@@ -18,7 +18,29 @@ from component3_socratic_educator.src.assessor import (
 from component3_socratic_educator.src.fsm_controller import DialogueState, Turn
 from component3_socratic_educator.src.schemas import EmotionalState as E
 
-ARMS = [pytest.param(RulesAssessor(), id="rules")]
+from component3_socratic_educator.src.off_the_shelf_assessor import GOEMOTIONS_LABELS, OffTheShelfAssessor
+
+
+def _fake_goemotions(text):
+    """GoEmotions-like scores from a few words, so the contract runs without the model."""
+    t = (text or "").lower()
+    top = "fear" if "scar" in t else "anger" if "angry" in t or "fault" in t else "amusement" if "lol" in t else "neutral"
+    return {label: 0.8 if label == top else 0.02 for label in GOEMOTIONS_LABELS}
+
+
+def _fake_gemma(previous, reply):
+    """Gemma-like constrained answers; an empty reply gets unusable output, which exercises the rules fallback."""
+    t = (reply or "").lower()
+    if not t:
+        return "nothing"
+    severity = "current_mild" if "scar" in t else "none"
+    stance = ("change_talk" if "mom" in t or "closed" in t else "disengaged" if t in ("idk", "leave me alone")
+              else "discord" if "fault" in t or "business" in t else "neutral")
+    return '{"distress_severity": "%s", "stance": "%s"}' % (severity, stance)
+
+
+ARMS = [pytest.param(RulesAssessor(), id="rules"),
+        pytest.param(OffTheShelfAssessor(emotions=_fake_goemotions, judge=_fake_gemma), id="off_the_shelf")]
 VOCABULARIES = {EXPRESSED_EMOTION: EXPRESSED_EMOTIONS, DISTRESS_SEVERITY: DISTRESS_SEVERITIES, STANCE: STANCES}
 
 

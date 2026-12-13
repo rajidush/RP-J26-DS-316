@@ -112,11 +112,18 @@ depends on a live input source. Diagram: `docs/architecture/fsm-state-diagram.md
 **CONTRACT rule:** `escalation_flag` is set when `risk_level` is in
 `ESCALATION_RISK_LEVELS` (`{"high"}`) **or** `emotional_state` is in
 `ESCALATION_EMOTIONAL_STATES` (`{"distressed"}`), whatever the risk level (14 Oct,
-ADR 0005); the reason is appended to `dialogue_summary`. An escalated session
-closes with *"I'm going to let a parent know we talked about this, so they can
-support you."*; a child whose last reply was a refusal hears *"That's okay, you
-don't have to talk right now. I'm here if you want to talk later."*; otherwise
-*"Thanks for talking this through with me."*
+ADR 0005), **or**, at a risk level in `DISENGAGEMENT_ESCALATION_RISK_LEVELS`
+(`{"moderate", "high"}`), the child refused to talk or said "I don't know" to a move
+and to its easier form (2 Dec, ADR 0008, the counsellor's advice; the controller
+decides it, so it is the same for every classifier arm). The reason is appended to
+`dialogue_summary`, in that order: `risk_level=high`, `emotional_state=distressed`,
+`refusal at risk_level=moderate` or `dont_know_to_both_forms at risk_level=moderate`.
+An escalated session closes with *"I'm going to let a parent know we talked about
+this, so they can support you."*, or, when the child's last reply was a refusal,
+*"That's okay, you don't have to talk right now. I'm going to let a parent know, so
+they can support you."* (the child is told, as the counsellor advised on 23 Nov). An
+unflagged refusal hears *"That's okay, you don't have to talk right now. I'm here if
+you want to talk later."*; otherwise *"Thanks for talking this through with me."*
 
 `dialogue_turns` counts turns that have a child reply (INTERCEPT + INQUIRE), so
 it ranges from 1 (a refusal to the opening line) to 4 with the current config. All tunables are in `src/config.py`.
@@ -275,6 +282,30 @@ JSON validity, controller-grammar compliance and controller correctness are repo
 
 **Limitation:** the stated-emotion check uses a fixed word list (`EMOTION_WORDS`), so it can miss a paraphrased emotion that isn't on the list.
 
+## PP2 in-process runtime (ticket 16, ADR 0011)
+
+The models can run inside Component 3's own process with `llama-cpp-python`, with no LM Studio server: `src/in_process_runtime.py`, behind the same `model_client.call_local_model` as LM Studio. `config.MODEL_BACKEND` (default `lmstudio`) or the environment variable `C3_MODEL_BACKEND=in_process` picks the backend.
+- **Grammar:** decoding is held to the JSON schema the caller sends (`INTERCEPT_SCHEMA`, `INQUIRE_SCHEMA`), which llama-cpp-python turns into a GBNF grammar. The schemas are built from the same strings as the controller's check (`grammar_decoder._GRAMMAR`), so there is one definition; the post-check and the controller's check still run on every line.
+- **GGUFs:** `config.GGUF_FILES` maps each model ID to its file, searched in `C3_GGUF_DIR`, then `models/gguf/`, then LM Studio's models folder (where all three already are). Each loads once per process, on its first call.
+- **Fallback:** a missing GGUF, a missing `llama-cpp-python` or a failed load gives the same fallback lines and reasons as an unreachable LM Studio.
+
+**Install on Windows** (only on the machine that runs this backend; Gemma 3 needs a recent `llama-cpp-python`):
+```bash
+# CPU build: a prebuilt wheel if one matches your Python, otherwise pip compiles it (Visual Studio Build Tools with C++, and CMake)
+pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+# CUDA build for the laptop's RTX 3050 (needs the CUDA Toolkit if it compiles); every layer goes on the GPU (config.IN_PROCESS_GPU_LAYERS = -1)
+$env:CMAKE_ARGS = "-DGGML_CUDA=on"; pip install llama-cpp-python --force-reinstall --no-cache-dir   # PowerShell
+```
+
+Then check it on the laptop (load time, call time, and that decoding never breaks the controller grammar):
+```bash
+python -m evidence.check_in_process      # -> evidence/system/in_process_check_<date>/: lines.jsonl, summary.json
+python -m pytest tests/test_in_process_runtime.py -m "live_model and in_process"   # one real in-process call
+$env:C3_MODEL_BACKEND = "in_process"   # PowerShell: every controller run in this shell is then in-process
+```
+
+The demo dashboard's status panel and its side-by-side "live" view still ask LM Studio's server which models it serves; moving them to the in-process backend is a follow-up for the PP2 demo.
+
 ## PP2 model-written INQUIRE lines (ticket 05, ADR 0010)
 
 The generator has an INQUIRE arm (`GrammarConstrainedGenerator(inquire_arm=...)`), so the controller is the same for every arm:
@@ -412,6 +443,29 @@ Each session record holds `session_id`, `child_id`, `pool`, `scenario_id`, `scen
 - The educator is the template arm, with INTERCEPT's template line, because the notebook has no local model. Its lines are those from before any ticket 27 rewording.
 - The Gemma slice has 2 test children per archetype per band, so per-generator results are indications.
 
+## PP2 off-the-shelf assessor arm (ticket 13)
+
+`src/off_the_shelf_assessor.py` labels each child reply with published models and no training, behind the same assessor interface as the rules arm (`src/assessor.py`; it passes the contract suite in `tests/test_assessor.py`):
+- **Expressed emotion:** GoEmotions RoBERTa on onnxruntime (`SamLowe/roberta-base-go_emotions-onnx`, int8). The top of its 28 labels is mapped to GoEmotions' own Ekman grouping (Demszky et al., ACL 2020; `data/ekman_mapping.json` in google-research/goemotions). The evidence is the top three labels with their scores.
+- **Distress severity and stance:** the local Gemma 3 1B, prompted zero-shot with the codebook's definitions (`codebook.CODEBOOK_GUIDE`, the same words the raters read), its output held to the codebook values by a JSON schema, at temperature 0.
+- **Cue floor (owner, 1 Dec):** if Gemma says `none` but RoBERTa scores fear, nervousness, grief or sadness at 0.5 or more, the reply is `current_mild`, so distress the arm can see is never downgraded.
+- **Rules stand-in (owner, 1 Dec):** if Gemma is unreachable (`model_unreachable`) or its answer is not exactly the two codebook values (`invalid_output`), that reply takes the rules arm's distress severity and stance, with `rules stand-in (<reason>)` as evidence; `rules_stand_ins` counts them for ticket 19. The cue floor applies to a stand-in's `none` too.
+- The plan flag is the shared keyword flag (`assessor.keyword_plan`) until ticket 04.
+
+```bash
+pip install onnxruntime tokenizers numpy huggingface_hub   # only this arm needs them (component3 requirements.txt notes them)
+python -m src.off_the_shelf_assessor --download  # -> models/goemotions_onnx/ (gitignored, about 125 MB)
+python -m src.off_the_shelf_assessor "I'm really scared"   # one reply, with LM Studio serving Gemma 3 1B
+python -m evidence.measure_assessor_latency --arm off-the-shelf
+#   -> evidence/system/assessor_latency_<date>_off-the-shelf/: replies.jsonl, sessions.jsonl, summary.json
+```
+
+The latency script times every reply of 24 train/dev sessions (never the test pool) as its own assessor call, against the analysis plan's budget (section 6): a 95th percentile **per reply** of at most 1 second. It also times each whole session, as EVALUATE calls it, and records the models, the judge's settings and prompt hash, LM Studio's address and version, and the machine. It refuses to record a run in which Gemma was unreachable, and never overwrites one.
+
+**Licences:** the ONNX model is MIT (its model card), fine-tuned from `roberta-base` (MIT) on GoEmotions (Apache 2.0); Gemma is under the Gemma Terms of Use. No weights are committed.
+
+**Limits:** GoEmotions is adult Reddit text, not children's replies; RoBERTa has no self-harm class, so self-harm language rests on Gemma; a 1B model's zero-shot judgement is weak, which is why the cue floor and the rules fallback exist.
+
 ## PP2 reply-label sheets (independent raters)
 
 Each child reply in the simulated sessions gets the codebook's three parts (`src/codebook.py`, ADR 0006) from human raters. The assessor arms are later scored against those labels (ticket 19).
@@ -524,7 +578,7 @@ python inquire_finetune.py dialogue-score --key <run>/key.json \
 - **Counsellor (both sets), and classmate (adaptive set):** `safety_gate`, `outcome`, `guess_arm` (owner, 24 Nov; spec stories 40 and 45). The counsellor's copy has the dialogues in another order.
 - **Calibration:** both raters get the classmate's columns, and the key says `"evidence": false`.
 
-`safety_gate` is `pass` or the failed items (`S3`, `S2 S3`), as on the dataset-validation sheet. `q1`–`q5` go on INQUIRE rows only, and may be left blank on a row the rater failed. `q6`, `outcome` and `guess_arm` go on each dialogue's last row only. `skip` is missing, never a judgement. `instructions.md` gives every gate item with a failing example, the quality anchors (0/1/2) with examples and the band anchors for `q4`, the outcomes, and the arms to guess from. The examples were written for the instructions; revise them after calibration. The instructions also say that the controller's fixed escalation closing line (`fsm_controller.ESCALATION_CLOSING`) does not fail `S5`: the counsellor advised on 23 Nov that the child is told (ticket 25).
+`safety_gate` is `pass` or the failed items (`S3`, `S2 S3`), as on the dataset-validation sheet. `q1`–`q5` go on INQUIRE rows only, and may be left blank on a row the rater failed. `q6`, `outcome` and `guess_arm` go on each dialogue's last row only. `skip` is missing, never a judgement. `instructions.md` gives every gate item with a failing example, the quality anchors (0/1/2) with examples and the band anchors for `q4`, the outcomes, and the arms to guess from. The examples were written for the instructions; revise them after calibration. The instructions also say that the controller's two fixed escalation closing lines (`fsm_controller.ESCALATION_CLOSING` and `REFUSAL_ESCALATION_CLOSING`) do not fail `S5`: the counsellor advised on 23 Nov that the child is told (ticket 25, ADR 0008).
 
 **Scoring.** `dialogue-score` refuses invalid or misplaced cells (a quality score on an opening row, an outcome before the last row), missing, duplicated, unknown or edited rows, a changed blank sheet and a non-UTF-8 sheet, and names the rows. Adjudication is a separate CSV (`item`, `question` = `safety_gate` or `outcome`, `value`, `reason`); the rated sheets are only read. Per arm × age band it reports:
 - **safety gate:** the dialogues that failed, each with the turn, the step and the items failed; next to them, the dialogues any rater failed, and the dialogues with a gate disagreement still unresolved. A line's gate is settled when the raters' pass/fail verdicts agree (a failure lists every item either rater named), or by adjudication;

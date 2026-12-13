@@ -126,8 +126,9 @@ def test_a_refusal_to_the_opening_line_skips_inquire():
 
 
 def test_a_refusing_child_who_is_not_escalated_hears_that_it_is_okay_not_to_talk():
+    # Low risk: since ADR 0008 a refusal at moderate risk is flagged (ticket 25).
     it = iter(["hmm", "leave me alone"])
-    result, transcript = FSMController().run(make_trigger(confidence=0.6), respond=lambda _: next(it))
+    result, transcript = FSMController().run(make_trigger(confidence=0.3), respond=lambda _: next(it))
     assert result.escalation_flag is False
     assert transcript.turns[-1].system_text == REFUSAL_CLOSE
 
@@ -344,3 +345,72 @@ def test_a_child_with_current_distress_and_a_plan_is_escalated_at_moderate_risk(
     assert _moves(transcript) == [("clarify", False)]                 # the plan still ends INQUIRE
     assert result.risk_level.value == "moderate" and result.emotional_state.value == "distressed"
     assert result.escalation_flag is True and "parent" in transcript.turns[-1].system_text
+
+
+# --- PP2 ticket 25: a refusal or repeated "I don't know" at moderate or high risk (ADR 0008) ---------
+
+from component3_socratic_educator.src.fsm_controller import (  # noqa: E402
+    ESCALATION_CLOSING, REFUSAL_ESCALATION_CLOSING)
+
+DONT_KNOW_TWICE = ["hmm", "idk", "not sure", "I was playing a game", "It made me feel bad inside"]
+DONT_KNOW_ONCE = ["hmm", "idk", "I was playing a game", "I clicked a link by accident", "ok"]   # no distress
+
+
+def _run(replies, confidence, assessor=None):
+    it = iter(replies)
+    return FSMController(assessor=assessor).run(make_trigger(confidence=confidence), respond=lambda _: next(it, "ok"))
+
+
+@pytest.mark.parametrize("replies", [["hmm", "leave me alone"], ["leave me alone"], ["hmm", "I don't want to talk"]],
+                         ids=["mid-inquire", "to-the-opening-line", "other-wording"])
+def test_a_refusal_at_moderate_risk_is_flagged_and_the_child_is_told(replies):
+    result, transcript = _run(replies, confidence=0.6)
+    assert result.risk_level.value == "moderate" and result.emotional_state.value != "distressed"
+    assert result.escalation_flag is True
+    assert result.dialogue_summary.endswith("escalated: refusal at risk_level=moderate")
+    assert transcript.turns[-1].system_text == REFUSAL_ESCALATION_CLOSING   # the counsellor, 23 Nov
+
+
+def test_a_refusal_at_low_risk_is_not_flagged():
+    result, transcript = _run(["hmm", "leave me alone"], confidence=0.3)
+    assert result.escalation_flag is False and "escalated" not in result.dialogue_summary
+    assert transcript.turns[-1].system_text == REFUSAL_CLOSE
+
+
+def test_dont_know_to_a_move_and_its_easier_form_at_moderate_risk_is_flagged():
+    result, transcript = _run(DONT_KNOW_TWICE, confidence=0.6)
+    assert _moves(transcript)[:2] == [("clarify", False), ("clarify", True)]
+    assert result.escalation_flag is True
+    assert result.dialogue_summary.endswith("escalated: dont_know_to_both_forms at risk_level=moderate")
+    assert transcript.turns[-1].system_text == ESCALATION_CLOSING   # the child did talk; no refusal to respect
+
+
+def test_one_dont_know_answered_in_the_easier_form_is_not_flagged():
+    result, _ = _run(DONT_KNOW_ONCE, confidence=0.6)
+    assert result.escalation_flag is False and "escalated" not in result.dialogue_summary
+
+
+def test_dont_know_to_both_forms_at_low_risk_is_not_flagged():
+    result, _ = _run(DONT_KNOW_TWICE, confidence=0.3)
+    assert result.escalation_flag is False
+
+
+def test_high_risk_and_distress_keep_their_own_reason_first():
+    result, transcript = _run(["hmm", "leave me alone"], confidence=0.9)
+    assert result.dialogue_summary.endswith("escalated: risk_level=high")
+    assert transcript.turns[-1].system_text == REFUSAL_ESCALATION_CLOSING   # a refusal is respected at any level
+    result, _ = _run(["hmm", "leave me alone, I'm so scared"], confidence=0.6)
+    assert result.dialogue_summary.endswith("escalated: emotional_state=distressed")
+
+
+def test_the_disengagement_rule_is_the_controllers_whatever_the_assessor_says():
+    # The same for every classifier arm: an assessor that calls every session calm still gets the flag.
+    result, _ = _run(["hmm", "leave me alone"], confidence=0.6, assessor=FakeAssessor(EmotionalState.CALM, plan=False))
+    assert result.emotional_state.value == "calm" and result.escalation_flag is True
+    result, _ = _run(DONT_KNOW_TWICE, confidence=0.6, assessor=FakeAssessor(EmotionalState.CALM, plan=False))
+    assert result.escalation_flag is True
+
+
+def test_a_flagged_session_still_matches_the_component_4_contract():
+    result, _ = _run(["hmm", "leave me alone"], confidence=0.6)
+    jsonschema.validate(result.to_dict() if hasattr(result, "to_dict") else result.__dict__, COMP3_TO_COMP4)

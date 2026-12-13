@@ -3,11 +3,13 @@
 **Owner:** IT23377844
 **Status:** Function 1 complete — real screen capture → fine-tuned violence detector → schema-valid payload.
 Function 2 complete — the payload drives an automatic blur / block overlay (see [Function 2 / full demo](#function-2--full-demo)).
+Adult (18+) content detection runs as a second model alongside violence (see [Adult content detection](#adult-content-detection)).
 
 ## What it does
 
 Samples the screen every few seconds, classifies each frame with a fine-tuned
-ViT violence classifier, and emits a `TriggerPayload` for every **flagged**
+ViT violence classifier and, on the same in-memory screenshot, a pretrained
+adult content classifier, and emits a `TriggerPayload` for every **flagged**
 frame. Frames that are not flagged produce no payload (the contract describes
 a risk trigger and has no "safe" category). Raw frames are never written to
 disk or sent downstream — only classification metadata.
@@ -22,10 +24,16 @@ before it is emitted, so Component 3 needs no changes.
 | `timestamp` | capture time of the frame (UTC, ISO 8601) |
 | `source_component` | `"component1_screen_monitoring"` |
 | `content_type` | `"image"` |
-| `risk_category` | `"violence"` |
-| `confidence_score` | detector's P(violent), 0–1 |
+| `risk_category` | `"violence"`, or `"explicit_visual"` for adult content |
+| `confidence_score` | the triggering detector's score, 0–1: P(violent) or P(nsfw) |
 | `context_metadata.duration_visible_ms` | time since the incident's first flagged frame |
-| `context_metadata.model_version` | checkpoint that made the decision, e.g. `"violence-vit-screen-ft-v2"` (extra `context_metadata` keys are allowed by the schema) |
+| `context_metadata.model_version` | model that made the decision, e.g. `"violence-vit-screen-ft-v2"` or `"nsfw_image_detection"` (extra `context_metadata` keys are allowed by the schema) |
+| `context_metadata.category` | which model triggered: `"violence"` or `"adult_content"` |
+
+`category` is inside `context_metadata`, not at the top level, because Component 3
+builds `TriggerPayload(**payload)` and would reject an unknown top-level key. The
+top-level fields are unchanged. See
+[`component1_output_schema.md`](../docs/interface-contracts/component1_output_schema.md).
 
 ## Model
 
@@ -63,6 +71,11 @@ message saying exactly this. (For comparisons, `violence-vit-screen-ft-v1` comes
 from the same Drive folder, `checkpoints/violence-vit-screen-ft-v1/`.)
 
 It needs `transformers<5` (saved with 4.57).
+
+The adult content model (`Falconsai/nsfw_image_detection`, ~340 MB) is downloaded
+from Hugging Face into `~/.cache/huggingface/hub` the first time `--once`, `--live`
+or the dashboard runs with adult detection on, and loads from the cache after that.
+If you are offline before that first download, use `--no-adult`.
 
 ### Running on macOS
 
@@ -127,6 +140,42 @@ python src/run_monitor.py --live
 
 # Live loop, 5 frames, show every not-flagged frame (DEBUG)
 python src/run_monitor.py --live --max-iterations 5 -v
+
+# Violence only — adult content detection off
+python src/run_monitor.py --live --no-adult
+```
+
+## Adult content detection
+
+A second model, [`src/adult_detector.py`](src/adult_detector.py)
+(`AdultContentDetector`), runs on the **same in-memory screenshot** as the violence
+model. It uses the pretrained `Falconsai/nsfw_image_detection` (ViT, labels
+`normal` / `nsfw` read from `model.config.id2label`; no fine-tuning of ours), on the
+whole screen, and scores P(nsfw) from 0 to 1.
+
+| | flag / blur | block | payload `risk_category` | `context_metadata.category` |
+|---|---|---|---|---|
+| violence | P(violent) ≥ `THRESHOLD` (0.5) | ≥ `BLOCK_THRESHOLD` (0.85) | `violence` | `violence` |
+| adult content | — (no blur tier) | P(nsfw) ≥ `ADULT_BLOCK_THRESHOLD` (0.80) | `explicit_visual` | `adult_content` |
+
+If both fire on one frame, **one** payload is sent for the stronger response:
+block beats blur, a tie goes to the higher score, and an exact tie goes to violence
+(`component1.combine_detections`). With adult detection off, or when the adult
+score is below 0.80, the violence result passes through unchanged, so violence
+detection behaves exactly as before. Function 2 already blocks every
+`explicit_visual` payload.
+
+- **On by default.** Turn it off with `--no-adult` (`run_monitor.py`) or the sidebar
+  toggle in the dashboard. Change the threshold with `--adult-threshold`.
+- **False alarms** on the 312 safe screens of the screen test set:
+  **0 / 312 at 0.5 and at 0.8** (highest P(nsfw) 0.011), **59.4 ms** mean per check on
+  an M1 (mps). See [`results/06_adult_false_alarms/`](results/06_adult_false_alarms/)
+  (`python src/eval_adult_safe.py`). Recall on adult content was **not**
+  measured: by design, no adult images were downloaded or added to the project.
+- `--benchmark` and `--mock` do not load the adult model.
+
+```bash
+python src/adult_detector.py path/to/image.png    # P(nsfw) for one image file
 ```
 
 ### Default vs strict mode
@@ -205,14 +254,18 @@ streamlit run component1_screen_monitoring/src/dashboard.py
 ```
 
 - **Live monitoring** — Start/Stop, capture interval, threshold slider,
-  region strategy and monitor picker in the sidebar; latest frame thumbnail
-  (blurred when flagged, red box = highest-scoring region), big SAFE /
-  FLAGGED status, p(violent), inference and total ms, a p(violent) chart over
-  seconds since start with the threshold line, counters (frames, payloads,
-  mean latency, crops per frame), and the schema-valid TriggerPayloads
-  emitted (newest first).
-- **Test an image** — upload an image to see its p(violent), status, and the
-  payload it would produce (or "no payload — safe").
+  adult content toggle + adult threshold, region strategy and monitor picker in
+  the sidebar; latest frame thumbnail (blurred when flagged, red box =
+  highest-scoring region), big SAFE / FLAGGED status with **which category
+  triggered** (violence / adult content), **p(violent) and p(nsfw)**, inference
+  (both models) and total ms, a chart of both scores over seconds since start
+  with both threshold lines, counters (frames, payloads, mean latency, crops per
+  frame), and the schema-valid TriggerPayloads emitted (newest first).
+- **Test an image** — upload an image to see both scores, status, the triggering
+  category, and the payload it would produce (or "no payload — safe").
+
+`streamlit run component1_screen_monitoring/src/dashboard.py -- --no-adult` starts
+with the adult toggle off.
 
 The detector is loaded once; at most the last 200 readings are kept in memory
 and frames are never written to disk.
@@ -259,7 +312,7 @@ payload is validated against the schema first — invalid payloads are logged an
 
 | risk_category | confidence | action |
 |---|---|---|
-| `explicit_visual`, `self_harm_imagery` | any | block |
+| `explicit_visual` (adult content, P(nsfw) ≥ 0.80), `self_harm_imagery` | any | block |
 | `violence` | ≥ `BLOCK_THRESHOLD` (0.85) | block |
 | `violence` | < 0.85 | blur |
 | `unknown_flagged` | any | blur |
@@ -330,6 +383,9 @@ All tunables live in [`src/config.py`](src/config.py) and are used everywhere
 | `RESULTS_DIR` (+ `RESULTS_*`) | `results/` | one folder per experiment — see [`results/README.md`](results/README.md) |
 | `BLOCK_CATEGORIES` | `explicit_visual`, `self_harm_imagery` | always blocked |
 | `BLOCK_THRESHOLD` | `0.85` | violence ≥ this → block (below → blur); also overrides a dismissal |
+| `ADULT_BLOCK_THRESHOLD` | `0.80` | adult content: P(nsfw) ≥ this → flagged and blocked (no blur tier) |
+| `ADULT_MODEL_ID` | `Falconsai/nsfw_image_detection` | pretrained adult content model (Hugging Face) |
+| `ADULT_DETECTION_ENABLED` | `True` | default for the adult model; `--no-adult` turns it off |
 | `MIN_HOLD_S` | `5.0` | overlay stays up at least this long after the last flagged payload |
 | `CLEAR_FRAMES` | `2` | consecutive safe frames needed before hiding |
 | `DISMISS_GRACE_S` | `10.0` | after Dismiss, the same incident does not re-show for this long |
@@ -345,7 +401,7 @@ python src/detector.py --benchmark 20       # capture + inference latency → se
 
 ## Results
 
-Every experiment has its own folder under [`results/`](results/) (00 Week 1 baseline → 05 model comparison, plus `function2/`); [`results/README.md`](results/README.md) lists what each one contains and its headline result. Scripts write into these folders, never into the `results/` root.
+Every experiment has its own folder under [`results/`](results/) (00 Week 1 baseline → 05 model comparison, 06 adult false alarms, plus `function2/`); [`results/README.md`](results/README.md) lists what each one contains and its headline result. Scripts write into these folders, never into the `results/` root.
 
 ## Tests
 
@@ -368,5 +424,14 @@ escalation, dismiss grace, the latency log and the mock script.
 `SetWindowDisplayAffinity` logic with a fake `user32`, platform dispatch, that no
 module imports platform libraries at import time, and the `"pause"` fallback
 through the real monitoring loop.
+`tests/test_adult_detector.py` covers adult detection without downloading the
+model. It mocks transformers' `from_pretrained` (label read from `id2label`, exact
+score, 0.80 boundary) and uses a tiny local ViT. It also checks the
+stronger-response rule, the `explicit_visual` / `category` payload (top-level keys
+unchanged), the loop running both models on the same frame without saving it,
+`--no-adult`, and the dashboard helpers. `tests/conftest.py` replaces
+`AdultContentDetector` with a fake in every test, so nothing is downloaded.
+`tests/test_eval_adult_safe.py` checks the evaluation script's safe-only
+selection and summary.
 `tests/test_overlay.py` checks the Tk overlay (blur/block, Dismiss button, Esc
 binding, visibility callback) and is skipped when no display is available.

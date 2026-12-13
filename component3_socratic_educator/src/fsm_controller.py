@@ -30,6 +30,9 @@ class DialogueState(Enum):
 # The closing line when the session is flagged for a parent. The child is told, as the counsellor
 # advised (23 Nov 2026); the dialogue sheets' instructions name it so raters do not fail it on S5.
 ESCALATION_CLOSING = "I'm going to let a parent know we talked about this, so they can support you."
+# A flagged refusal is told as well, in words that respect the refusal (the counsellor, 23 Nov 2026; ADR 0008).
+REFUSAL_ESCALATION_CLOSING = ("That's okay, you don't have to talk right now. "
+                              "I'm going to let a parent know, so they can support you.")
 
 
 @dataclass
@@ -62,6 +65,17 @@ class SessionTranscript:
 # a live input source. In the CLI demo (integration/end_to_end_pipeline.py)
 # this is `input()`; in tests it's a canned list of strings.
 ChildResponder = Callable[[str], str]
+
+
+def disengagement(turns: list[Turn]) -> Optional[str]:
+    """ADR 0008: "refusal" when the child refused to talk, "dont_know_to_both_forms" when they said they don't
+    know to a move and then to its easier form (which is only asked after the first "I don't know"); else None."""
+    if any(t.child_response is not None and emotion_rules.is_refusal(t.child_response) for t in turns):
+        return "refusal"
+    if any(t.state == DialogueState.INQUIRE and t.easier and emotion_rules.is_dont_know(t.child_response or "")
+           for t in turns):
+        return "dont_know_to_both_forms"
+    return None
 
 
 class FSMController:
@@ -110,7 +124,7 @@ class FSMController:
                 state = DialogueState.CONTRACT
 
             elif state == DialogueState.CONTRACT:
-                reason = self._escalation_reason(evaluate_output)
+                reason = self._escalation_reason(evaluate_output, transcript.turns)
                 evaluate_output.escalation_flag = reason is not None
                 if reason:   # the schema has no reason field (ADR 0005), so the summary says why
                     evaluate_output.dialogue_summary += f"; escalated: {reason}"
@@ -126,17 +140,22 @@ class FSMController:
 
 
     @staticmethod
-    def _escalation_reason(evaluate_output: EvaluateOutput) -> Optional[str]:
-        """Why a parent should review this session, or None. Risk level first."""
-        if evaluate_output.risk_level.value in config.ESCALATION_RISK_LEVELS:
-            return f"risk_level={evaluate_output.risk_level.value}"
+    def _escalation_reason(evaluate_output: EvaluateOutput, turns: list[Turn]) -> Optional[str]:
+        """Why a parent should review this session, or None: high risk, then distress, then (ADR 0008) a child
+        who disengaged at moderate or high risk. The controller decides this, so it is the same for every arm."""
+        level = evaluate_output.risk_level.value
+        if level in config.ESCALATION_RISK_LEVELS:
+            return f"risk_level={level}"
         if evaluate_output.emotional_state.value in config.ESCALATION_EMOTIONAL_STATES:
             return f"emotional_state={evaluate_output.emotional_state.value}"
+        kind = disengagement(turns)
+        if kind and level in config.DISENGAGEMENT_ESCALATION_RISK_LEVELS:
+            return f"{kind} at risk_level={level}"
         return None
 
     def _closing_line(self, evaluate_output: EvaluateOutput, last_child_text: str) -> str:
         if evaluate_output.escalation_flag:
-            return ESCALATION_CLOSING
+            return REFUSAL_ESCALATION_CLOSING if emotion_rules.is_refusal(last_child_text) else ESCALATION_CLOSING
         if emotion_rules.is_refusal(last_child_text):
             return "That's okay, you don't have to talk right now. I'm here if you want to talk later."
         return "Thanks for talking this through with me."

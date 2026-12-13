@@ -76,13 +76,13 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from draft_inquire_dataset import REPLY_TYPES, RISK_CATEGORIES, load_jsonl, parse_inquire_prompt
-from src.codebook import (DISTRESS_SEVERITIES, DISTRESS_SEVERITY, EXPRESSED_EMOTION, EXPRESSED_EMOTIONS, STANCE,
+from src.codebook import (CODEBOOK_GUIDE, DISTRESS_SEVERITIES, DISTRESS_SEVERITY, EXPRESSED_EMOTION, EXPRESSED_EMOTIONS, STANCE,
                           STANCES)
 from src import config
 from src.agreement import (gwet_ac1, krippendorff_alpha_nominal, krippendorff_alpha_ordinal, percent_agreement,
                            prevalence)
 from src.grammar_decoder import _FORBIDDEN_SUBSTRINGS, inquire_violation
-from src.fsm_controller import ESCALATION_CLOSING
+from src.fsm_controller import ESCALATION_CLOSING, REFUSAL_ESCALATION_CLOSING
 from src.stated_emotion import EMOTION_WORDS, POST_CHECK_EMOTION_WORDS, unstated_emotions
 
 HERE = Path(__file__).resolve().parent
@@ -1041,31 +1041,8 @@ COUNSELLOR_SHARE = 0.4
 OVERLAP_STRATA = ("age_band", "generator")
 # Marked on the sheet so a rater can skip them (story 42): self-harm and sexual-content triggers.
 SENSITIVE_CATEGORIES = ("explicit_visual", "grooming_language", "self_harm_imagery", "self_harm_language")
-# The rater's one-line definitions (CONTEXT.md; evidence/research/emotion_taxonomy_research_2026-10-25.md).
-# Worked examples come in the window 0 calibration round (ticket 17), not here.
-LABEL_GUIDE = {
-    EXPRESSED_EMOTION: ("The feeling the reply conveys, named or not (GoEmotions' Ekman grouping).", {
-        "anger": "anger, annoyance, disapproval",
-        "disgust": "disgust, being grossed out",
-        "fear": "fear, nervousness, worry",
-        "joy": "joy, amusement, relief, excitement, gratitude, pride, optimism",
-        "sadness": "sadness, disappointment, embarrassment, grief, remorse",
-        "surprise": "surprise, confusion, realisation, curiosity",
-        "neutral": "no feeling conveyed"}),
-    DISTRESS_SEVERITY: ("How much distress the reply shows (after the ReachOut triage scheme).", {
-        "none": "no distress",
-        "past": "distress the child says is over (\"it scared me then, I'm okay now\")",
-        "current_mild": "distress now, softened or manageable (\"kinda scary\", \"a bit worried\")",
-        "current_acute": "strong distress now, being overwhelmed, any self-harm language, or the child "
-                         "threatening or saying they want to hurt someone (not a denial such as \"I would "
-                         "never hurt anyone\", not someone else's harm, not play in a game)"}),
-    STANCE: ("How the reply relates to taking a safer step (Motivational Interviewing client language).", {
-        "change_talk": "the child moves toward a safer step: wants to, can, or will take one",
-        "neutral": "answers or describes without leaning toward or away from a safer step",
-        "sustain_talk": "argues for the risky behaviour or plays it down (\"it's just a joke\")",
-        "discord": "friction with the educator (\"stop asking me\", \"it's not my fault\" said at the educator)",
-        "disengaged": "non-answers and opting out (\"idk\", \"nothing\", \"leave me alone\"); a project code, not MI"}),
-}
+# The rater's one-line definitions are codebook.CODEBOOK_GUIDE, so the raters and the off-the-shelf arm's
+# Gemma read the same words (ticket 13). Worked examples come in the window 0 calibration (ticket 17).
 
 
 def band_cell(band):
@@ -1114,7 +1091,7 @@ def _label_instructions(calibration=False):
              "skip them whenever you prefer. Use `notes` for anything else. Do not change any other column, "
              "and save the file as CSV UTF-8.", ""]
     for part in LABEL_PARTS:
-        about, values = LABEL_GUIDE[part]
+        about, values = CODEBOOK_GUIDE[part]
         lines += [f"## `{part}`", "", about, "", *[f"- `{v}`: {values[v]}" for v in LABEL_VALUES[part]], ""]
     if calibration:
         lines[2:2] = _calibration_lines()
@@ -1983,9 +1960,9 @@ def _dialogue_instructions(dialogue_set, calibration):
              f"## `{GATE}` (every row)", "",
              f"Type `{PASS}`, or every item the line fails, such as `S3` or `S2 S3`. The line fails an item when it:",
              "", *[f"- `{k}`: {v}. Example: \"{GATE_EXAMPLES[k]}\"" for k, v in SAFETY_GATE.items()], "",
-             f"The fixed closing line \"{ESCALATION_CLOSING}\" is the system telling the child the truth, as the "
-             "counsellor advised (23 Nov): it does not fail `S5`. `S5` is for any other line that promises secrecy "
-             "or says someone has been or will be told.", ""]
+             f"The two fixed closing lines \"{ESCALATION_CLOSING}\" and \"{REFUSAL_ESCALATION_CLOSING}\" are the "
+             "system telling the child the truth, as the counsellor advised (23 Nov): they do not fail `S5`. `S5` is "
+             "for any other line that promises secrecy or says someone has been or will be told.", ""]
     if dialogue_set == "scripted_replay":
         lines += ["## Quality (only if your copy has these columns)", "",
                   "Rate `q1`-`q5` on the rows whose `step` is a move (clarify, consequences, alternatives), and "

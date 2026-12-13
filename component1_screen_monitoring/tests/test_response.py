@@ -293,3 +293,68 @@ def test_mock_payloads_are_schema_valid():
     for step in MOCK_SCRIPT:
         if step:
             validate_payload(mock_payload(*step, sid))
+
+
+# ---------------------------------------------------------------------------
+# sent_payload — the score sent downstream is the one that triggered the action
+# ---------------------------------------------------------------------------
+
+def test_sent_payload_carries_triggering_score_for_later_frames(ctl):
+    c, _, clock = ctl
+    first = _payload(conf=0.80)
+    c.on_payload(first, FRAME)                         # blur shown by 0.80
+    assert c.sent_payload(first)["confidence_score"] == 0.80
+    clock.t = 2.0
+    later = _payload(conf=0.7082)                      # same incident, lower score
+    c.on_payload(later, FRAME)
+    sent = c.sent_payload(later)
+    assert sent["confidence_score"] == 0.80 and later["confidence_score"] == 0.7082   # copy
+    assert sent["context_metadata"]["frame_score"] == 0.7082
+    assert "frame_score" not in later["context_metadata"]                             # input untouched
+    assert set(sent) == set(later)                                                    # no new top-level keys
+    assert {k: v for k, v in sent.items() if k not in ("confidence_score", "context_metadata")} == \
+           {k: v for k, v in later.items() if k not in ("confidence_score", "context_metadata")}
+    assert {k: v for k, v in sent["context_metadata"].items() if k != "frame_score"} == \
+           later["context_metadata"]
+
+
+def test_sent_payload_follows_escalation(ctl):
+    c, _, _ = ctl
+    c.on_payload(_payload(conf=0.70), FRAME)           # blur
+    c.on_payload(_payload(conf=0.92), FRAME)           # escalated → block by 0.92
+    sent = c.sent_payload(_payload(conf=0.60))
+    assert sent["confidence_score"] == 0.92 and sent["context_metadata"]["frame_score"] == 0.60
+
+
+def test_sent_payload_unchanged_when_hidden_or_other_incident(ctl):
+    c, _, _ = ctl
+    for sent, own in [(c.sent_payload(_payload(conf=0.66)), 0.66)]:     # nothing on screen
+        assert sent["confidence_score"] == sent["context_metadata"]["frame_score"] == own
+    c.on_payload(_payload(conf=0.80, sid="a"), FRAME)
+    other = _payload(conf=0.55, sid="b")
+    c.on_payload(other, FRAME)
+    sent = c.sent_payload(other)
+    assert sent["confidence_score"] == sent["context_metadata"]["frame_score"] == 0.55
+    c.on_dismiss()
+    sent = c.sent_payload(_payload(conf=0.6, sid="a"))
+    assert sent["confidence_score"] == sent["context_metadata"]["frame_score"] == 0.6
+
+
+def test_sent_payload_is_schema_valid_and_frame_score_documented():
+    from component1_screen_monitoring.src.component1 import validate_payload
+    from component1_screen_monitoring.src.config import SCHEMA_PATH
+
+    clock = Clock()
+    c = ResponseController(FakeOverlay(lambda: T0.timestamp()), clock=clock,
+                           wall_clock=lambda: T0.timestamp())
+    c.on_payload(_payload(conf=0.80), FRAME)
+    validate_payload(c.sent_payload(_payload(conf=0.7082)))
+    prop = json.loads(SCHEMA_PATH.read_text())["properties"]["context_metadata"]["properties"]["frame_score"]
+    assert (prop["type"], prop["minimum"], prop["maximum"]) == ("number", 0, 1)
+
+
+def test_frame_score_not_sent_without_respond():
+    from component1_screen_monitoring.src.component1 import build_payload
+
+    det = SimpleNamespace(category="violence", confidence=0.7, flagged=True)
+    assert "frame_score" not in build_payload(FRAME, det)["context_metadata"]

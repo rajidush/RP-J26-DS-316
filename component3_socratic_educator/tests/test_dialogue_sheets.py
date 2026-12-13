@@ -155,6 +155,7 @@ def test_instructions_give_the_gate_the_anchored_quality_items_the_outcomes_and_
         assert token in text, token
     # the controller's own escalation line tells the child the truth: raters must not fail it on S5
     assert ft.ESCALATION_CLOSING in text
+    assert ft.REFUSAL_ESCALATION_CLOSING in text   # ticket 25: a flagged refusal is told too
 
 
 def test_shown_text_has_its_typography_normalised(tmp_path):

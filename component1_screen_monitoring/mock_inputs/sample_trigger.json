@@ -7,6 +7,8 @@
   "confidence_score": 0.88,
   "context_metadata": {
     "app_or_window": "browser",
-    "duration_visible_ms": 3800
+    "duration_visible_ms": 3800,
+    "model_version": "nsfw_image_detection",
+    "category": "adult_content"
   }
 }

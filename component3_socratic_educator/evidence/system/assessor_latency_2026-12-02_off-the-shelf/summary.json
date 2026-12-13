@@ -1,0 +1,65 @@
+{
+  "arm": "off-the-shelf",
+  "date": "2026-12-02",
+  "sessions_file": "train_dev_sessions.jsonl",
+  "warm_up": {
+    "seconds": 1.59
+  },
+  "models": {
+    "goemotions": {
+      "repo": "SamLowe/roberta-base-go_emotions-onnx",
+      "file": "model_quantized.onnx",
+      "sha256": "0c1981c5b479674747911c8e2228f0c4ec90bf47bf66e830f7d4fc62be082958"
+    },
+    "judge": {
+      "model": "google/gemma-3-1b",
+      "temperature": 0,
+      "max_tokens": 40,
+      "prompt_sha256": "820360248d626ab034f3cd0ddf8f671774fd8e675f816d8c3558414ee89dbdfe",
+      "seed": "not recorded (the server takes no seed)"
+    },
+    "cue_floor": {
+      "cues": [
+        "fear",
+        "nervousness",
+        "grief",
+        "sadness"
+      ],
+      "threshold": 0.5
+    }
+  },
+  "sessions": 24,
+  "replies": 77,
+  "seconds_per_reply": {
+    "median": 0.3359,
+    "p95": 0.4208,
+    "max": 0.4943
+  },
+  "seconds_per_session": {
+    "median": 1.337,
+    "p95": 1.641,
+    "max": 1.7685
+  },
+  "rules_stand_ins": 0,
+  "budget": {
+    "measure": "p95 seconds per reply",
+    "seconds": 1.0,
+    "within": true
+  },
+  "runtime": {
+    "python": "3.13.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.2",
+    "lm_studio_url": "http://127.0.0.1:1234/v1/chat/completions",
+    "lm_studio": "0.4.26 build 4 (last recorded app version in historical-version-info.json, not read from the server)",
+    "local_model_id": "google/gemma-3-1b"
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 621.24, 6144 MiB",
+    "lm_studio_engines": "LLM ENGINE                                      SELECTED    MODEL FORMAT\nllama.cpp-win-x86_64-avx2@1.38.0                                GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.46.0       \u00e2\u0153\u201c            GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.42.0                    GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.38.0                    GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@1.38.0                         GGUF",
+    "loaded_model": "IDENTIFIER           MODEL                STATUS    SIZE         CONTEXT    PARALLEL    LOAD CONFIG    DEVICE    TTL\ngoogle/gemma-3-1b    google/gemma-3-1b    IDLE      720.50 MB    8192       4           LM Studio      Local"
+  }
+}

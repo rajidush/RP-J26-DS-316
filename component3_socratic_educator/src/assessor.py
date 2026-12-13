@@ -72,6 +72,11 @@ def derive_emotional_state(replies: Sequence[ReplyAssessment]) -> EmotionalState
     return next(state for state in _TIE_ORDER if votes[state] == top)
 
 
+def keyword_plan(replies: Sequence[str]) -> bool:
+    """The PP1 keyword plan flag every arm uses until ticket 04 reads the educator turns."""
+    return any(emotion_rules.SELF_REGULATION.search(r.lower()) for r in replies)
+
+
 class RulesAssessor:
     """The codebook phrase rules (src/emotion_rules.py, ticket 02)."""
 
@@ -81,5 +86,5 @@ class RulesAssessor:
         return SessionAssessment(
             replies=per_reply,
             emotional_state=derive_emotional_state(per_reply),
-            constructed_plan=any(emotion_rules.SELF_REGULATION.search(r.lower()) for r in replies),
+            constructed_plan=keyword_plan(replies),
         )

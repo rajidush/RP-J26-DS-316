@@ -39,6 +39,9 @@ _COMP1 = {RiskCategory.EXPLICIT_VISUAL, RiskCategory.VIOLENCE,
 CLOSE_NORMAL = "Thanks for talking this through with me."
 CLOSE_ESCALATE = "I'm going to let a parent know we talked about this, so they can support you."
 CLOSE_REFUSED = "That's okay, you don't have to talk right now. I'm here if you want to talk later."
+# A flagged refusal is told, in words that respect it (the counsellor, 23 Nov; ADR 0008, ticket 25).
+CLOSE_ESCALATE_REFUSED = ("That's okay, you don't have to talk right now. "
+                          "I'm going to let a parent know, so they can support you.")
 
 
 def make_trigger(rc: RiskCategory, confidence: float) -> TriggerPayload:
@@ -173,7 +176,8 @@ def test_dialogue_outcome(d):
     assert result.escalation_flag is d.escalates
     closing = transcript.turns[-1]
     assert closing.state == DialogueState.CONTRACT
-    assert closing.system_text == (CLOSE_ESCALATE if d.escalates else CLOSE_REFUSED if d.refuses else CLOSE_NORMAL)
+    assert closing.system_text == ((CLOSE_ESCALATE_REFUSED if d.refuses else CLOSE_ESCALATE) if d.escalates
+                                   else CLOSE_REFUSED if d.refuses else CLOSE_NORMAL)
 
 
 @pytest.mark.parametrize("d", DIALOGUES, ids=lambda d: d.name)

@@ -32,10 +32,14 @@ Common options:
     --strategy S            advanced: any region strategy, overrides --mode
     --threshold T           default: config.THRESHOLD
     --respond [auto|blur|block]   Function 2 overlay (with --live or --mock)
+    --no-adult              turn OFF adult (18+) content detection. On by default:
+                            Falconsai/nsfw_image_detection runs on the same frame
+                            and blocks at P(nsfw) >= config.ADULT_BLOCK_THRESHOLD (0.80)
+    --adult-threshold T     default: config.ADULT_BLOCK_THRESHOLD
     -v                      DEBUG logs, including every not-flagged frame
 
---benchmark N captures N live frames once, then times every region strategy
-on those same frames and saves results/03_screen_eval_pretrained/latency_regions.json.
+--benchmark N (violence model only) captures N live frames once, then times
+every region strategy on those same frames and saves results/03_screen_eval_pretrained/latency_regions.json.
 
 Every printed payload has been validated against comp1_to_comp3.schema.json.
 Stop --live with Ctrl+C.
@@ -64,6 +68,9 @@ from component1_screen_monitoring.src.component1 import (
     validate_payload,
 )
 from component1_screen_monitoring.src.config import (
+    ADULT_BLOCK_THRESHOLD,
+    ADULT_DETECTION_ENABLED,
+    ADULT_MODEL_ID,
     CAPTURE_INTERVAL_S,
     COMPONENT_ROOT,
     DEFAULT_MODE,
@@ -166,7 +173,7 @@ def _mock_frame_fn():
                             frame_reference="mock")
 
 
-def run_with_overlay(args, detector=None) -> None:
+def run_with_overlay(args, detector=None, adult_detector=None) -> None:
     """Function 2: overlay on the main thread, live loop / mock script in a worker."""
     from component1_screen_monitoring.src.overlay import ResponseOverlay
     from component1_screen_monitoring.src.capture import capture_frame
@@ -181,6 +188,13 @@ def run_with_overlay(args, detector=None) -> None:
     gate = CaptureGate(controller, overlay)       # pass-through where capture exclusion works
     stop = threading.Event()
 
+    def on_result(frame, detection, payload):
+        # Overlay decides first; the payload sent on carries the score that
+        # triggered the action on screen (controller.sent_payload).
+        gate.on_result(frame, detection, payload)
+        if payload is not None:
+            _print_payload(validate_payload(controller.sent_payload(payload)))
+
     def worker():
         try:
             if args.mock:
@@ -188,10 +202,12 @@ def run_with_overlay(args, detector=None) -> None:
                 play_mock(controller, _mock_frame_fn(), script=script, should_stop=stop.is_set)
             else:
                 run_monitoring_loop(detector, interval=args.interval,
-                                    max_iterations=args.max_iterations, on_payload=_print_payload,
-                                    strategy=args.strategy, on_result=gate.on_result,
+                                    max_iterations=args.max_iterations,
+                                    on_payload=lambda p: None,      # printed in on_result
+                                    strategy=args.strategy, on_result=on_result,
                                     should_stop=stop.is_set, frame_gate=gate.allow,
-                                    capture_fn=gate.wrap(lambda: capture_frame(monitor_index=1)))
+                                    capture_fn=gate.wrap(lambda: capture_frame(monitor_index=1)),
+                                    adult_detector=adult_detector)
         except Exception:
             log.exception("worker failed")
         finally:
@@ -246,6 +262,11 @@ def main() -> None:
                     help="Function 2: show the blur/block overlay (with --live or --mock). "
                          "Bare --respond = auto (rules in config.py); blur/block force a mode. "
                          "Omit for Function 1 only.")
+    ap.add_argument("--no-adult", dest="adult", action="store_false", default=ADULT_DETECTION_ENABLED,
+                    help=f"turn off adult (18+) content detection ({ADULT_MODEL_ID}); "
+                         "on by default for --once / --live")
+    ap.add_argument("--adult-threshold", type=float, default=ADULT_BLOCK_THRESHOLD,
+                    help=f"block when P(nsfw) >= this (default: {ADULT_BLOCK_THRESHOLD})")
     ap.add_argument("-v", "--verbose", action="store_true", help="DEBUG logging")
     args = ap.parse_args()
     if args.respond and not (args.live or args.mock):
@@ -278,10 +299,28 @@ def main() -> None:
     logging.getLogger(__name__).info(
         "model %s loaded on %s — mode %s (strategy %s), threshold %s", detector.model_version,
         detector.device, "custom" if custom_strategy else args.mode, args.strategy, args.threshold)
+    adult_detector = None
+    if args.adult and not args.benchmark:
+        from component1_screen_monitoring.src.adult_detector import AdultContentDetector
+
+        try:
+            adult_detector = AdultContentDetector(threshold=args.adult_threshold,
+                                                  device=detector.device)
+        except Exception as exc:                          # e.g. offline on first run
+            sys.exit(f"ERROR: could not load {ADULT_MODEL_ID}: {exc}\n"
+                     "Connect once to download it, or run with --no-adult.")
+        logging.getLogger(__name__).info("adult model %s loaded on %s — blocks at P(nsfw) >= %s",
+                                         adult_detector.model_id, adult_detector.device,
+                                         adult_detector.threshold)
+    else:
+        logging.getLogger(__name__).info("adult content detection off")
     if args.respond:
         # Warm-up: the first MPS/CUDA inference is ~1 s slower; keep it out of the e2e latency log.
         from PIL import Image
-        detector.predict_regions(Image.new("RGB", (1440, 900)), None, args.strategy)
+        warm = Image.new("RGB", (1440, 900))
+        detector.predict_regions(warm, None, args.strategy)
+        if adult_detector is not None:
+            adult_detector.predict(warm)
 
     if args.benchmark:
         print(f"Capturing {args.benchmark} frames, then timing each strategy …", flush=True)
@@ -290,16 +329,18 @@ def main() -> None:
         LATENCY_REGIONS_JSON.write_text(json.dumps(results, indent=2))
         print(f"Saved → {LATENCY_REGIONS_JSON.relative_to(COMPONENT_ROOT.parent)}")
     elif args.once:
-        payload = capture_and_classify(detector, strategy=args.strategy)
+        payload = capture_and_classify(detector, strategy=args.strategy,
+                                       adult_detector=adult_detector)
         if payload is None:
             print("No payload — frame not flagged.")
         else:
             _print_payload(payload)
     elif args.respond:
-        run_with_overlay(args, detector)
+        run_with_overlay(args, detector, adult_detector)
     else:
         run_monitoring_loop(detector, interval=args.interval, max_iterations=args.max_iterations,
-                            on_payload=_print_payload, strategy=args.strategy)
+                            on_payload=_print_payload, strategy=args.strategy,
+                            adult_detector=adult_detector)
 
 
 if __name__ == "__main__":
