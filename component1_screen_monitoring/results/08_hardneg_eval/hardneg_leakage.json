@@ -130,16 +130,16 @@
   },
   "screens": {
     "captured": 206,
-    "kept": 168,
-    "removed": 38,
+    "kept": 166,
+    "removed": 40,
     "kept_by_type": {
       "health": 16,
-      "art": 16,
+      "art": 15,
       "makeup": 9,
       "swimwear": 18,
       "dance": 15,
       "sport": 26,
-      "gunshop": 13,
+      "gunshop": 12,
       "beach": 18,
       "toyblaster": 3,
       "gamestore": 18,
@@ -147,10 +147,10 @@
     },
     "removed_by_type": {
       "health": 11,
+      "gunshop": 9,
       "swimwear": 2,
       "makeup": 2,
-      "gunshop": 8,
-      "art": 3,
+      "art": 4,
       "poster": 3,
       "toyblaster": 3,
       "sport": 6

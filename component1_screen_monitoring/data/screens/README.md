@@ -172,11 +172,13 @@ explicit pages. Test only — not for training.
 | `hardneg_sources.csv` | every scrape attempt (first pass + one retry of failed URLs) |
 | `hardneg_review.csv` | one row per screenshot: `decision` kept/removed, `type`, `reason` (what the kept screen shows, or why it was removed) |
 
-Review (2026-12-09): **168 kept, 38 removed** (removed: bot checks / access denied,
-404, age-check overlays hiding the page, images not loaded, text- or footer-only
-screens, one banner with a man aiming a rifle, one horror poster that may be graphic).
-Kept by type: sport 26, swimwear 18, beach 18, gamestore 18, health 16, art 16,
-poster 16, dance 15, gunshop 13, makeup 9, toyblaster 3 (both Smyths pages returned
+Review (2026-12-09; two more dropped 2026-12-13): **166 kept, 40 removed** (removed:
+bot checks / access denied, 404, age-check overlays hiding the page, images not loaded,
+text- or footer-only screens, one banner with a man aiming a rifle, one horror poster
+that may be graphic, and two dropped as "ambiguous label" — the Browning hunting photo
+with a hunted elk and the V&A Samson-killing-a-Philistine sculpture).
+Kept by type: sport 26, swimwear 18, beach 18, gamestore 18, health 16, poster 16,
+art 15, dance 15, gunshop 12, makeup 9, toyblaster 3 (both Smyths pages returned
 "Access Denied", so toy blasters are thin).
 
 ```bash
