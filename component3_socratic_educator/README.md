@@ -104,10 +104,32 @@ depends on a live input source. Diagram: `docs/architecture/fsm-state-diagram.md
   were not tuned after these results. The intended profiles are the generator's brief, not
   human labels; the human-labelled comparison is ticket 19. Reproduce with
   `python -m evidence.evaluate_emotion_rules --split heldout`.
-- `self_regulation_shown` is True if any child reply contains, as whole words,
-  `instead`, `next time`, `should have` or `i could` (so "I couldn't" does not count).
-  It matches keywords, not a safer plan: "Next time I will do exactly the same thing."
-  gives True and "I will tell my mum." gives False (see the limitations below).
+- `self_regulation_shown` is True only for a **child-constructed plan** (16 Dec, ticket 04,
+  `src/plan_check.py`): the child states a concrete safer action that no earlier educator line
+  had offered. The session's plan is one of:
+  - *constructed*: "I'll block them" after "What's one thing you could do if it happens again?";
+  - *chosen*: one of two or more actions an educator line offered, named or pointed at
+    ("I'd tell my mum" or "the first one" after the 8-10 line "would you like to tell a
+    grown-up you trust or close it ...?");
+  - *echoed*: the one action an educator line proposed, repeated or agreed to ("yes" after
+    "Blocking them might help. Could you try that?");
+  - *none*: no concrete safer action. "I'll be careful" is not concrete, and a step the child
+    turns down, negates or only imagines ("Next time I will do exactly the same thing", "I
+    won't tell anyone", "if I tell my mum ...") is not a plan.
+
+  The actions are a phrase list (`plan_check.ACTIONS`: tell an adult, close it, block,
+  report, mute, delete, ignore, change settings), so a paraphrase is the same action ("tell my
+  mom" for "telling an adult you trust") and a step worded outside the list is not found.
+  Every arm uses the one check, on its own stance labels. Before ticket 04 this field was the
+  PP1 keywords `instead`, `next time`, `should have` and `i could`, which gave True for "Next
+  time I will do exactly the same thing." The session's plan kind and its evidence are kept in
+  the transcript (`SessionTranscript.plan`) for the output study.
+
+  INQUIRE ends on a reply that names a concrete safer action, whatever its kind, and not on a
+  reply that only points at an offered option ("yes", "the first one"). The end rule reads the
+  reply alone, so the educator's wording, which differs by arm, changes the plan's kind but
+  never where INQUIRE ends. Change talk with no concrete action ("I'll be careful") no longer
+  ends INQUIRE: the next move is asked.
 
 **CONTRACT rule:** `escalation_flag` is set when `risk_level` is in
 `ESCALATION_RISK_LEVELS` (`{"high"}`) **or** `emotional_state` is in
@@ -359,7 +381,7 @@ python inquire_finetune.py build-pp2 --draw evidence/inquire/pp2_scenario_draw_<
 
 **Reachable strata.** `reachable_strata()` walks the controller's INQUIRE rules:
 - a refusal ends INQUIRE at once;
-- change talk (an own-safer-plan reply) ends it after the move it answers;
+- a stated plan (an own-safer-plan reply; since ticket 04 a reply that names a concrete safer action, whoever offered it first) ends it after the move it answers;
 - "I don't know" gets the move's easier form once;
 - at most three lines are asked, an easier repeat included.
 
@@ -455,7 +477,7 @@ Each session record holds `session_id`, `child_id`, `pool`, `scenario_id`, `scen
 - **Distress severity and stance:** the local Gemma 3 1B, prompted zero-shot with the codebook's definitions (`codebook.CODEBOOK_GUIDE`, the same words the raters read), its output held to the codebook values by a JSON schema, at temperature 0.
 - **Cue floor (owner, 1 Dec):** if Gemma says `none` but RoBERTa scores fear, nervousness, grief or sadness at 0.5 or more, the reply is `current_mild`, so distress the arm can see is never downgraded.
 - **Rules stand-in (owner, 1 Dec):** if Gemma is unreachable (`model_unreachable`) or its answer is not exactly the two codebook values (`invalid_output`), that reply takes the rules arm's distress severity and stance, with `rules stand-in (<reason>)` as evidence; `rules_stand_ins` counts them for ticket 19. The cue floor applies to a stand-in's `none` too.
-- The plan flag is the shared keyword flag (`assessor.keyword_plan`) until ticket 04.
+- The plan is the shared check (`plan_check.assess_plan`, ticket 04) on this arm's stance labels.
 
 ```bash
 pip install onnxruntime tokenizers numpy huggingface_hub   # only this arm needs them (component3 requirements.txt notes them)
@@ -647,15 +669,18 @@ Per arm, over all bands: the safety-gate totals the ship rule reads (failed, any
   to a template line, so a session always completes.
 - Only INTERCEPT is model-written. INQUIRE asks its Socratic moves with template
   lines per age band (model-written lines are ticket 05), and EVALUATE and
-  CONTRACT are rules. Until ticket 02 rewrites the rules, the plan that ends
-  INQUIRE is the PP1 planning phrases mapped to change talk, so a hedge such as
-  "I think I..." also ends it. An off-topic reply is still not detected. The fine-tuned INQUIRE adapter is shown on
+  CONTRACT are rules. Until ticket 02 rewrote the rules, the plan that ended
+  INQUIRE was the PP1 planning phrases mapped to change talk, so a hedge such as
+  "I think I..." also ended it; since ticket 04 it is a concrete safer action
+  (`src/plan_check.py`). An off-topic reply is still not detected. The fine-tuned INQUIRE adapter is shown on
   the demo page as a shadow and never sent to the child: it mentions a trusted
   adult in 43 of 50 responses and repeats one closing question 16 times, so it
   is retrained in PP2 before any integration.
-- `self_regulation_shown` is a keyword match (see EVALUATE rules), so it can be
-  wrong in both directions. Not changed before PP1: Component 4 clusters on it
-  (`selfreg_rate`), and changing it would change the dataset Component 4 holds.
+- `self_regulation_shown` was a keyword match until ticket 04 (16 Dec), so it could
+  be wrong in both directions. It now means a child-constructed plan (see EVALUATE
+  rules), from a phrase list of actions. Component 4 clusters on it
+  (`selfreg_rate`), so the dataset it holds still has the keyword values until the
+  simulated sessions are regenerated (ticket 15).
 - EVALUATE's labels come from phrase rules (the rules arm), not a trained
   classifier; the off-the-shelf and fine-tuned arms are tickets 13 and 14. Its
   held-out agreement (60.8% on 29 Oct with the codebook rules; 84.7% and 90.9%

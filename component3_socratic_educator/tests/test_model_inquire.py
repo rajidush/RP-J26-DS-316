@@ -204,6 +204,33 @@ def test_one_scripted_session_asks_the_same_moves_in_every_arm(script, moves):
     assert sequences == dict.fromkeys(config.INQUIRE_ARMS, moves)
 
 
+# Ticket 04 (from ticket 05's review): the model lines propose the plan the child then states, so in the
+# model arms it is echoed and in the template arm, whose lines name no action, it is the child's own.
+# Who thought of it differs by arm; where INQUIRE ends does not (story 11).
+ECHO_SCRIPT = ["I was just watching videos.", "I'll tell my mum.", "never asked"]
+
+
+def test_an_echoed_plan_ends_inquire_where_the_same_plan_constructed_does():
+    proposing = {"line": "Telling your mum could help. What do you think?"}
+    sessions = {arm: _session(arm, fake_model(proposing), ECHO_SCRIPT) for arm in config.INQUIRE_ARMS}
+    assert {arm: moves for arm, (moves, _) in sessions.items()} == dict.fromkeys(config.INQUIRE_ARMS,
+                                                                                 [("clarify", False)])
+    assert {arm: t.plan.kind for arm, (_, t) in sessions.items()} == {
+        "template": "constructed", "control": "echoed", "adapted": "echoed"}
+
+
+def test_a_yes_to_a_proposed_plan_is_echoed_but_ends_inquire_in_no_arm():
+    # From the spec review: "yes" takes up a plan only when the line before it proposed one, so it
+    # must not end INQUIRE, or the model arms would end early where the template arm goes on.
+    proposing = {"line": "Blocking them might help. Could you try that?"}
+    script = ["I was just watching videos.", "yes", "yes", "yes", "never asked"]
+    sessions = {arm: _session(arm, fake_model(proposing), script) for arm in config.INQUIRE_ARMS}
+    assert {arm: len(moves) for arm, (moves, _) in sessions.items()} == dict.fromkeys(
+        config.INQUIRE_ARMS, config.MAX_INQUIRE_MOVES)
+    assert {arm: t.plan.kind for arm, (_, t) in sessions.items()} == {
+        "template": "none", "control": "echoed", "adapted": "echoed"}
+
+
 @pytest.mark.parametrize("reply, reason", [(ConnectionError("down"), "model_unreachable"),
                                            ({"line": "What did you see?"}, "invites_description")])
 def test_the_transcript_records_a_fallback_and_its_reason(reply, reason):

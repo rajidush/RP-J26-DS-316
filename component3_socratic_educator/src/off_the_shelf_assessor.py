@@ -15,8 +15,8 @@ The off-the-shelf assessor arm (ticket pp2-validation/13, spec story 26): publis
 If Gemma is unreachable or its answer is unusable, that reply takes the rules arm's distress severity and
 stance (owner, 1 Dec 2026), with "rules stand-in (<reason>)" as evidence; `rules_stand_ins` counts them, so
 the comparison (ticket 19) can report how often the arm was really the rules arm. The cue floor applies to a
-stand-in's "none" too, so the arm never downgrades distress RoBERTa can see. The plan flag is the shared
-keyword flag (assessor.keyword_plan) until ticket 04. Model weights live in models/ (gitignored); `python -m
+stand-in's "none" too, so the arm never downgrades distress RoBERTa can see. The plan is the shared check
+(plan_check.assess_plan) on this arm's stance labels. Model weights live in models/ (gitignored); `python -m
 src.off_the_shelf_assessor --download` fetches the ONNX model.
 """
 from __future__ import annotations
@@ -27,11 +27,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Sequence
 
 from . import config, emotion_rules
-from .assessor import ReplyAssessment, SessionAssessment, derive_emotional_state, keyword_plan
+from .assessor import ReplyAssessment, SessionAssessment, derive_emotional_state
 from .codebook import (CODEBOOK_GUIDE, DISTRESS_SEVERITIES, DISTRESS_SEVERITY, EXPRESSED_EMOTION, STANCE,
                        STANCES)
 from .grammar_decoder import _as_data
 from .model_client import call_local_model
+from .plan_check import assess_plan
 
 if TYPE_CHECKING:
     from .fsm_controller import Turn
@@ -199,7 +200,7 @@ class OffTheShelfAssessor:
         return SessionAssessment(
             replies=replies,
             emotional_state=derive_emotional_state(replies),
-            constructed_plan=keyword_plan([reply for _, reply in answered]),
+            plan=assess_plan(turns, replies),
         )
 
 

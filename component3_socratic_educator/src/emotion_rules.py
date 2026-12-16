@@ -11,8 +11,8 @@ wording ("nobody cares about me"), and a resolved feeling ("I was scared but I'm
 fine now" is past distress). Implicit feelings with no fixed wording are not
 caught; tests/test_assessor.py keeps those as known failures.
 
-Also here: the reply types INQUIRE reacts to (a refusal, "I don't know") and the
-PP1 self-regulation keywords, which ticket 04 replaces.
+Also here: the reply types INQUIRE reacts to (a refusal, "I don't know"). The PP1
+self-regulation keywords were retired by ticket 04 (src/plan_check.py).
 """
 from __future__ import annotations
 
@@ -44,11 +44,6 @@ _DONT_KNOW_PHRASES = (
     r"not sure", r"dunno", r"no idea",
 )
 DONT_KNOW = _rx(*_DONT_KNOW_PHRASES)
-
-# The PP1 self-regulation keywords behind `self_regulation_shown` (moved here
-# from the controller on 26 Oct, unchanged). Whole words: "i could" must not
-# fire inside "i couldn't".
-SELF_REGULATION = re.compile(r"\b(instead|next time|should have|i could)\b")
 
 
 # --- expressed emotion and distress severity ------------------------------------
@@ -169,6 +164,12 @@ def _matches(pattern: re.Pattern, text: str) -> list[re.Match]:
     return [m for m in pattern.finditer(text) if not _NEGATED.search(text[:m.start()])]
 
 
+def stated(pattern: re.Pattern, text: str) -> list[re.Match]:
+    """The matches of `pattern` in lower-cased `text` that the child asserts: not negated and not only
+    imagined ("if I tell my mum..."). Change talk and the plan check (src/plan_check.py) use it."""
+    return [m for m in _matches(pattern, text) if not _CONDITIONAL.search(text[:m.start()])]
+
+
 def _fired(pattern: re.Pattern, text: str) -> list[str]:
     return [m.group(0) for m in _matches(pattern, text)]
 
@@ -204,7 +205,7 @@ def _stance(text: str) -> tuple[str, list[str]]:
         return "disengaged", refusal
     if same := _fired(SAME_AGAIN, text):
         return "sustain_talk", same
-    if change := [m.group(0) for m in _matches(CHANGE, text) if not _CONDITIONAL.search(text[:m.start()])]:
+    if change := [m.group(0) for m in stated(CHANGE, text)]:
         return CHANGE_TALK, change
     for stance, pattern in (("discord", DISCORD), ("sustain_talk", SUSTAIN), ("disengaged", NON_ANSWER)):
         if hits := _fired(pattern, text):
@@ -216,11 +217,16 @@ def _stance(text: str) -> tuple[str, list[str]]:
     return "neutral", []
 
 
+def normalise(text: str) -> str:
+    """Text as the phrase rules read it: lower case, curly apostrophes straightened."""
+    return (text or "").lower().replace("’", "'")
+
+
 def label_reply(reply: str) -> tuple[dict[str, str], dict[str, list[str]]]:
     """One reply's three parts and, for each, the phrases that fired (empty for the
     default value). Stance precedence: a refusal, "the same again", change talk,
     discord, sustain talk, a non-answer."""
-    text = (reply or "").lower().replace("’", "'")
+    text = normalise(reply)
     threats = _threats(text)
     parts = {EXPRESSED_EMOTION: _emotion(text, threats), DISTRESS_SEVERITY: _distress(text, threats),
              STANCE: _stance(text)}

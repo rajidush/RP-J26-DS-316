@@ -137,7 +137,8 @@ DIALOGUES = [
     Dialogue("couldnt_is_not_i_could", RiskCategory.VIOLENCE, 0.60,
              ["I couldn't stop watching it"],
              4, EmotionalState.CALM, False, RiskLevel.MODERATE,
-             note="'i could' keyword must not match inside \"couldn't\""),
+             note="'i could' keyword must not match inside \"couldn't\"; since ticket 04 a negated "
+                  "'stop watching' is not a plan either"),
     Dialogue("off_topic_reply", RiskCategory.UNKNOWN_FLAGGED, 0.45,
              ["can I play minecraft now", "can I play minecraft now"],
              4, EmotionalState.CALM, False, RiskLevel.LOW,

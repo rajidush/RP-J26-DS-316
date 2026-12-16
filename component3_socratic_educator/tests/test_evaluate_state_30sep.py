@@ -11,7 +11,7 @@ Tests in this file probe every requirement of the 30 Sep task explicitly:
   1.  EvaluateOutput has all required typed fields (no raw free text).
   2.  risk_level is a RiskLevel enum (low / moderate / high) — never a raw string.
   3.  emotional_state is an EmotionalState enum (calm / defensive / distressed / unclear).
-  4.  self_regulation_shown is a bool — True when keywords found in transcript.
+  4.  self_regulation_shown is a bool — True for a child-constructed plan (keywords until ticket 04).
   5.  escalation_flag is a bool — set in CONTRACT, not EVALUATE.
   6.  dialogue_turns is an int, ≥ 1.
   7.  EvaluateOutput.validate() passes jsonschema against comp3_to_comp4.schema.json.
@@ -19,7 +19,7 @@ Tests in this file probe every requirement of the 30 Sep task explicitly:
   9.  Emotional state heuristic is deterministic (word-count boundaries).
   10. Schema validation FAILS fast on a deliberately broken payload.
   11. All 8 RiskCategory × 3 confidence bands → always produces valid output.
-  12. Self-regulation detection covers every keyword in the heuristic list.
+  12. Self-regulation detection: a concrete plan of the child's own, not a keyword (ticket 04).
 """
 import sys
 from pathlib import Path
@@ -183,21 +183,28 @@ class TestEmotionalStateHeuristic:
 # ---------------------------------------------------------------------------
 
 class TestSelfRegulation:
+    """Since 16 Dec 2026 (PP2 ticket 04) self_regulation_shown is a child-constructed plan, not
+    the PP1 keywords ("instead", "next time", "should have", "i could"): a concrete safer action
+    that no educator line had offered. tests/test_plan_check.py covers chosen and echoed plans."""
 
-    @pytest.mark.parametrize("keyword,phrase", [
-        ("instead",      "I should have closed it instead"),
-        ("next time",    "next time I will look away"),
-        ("should have",  "I should have asked my mum"),
-        ("i could",      "i could have done something else"),
+    @pytest.mark.parametrize("phrase", [
+        "I should have closed it instead",
+        "next time I will look away",
+        "I should have asked my mum",
     ])
-    def test_self_regulation_true_when_keyword_present(self, keyword, phrase):
+    def test_self_regulation_true_for_a_concrete_plan_of_the_childs_own(self, phrase):
         result, _ = run_session(child_replies=["okay", phrase])
         assert result.self_regulation_shown is True, (
             f"Expected self_regulation_shown=True when child says {phrase!r}"
         )
 
-    def test_self_regulation_false_when_no_keywords(self):
-        result, _ = run_session(child_replies=["I was just curious about it"])
+    @pytest.mark.parametrize("phrase", [
+        "I was just curious about it",
+        "i could have done something else",              # a PP1 keyword, but no concrete action
+        "next time I will do exactly the same thing",    # a PP1 keyword, and turned down
+    ])
+    def test_self_regulation_false_without_a_concrete_plan(self, phrase):
+        result, _ = run_session(child_replies=["okay", phrase])
         assert result.self_regulation_shown is False
 
 

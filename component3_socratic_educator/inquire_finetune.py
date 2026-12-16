@@ -641,8 +641,8 @@ def is_pp2_row(row):
 
 def reachable_strata():
     """(move, easier, reply type) for every INQUIRE line the controller can ask for, found by walking
-    FSMController.inquire_loop's rules: a refusal ends INQUIRE at once, and change talk (an own-safer-plan
-    reply) ends it after the move it answers; "I don't know" gets the move's easier form once; at most
+    FSMController.inquire_loop's rules: a refusal ends INQUIRE at once, and a stated plan (such as an
+    own-safer-plan reply) ends it after the move it answers; "I don't know" gets the move's easier form once; at most
     MAX_INQUIRE_MOVES lines, an easier repeat included. The first line follows any reply to the opening
     line except a refusal (FSMController.run)."""
     moves, found = config.SOCRATIC_MOVES, set()

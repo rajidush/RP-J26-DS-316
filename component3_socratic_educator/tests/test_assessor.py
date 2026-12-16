@@ -19,6 +19,7 @@ from component3_socratic_educator.src.fsm_controller import DialogueState, Turn
 from component3_socratic_educator.src.schemas import EmotionalState as E
 
 from component3_socratic_educator.src.off_the_shelf_assessor import GOEMOTIONS_LABELS, OffTheShelfAssessor
+from component3_socratic_educator.src.plan_check import PLAN_KINDS, assess_plan
 
 
 def _fake_goemotions(text):
@@ -96,7 +97,16 @@ def test_every_label_but_the_default_comes_with_evidence(arm, turns):
 def test_the_session_state_is_the_shared_derivation_of_the_reply_labels(arm, turns):
     result = arm.assess(turns)
     assert result.emotional_state == derive_emotional_state(result.replies)
-    assert isinstance(result.constructed_plan, bool)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+@pytest.mark.parametrize("turns", SESSIONS)
+def test_the_plan_is_the_shared_check_of_the_reply_labels_and_educator_lines(arm, turns):
+    # Ticket 04: every arm uses one plan check (src/plan_check.py); self_regulation_shown is a constructed plan.
+    result = arm.assess(turns)
+    assert result.plan == assess_plan(turns, result.replies)
+    assert result.plan.kind in PLAN_KINDS and len(result.plan.reply_kinds) == len(result.replies)
+    assert result.constructed_plan is (result.plan.kind == "constructed")
 
 
 # -- the derivation every arm shares (ADR 0006, dominant stance agreed 29 Oct) --
@@ -316,9 +326,10 @@ def test_rules_session_states(replies, expected):
 
 @pytest.mark.parametrize("replies,expected", [
     (["hmm", "I should have closed it instead"], True),
-    (["I couldn't stop watching"], False),   # whole words: "i could" not inside "i couldn't"
+    (["I couldn't stop watching"], False),
     (["I clicked a link by accident"], False),
+    (["hmm", "next time I will do exactly the same thing"], False),   # the PP1 keywords fired on this
 ])
-def test_rules_plan_is_still_the_pp1_self_regulation_keywords(replies, expected):
-    # Ticket 04 replaces this with constructed vs chosen vs echoed plans.
+def test_rules_plan_is_a_constructed_plan_not_the_pp1_keywords(replies, expected):
+    # Ticket 04: chosen and echoed plans are in tests/test_plan_check.py.
     assert RulesAssessor().assess(session(*replies)).constructed_plan is expected

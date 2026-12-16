@@ -89,8 +89,8 @@ def test_draw_never_overwrites_a_recorded_plan(tmp_path):
 
 # ---------------------------------------------------------------- build-pp2
 MOVES = ("clarify", "consequences", "alternatives")
-# What can come before each INQUIRE line (src/fsm_controller.py): a refusal ends INQUIRE, change talk
-# (an own-safer-plan reply) ends it after the move it answers, "I don't know" gets the easier form once,
+# What can come before each INQUIRE line (src/fsm_controller.py): a refusal ends INQUIRE, a stated plan
+# (such as an own-safer-plan reply) ends it after the move it answers, "I don't know" gets the easier form once,
 # and INQUIRE asks at most three lines, an easier repeat included. So clarify follows any non-refusal
 # reply to the opening line; each easier form follows "I don't know"; consequences follows anything
 # that did not end INQUIRE; alternatives is always the third line, so it never follows "I don't know"

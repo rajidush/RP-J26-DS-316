@@ -14,8 +14,9 @@ from enum import Enum, auto
 from typing import Callable, Optional
 
 from . import config, emotion_rules
-from .assessor import CHANGE_TALK, STANCE, RulesAssessor, SessionAssessor
+from .assessor import RulesAssessor, SessionAssessor
 from .grammar_decoder import GeneratedLine, GrammarConstrainedGenerator, resolve_age_band
+from .plan_check import PlanAssessment
 from .schemas import EvaluateOutput, RiskLevel, TriggerPayload
 
 
@@ -56,6 +57,9 @@ class Turn:
 class SessionTranscript:
     trigger: TriggerPayload
     turns: list[Turn] = field(default_factory=list)
+    # The session's plan (constructed, chosen, echoed or none) and its evidence, from EVALUATE's
+    # assessor (ticket 04), for the output study; only "constructed" is self_regulation_shown.
+    plan: Optional[PlanAssessment] = None
 
     def add(self, turn: Turn) -> None:
         self.turns.append(turn)
@@ -168,9 +172,14 @@ class FSMController:
                      age_band: str = config.DEFAULT_AGE_BAND) -> list[str]:
         """Inquire state: the Socratic moves in order (clarify, consequences,
         alternatives), at most MAX_INQUIRE_MOVES questions. A refusal ends INQUIRE
-        at once, and so does change talk (the assessor's stance for a safer step in
-        the child's own words) once the move it answers is done. "I don't know" asks the
-        same move again in its easier form, once, and the repeat counts toward the cap."""
+        at once, and so does a reply that names a concrete safer action as a plan (the
+        assessor's plan check) once the move it answers is done, whoever offered the action
+        first: the educator's wording, which differs by arm, decides whether the plan is
+        constructed, chosen or echoed, but never where INQUIRE ends (ticket 04, spec story
+        11). A reply that only points at an offered option ("yes", "the first one") does
+        not end it, as that depends on the line before it.
+        "I don't know" asks the same move again in its easier form, once, and the
+        repeat counts toward the cap."""
         responses: list[str] = []
         moves = iter(config.SOCRATIC_MOVES)
         move: Optional[str] = next(moves)
@@ -185,7 +194,7 @@ class FSMController:
             answer = respond(line.text)
             transcript.add(Turn.of(DialogueState.INQUIRE, line, answer, age_band, move, easier))
             responses.append(answer)
-            if emotion_rules.is_refusal(answer) or self._is_change_talk(transcript):
+            if emotion_rules.is_refusal(answer) or self._states_a_plan(transcript):
                 break
             if emotion_rules.is_dont_know(answer) and not easier:
                 easier = True
@@ -193,10 +202,9 @@ class FSMController:
                 move, easier = next(moves, None), False
         return responses
 
-    def _is_change_talk(self, transcript: SessionTranscript) -> bool:
-        """The child's latest reply is change talk, by the injected assessor."""
-        latest = self.assessor.assess(transcript.turns).replies[-1]
-        return latest.labels.get(STANCE) == CHANGE_TALK
+    def _states_a_plan(self, transcript: SessionTranscript) -> bool:
+        """The child's latest reply names a concrete safer action as a plan, by the injected assessor."""
+        return self.assessor.assess(transcript.turns).plan.latest_reply_names_an_action
 
     def _evaluate(self, trigger: TriggerPayload, transcript: SessionTranscript, last_child_text: str) -> EvaluateOutput:
         """
@@ -206,6 +214,7 @@ class FSMController:
         contract.
         """
         assessment = self.assessor.assess(transcript.turns)
+        transcript.plan = assessment.plan
         risk_level = RiskLevel.HIGH if trigger.confidence_score >= 0.85 else (
             RiskLevel.MODERATE if trigger.confidence_score >= 0.5 else RiskLevel.LOW
         )

@@ -7,7 +7,8 @@ the codebook's three parts (src/codebook.py) with the evidence behind each (for
 Component 4's XAI layer), the session's emotional state, and whether the child
 constructed a safer plan. Each classifier arm (rules, off-the-shelf, fine-tuned)
 is one implementation, so swapping it never touches the controller, and every
-arm derives the emotional state with the same rule (derive_emotional_state).
+arm derives the emotional state with the same rule (derive_emotional_state) and
+the plan with the same check (plan_check.assess_plan), from its own reply labels.
 
 Every arm must pass the contract suite in tests/test_assessor.py.
 """
@@ -22,6 +23,7 @@ from .codebook import (  # noqa: F401  (re-exported: the codebook is part of the
     CHANGE_TALK, CURRENT_DISTRESS, DISTRESS_SEVERITIES, DISTRESS_SEVERITY, EXPRESSED_EMOTION, EXPRESSED_EMOTIONS,
     LABEL_DEFAULTS, STANCE, STANCES,
 )
+from .plan_check import PlanAssessment, assess_plan
 from .schemas import EmotionalState
 
 if TYPE_CHECKING:
@@ -41,9 +43,12 @@ class ReplyAssessment:
 class SessionAssessment:
     replies: list[ReplyAssessment]   # one per child reply, in transcript order
     emotional_state: EmotionalState
-    # Becomes the record's self_regulation_shown. In the rules arm this is still the
-    # PP1 keyword flag, which also fires on echoed plans, until ticket 04 uses educator turns.
-    constructed_plan: bool
+    plan: PlanAssessment             # constructed, chosen, echoed or none (ticket 04, src/plan_check.py)
+
+    @property
+    def constructed_plan(self) -> bool:
+        """The record's self_regulation_shown: only a plan the child constructed (spec story 23)."""
+        return self.plan.kind == "constructed"
 
 
 class SessionAssessor(Protocol):
@@ -72,11 +77,6 @@ def derive_emotional_state(replies: Sequence[ReplyAssessment]) -> EmotionalState
     return next(state for state in _TIE_ORDER if votes[state] == top)
 
 
-def keyword_plan(replies: Sequence[str]) -> bool:
-    """The PP1 keyword plan flag every arm uses until ticket 04 reads the educator turns."""
-    return any(emotion_rules.SELF_REGULATION.search(r.lower()) for r in replies)
-
-
 class RulesAssessor:
     """The codebook phrase rules (src/emotion_rules.py, ticket 02)."""
 
@@ -86,5 +86,5 @@ class RulesAssessor:
         return SessionAssessment(
             replies=per_reply,
             emotional_state=derive_emotional_state(per_reply),
-            constructed_plan=keyword_plan(replies),
+            plan=assess_plan(turns, per_reply),
         )

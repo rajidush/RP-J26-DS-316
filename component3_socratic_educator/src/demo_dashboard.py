@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 
 from component3_socratic_educator.src import config, emotion_rules                           # noqa: E402
 from component3_socratic_educator.src.assessor import (                                       # noqa: E402
-    CHANGE_TALK, DISTRESS_SEVERITY, EXPRESSED_EMOTION, STANCE, RulesAssessor,
+    DISTRESS_SEVERITY, EXPRESSED_EMOTION, STANCE, RulesAssessor,
 )
 from component3_socratic_educator.src.fsm_controller import DialogueState, FSMController, Turn  # noqa: E402
 from component3_socratic_educator.src.model_client import LM_STUDIO_URL, call_local_model     # noqa: E402
@@ -151,13 +151,15 @@ def replay():
     except NeedReply as e:
         out["pending"] = e.args[0]
 
-    turns = []   # one per system line the child saw
+    turns = []      # one view row per system line the child saw
+    recorded = []   # the same lines as the controller's Turns, for the plan check
     for i, (state, line, inquire) in enumerate(gen.lines):
         reply = s.replies[i] if i < len(asked) else None
         easier = inquire.get("easier", False)
+        recorded.append(Turn(DialogueState[state], line.text, reply))
         turns.append({"state": state, "text": line.text, "source": line.source, "reason": line.reason,
                       "model_output": line.model_output, "reply": reply, "move": inquire.get("move"),
-                      "easier": easier, "next": next_action(state, easier, reply) if reply is not None else None})
+                      "easier": easier, "next": next_action(state, easier, recorded) if reply is not None else None})
     out["turns"] = turns
     out["closing"] = out["transcript"].turns[-1].system_text if out["done"] else None
     out["memo"] = memo.get("result")
@@ -170,15 +172,16 @@ def replay():
     return out
 
 
-def next_action(state, easier, reply):
-    """What the controller does after this reply, by the same rules (src/fsm_controller.py)."""
+def next_action(state, easier, turns):
+    """What the controller does after the latest turn's reply, by the same rules (src/fsm_controller.py)."""
+    reply = turns[-1].child_response
     if emotion_rules.is_refusal(reply):
         return "refusal → stop"
     if state == "INTERCEPT":
         return "→ the first Socratic move"
-    stance = RulesAssessor().assess([Turn(DialogueState.INQUIRE, "", reply)]).replies[0].labels[STANCE]
-    if stance == CHANGE_TALK:
-        return "safer plan (change talk) → stop"
+    plan = RulesAssessor().assess(turns).plan
+    if plan.latest_reply_names_an_action:
+        return f"{plan.reply_kinds[-1]} plan → stop"
     if emotion_rules.is_dont_know(reply) and not easier:
         return "“I don't know” → the same move, easier form"
     return f"→ the next move (at most {config.MAX_INQUIRE_MOVES} questions)"
@@ -193,13 +196,13 @@ def explain(run):
         f"“{a.reply}”: " + " / ".join(a.labels[part] + (f" ({', '.join(a.evidence[part])})" if a.evidence[part] else "")
                                        for part in (EXPRESSED_EMOTION, DISTRESS_SEVERITY, STANCE))
         for a in assessment.replies) or "no reply"
-    replies = [a.reply for a in assessment.replies]
-    selfreg = [m.group(0) for rep in replies for m in [emotion_rules.SELF_REGULATION.search(rep.lower())] if m]
+    plan = assessment.plan
     why = r.dialogue_summary.split("escalated: ")[-1] if r.escalation_flag else "not escalated"
     rule = risk_rule(conf)[1]
     return [("risk_level", f"confidence {conf:.2f} {rule}"),
             ("emotional_state", f"{r.emotional_state.value} because {phrases}"),
-            ("self_regulation_shown", f"{r.self_regulation_shown}" + (f" because {selfreg}" if selfreg else "")),
+            ("self_regulation_shown", f"{r.self_regulation_shown}: {plan.kind} plan"
+                                      + (f" ({'; '.join(plan.evidence)})" if plan.evidence else "")),
             ("escalation_flag", f"{r.escalation_flag} ({why})")]
 
 
@@ -213,7 +216,7 @@ def fsm_dot(run, size="7,1.6"):
     lines += ['INTERCEPT -> INQUIRE [label="reply"];',
               'INTERCEPT -> EVALUATE [label="refusal", style=dashed];',
               f'INQUIRE -> INQUIRE [label="{moves}\\n(easier form after I don\'t know)"];',
-              f'INQUIRE -> EVALUATE [label="refusal, change talk\\nor {m} questions"];',
+              f'INQUIRE -> EVALUATE [label="refusal, a stated plan\\nor {m} questions"];',
               'EVALUATE -> CONTRACT [label="record built"];', "}"]
     return "\n".join(lines)
 

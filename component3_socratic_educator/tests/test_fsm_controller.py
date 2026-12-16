@@ -171,19 +171,22 @@ def test_a_refusal_with_distress_ends_inquire_and_still_escalates():
 
 
 class FakeAssessor:
-    """Returns a fixed session result, labels every reply with `stance` (or the
-    stance `stances` maps it to), and remembers the turns it was last given."""
+    """Returns a fixed session result: a constructed plan if `plan`, each reply's plan kind from
+    `plans` (none if absent), every reply labelled with `stance`. Remembers the turns it was last given."""
 
-    def __init__(self, state, plan, stance="neutral", stances=None):
-        self.state, self.plan, self.stance, self.stances = state, plan, stance, stances or {}
+    def __init__(self, state, plan=False, stance="neutral", plans=None):
+        self.state, self.plan, self.stance, self.plans = state, plan, stance, plans or {}
         self.seen = None
 
     def assess(self, turns):
         from component3_socratic_educator.src.assessor import STANCE, ReplyAssessment, SessionAssessment
+        from component3_socratic_educator.src.plan_check import PlanAssessment
         self.seen = [t.child_response for t in turns if t.child_response is not None]
-        replies = [ReplyAssessment(r, {STANCE: self.stances.get(r, self.stance)}, {STANCE: []})
-                   for r in self.seen]
-        return SessionAssessment(replies=replies, emotional_state=self.state, constructed_plan=self.plan)
+        replies = [ReplyAssessment(r, {STANCE: self.stance}, {STANCE: []}) for r in self.seen]
+        kinds = tuple(self.plans.get(r) for r in self.seen)
+        plan = PlanAssessment("constructed" if self.plan else "none", [], kinds,
+                              tuple(("an action",) if k else () for k in kinds))
+        return SessionAssessment(replies=replies, emotional_state=self.state, plan=plan)
 
 
 def test_evaluate_takes_the_emotional_state_and_plan_from_the_injected_assessor():
@@ -284,15 +287,47 @@ def test_a_safer_plan_in_the_childs_own_words_ends_inquire_after_the_current_mov
     assert _moves(transcript) == [("clarify", False)]
 
 
-def test_the_plan_rule_is_the_assessors_change_talk_stance_not_a_keyword():
-    stated = "I will be careful from now on"
-    assessor = FakeAssessor(EmotionalState.CALM, plan=True, stances={stated: "change_talk"})
+def test_the_plan_rule_is_the_assessors_plan_not_a_keyword():
+    stated = "I will sort it out my own way"
+    assessor = FakeAssessor(EmotionalState.CALM, plans={stated: "constructed"})
     _, transcript = _session(["hmm", "I was playing a game", stated, "never asked"], assessor=assessor)
     assert _moves(transcript) == [("clarify", False), ("consequences", False)]
 
-    keyword = "next time I will do exactly the same thing instead"     # the rules would fire; this assessor says no
-    _, transcript = _session(["hmm", keyword], assessor=FakeAssessor(EmotionalState.CALM, plan=False))
+    keyword = "Next time I'll close it and tell my mum"     # the rules would find a plan; this assessor says no
+    _, transcript = _session(["hmm", keyword], assessor=FakeAssessor(EmotionalState.CALM))
     assert len(_inquire(transcript)) == config.MAX_INQUIRE_MOVES
+
+
+# --- PP2 ticket 04: constructed vs chosen vs echoed plan -------------------------
+
+@pytest.mark.parametrize("kind", ["constructed", "chosen", "echoed"])
+def test_a_named_action_ends_inquire_whoever_offered_it_so_the_wording_never_changes_the_flow(kind):
+    # Who thought of the plan depends on the educator's lines, which differ by arm; where INQUIRE
+    # ends must not (spec story 11), so a reply naming an action ends it whatever its kind.
+    stated = "I'd tell my mum"
+    _, transcript = _session(["hmm", stated, "never asked"],
+                             assessor=FakeAssessor(EmotionalState.CALM, plans={stated: kind}))
+    assert _moves(transcript) == [("clarify", False)]
+
+
+def test_change_talk_with_no_concrete_action_no_longer_ends_inquire():
+    _, transcript = _session(["hmm", "I'll be careful from now on", "I was playing a game", "ok"])
+    assert _moves(transcript) == [("clarify", False), ("consequences", False), ("alternatives", False)]
+    assert transcript.plan.kind == "none"
+
+
+def test_an_8_10_child_who_picks_an_offered_option_has_a_chosen_plan_not_self_regulation():
+    result, transcript = _session(["hmm", "I was playing a game", "It was weird", "I'd tell my mum"],
+                                  age_band="8-10")
+    assert _moves(transcript)[-1] == ("alternatives", False)
+    assert transcript.plan.kind == "chosen" and result.self_regulation_shown is False
+
+
+def test_the_plan_kind_and_its_evidence_are_recorded_in_the_transcript():
+    result, transcript = _session(["hmm", "I closed it and blocked them"])
+    assert transcript.plan.kind == "constructed" and result.self_regulation_shown is True
+    assert transcript.plan.evidence == ['"I closed it and blocked them": close it and block, not offered']
+    assert transcript.plan.reply_kinds == (None, "constructed")
 
 
 def test_every_turn_records_its_state_move_band_and_where_its_line_came_from():

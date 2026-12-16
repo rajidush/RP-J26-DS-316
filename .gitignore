@@ -60,3 +60,10 @@ component3_socratic_educator/evidence/inquire/dataset_validation_2026-11-28/key.
 component3_socratic_educator/evidence/evaluate/reply_label_calibration_2026-11-30/key.json
 component3_socratic_educator/evidence/inquire/dataset_validation_calibration_2026-12-01/key.json
 component3_socratic_educator/evidence/inquire/dataset_validation_2026-12-01/key.json
+
+# My reply label sheets -to complete
+component3_socratic_educator/evidence/evaluate/owner_reply_labels_2026-12-08/instructions.md
+component3_socratic_educator/evidence/evaluate/owner_reply_labels_2026-12-08/instructions.pdf
+component3_socratic_educator/evidence/evaluate/owner_reply_labels_2026-12-08/key.json
+component3_socratic_educator/evidence/evaluate/owner_reply_labels_2026-12-08/owner_reply_labels_labelled.csv
+component3_socratic_educator/evidence/evaluate/owner_reply_labels_2026-12-08/owner_reply_labels.csv
