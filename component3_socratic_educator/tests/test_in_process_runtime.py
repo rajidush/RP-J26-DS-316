@@ -197,6 +197,21 @@ def test_the_grammars_decoding_enforces_are_built_from_the_strings_the_controlle
     assert _GRAMMAR["INTERCEPT"].pattern.endswith(f" {_QUESTION}$")
 
 
+@pytest.mark.parametrize("schema", [INQUIRE_SCHEMA, INTERCEPT_SCHEMA], ids=["inquire", "intercept"])
+def test_the_converted_grammar_has_only_escapes_llama_cpp_can_parse(schema):
+    """8 Dec 2026: a backslash-dot in the INQUIRE pattern became an invalid GBNF escape, and sampling crashed."""
+    llama_cpp = pytest.importorskip("llama_cpp")
+    import re
+    gbnf = llama_cpp.LlamaGrammar.from_json_schema(json.dumps(schema), verbose=False)._grammar
+    literals = re.findall(r'"((?:[^"\\]|\\.)*)"', gbnf)
+    bad = [e for lit in literals for e in re.findall(r"\\(.)", lit) if e not in 'nrt"\\x[]u']
+    assert not bad, bad
+
+
+def test_the_inquire_pattern_writes_the_full_stop_in_a_class():
+    assert "\\." not in INQUIRE_LINE and "[.]" in INQUIRE_LINE
+
+
 @pytest.mark.parametrize("fmt", [{"type": "json_schema", "json_schema": {"schema": {"type": "object"}}},
                                  {"type": "json_object", "schema": {"type": "object"}}])
 def test_both_response_format_spellings_give_the_schema(fmt):

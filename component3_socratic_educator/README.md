@@ -289,13 +289,18 @@ The models can run inside Component 3's own process with `llama-cpp-python`, wit
 - **GGUFs:** `config.GGUF_FILES` maps each model ID to its file, searched in `C3_GGUF_DIR`, then `models/gguf/`, then LM Studio's models folder (where all three already are). Each loads once per process, on its first call.
 - **Fallback:** a missing GGUF, a missing `llama-cpp-python` or a failed load gives the same fallback lines and reasons as an unreachable LM Studio.
 
-**Install on Windows** (only on the machine that runs this backend; Gemma 3 needs a recent `llama-cpp-python`):
-```bash
-# CPU build: a prebuilt wheel if one matches your Python, otherwise pip compiles it (Visual Studio Build Tools with C++, and CMake)
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-# CUDA build for the laptop's RTX 3050 (needs the CUDA Toolkit if it compiles); every layer goes on the GPU (config.IN_PROCESS_GPU_LAYERS = -1)
-$env:CMAKE_ARGS = "-DGGML_CUDA=on"; pip install llama-cpp-python --force-reinstall --no-cache-dir   # PowerShell
+**Install on Windows** (only on the machine that runs this backend). What happened on the owner's laptop (i7-13620H, 8 Dec 2026):
+- The prebuilt CPU wheel (`--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu`, 0.3.38) crashed on load with Windows error 0xc000001d, an illegal instruction: it was built for AVX-512, which this CPU lacks.
+- Building from source with pip failed because Windows long paths are off: the source holds a web-UI file whose path passes 260 characters, even under a short temporary folder. Turning long paths on (an admin setting) fixes that; otherwise unpack the source without that folder, which the Python package does not use.
+
+What worked (Visual Studio 2022 with C++ is needed; pip fetches CMake):
+```powershell
+# fetch llama_cpp_python-0.3.38.tar.gz from PyPI, check its sha256, unpack it to C:\t\src without vendor/llama.cpp/ui/
+$env:TMP = "C:\t"; $env:TEMP = "C:\t"
+$env:CMAKE_ARGS = "-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_AVX512=OFF -DLLAMA_BUILD_SERVER=OFF"
+pip install C:\t\src\llama_cpp_python-0.3.38 --force-reinstall --no-deps
 ```
+For the RTX 3050, install NVIDIA's CUDA Toolkit, then build the same way with `-DGGML_CUDA=on` added to `CMAKE_ARGS`; every layer then goes on the GPU (`config.IN_PROCESS_GPU_LAYERS = -1`).
 
 Then check it on the laptop (load time, call time, and that decoding never breaks the controller grammar):
 ```bash
