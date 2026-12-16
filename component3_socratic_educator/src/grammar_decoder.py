@@ -113,7 +113,9 @@ def inquire_template(move: str, age_band: object, easier: bool = False) -> str:
 # groups only: llama.cpp's schema converter reads the pattern.
 _FIRST_WORD = r"[A-Z][A-Za-z'-]*,?"
 _NEXT_WORD = r" [A-Za-z'-]+,?"
-INQUIRE_LINE = (rf"({_FIRST_WORD}({_NEXT_WORD}){{0,9}}\. )?"
+# "[.]", not "\.": llama-cpp-python's JSON-schema converter copies "\." into the GBNF as an invalid escape, and
+# llama.cpp then crashes sampling (in-process check, 8 Dec 2026, ticket 16). Both mean a literal full stop.
+INQUIRE_LINE = (rf"({_FIRST_WORD}({_NEXT_WORD}){{0,9}}[.] )?"
                 rf"{_FIRST_WORD}({_NEXT_WORD}){{0,19}}\?")
 INQUIRE_SCHEMA = {
     "type": "object",

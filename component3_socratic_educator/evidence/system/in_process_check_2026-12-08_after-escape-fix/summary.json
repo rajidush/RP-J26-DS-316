@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-08",
+  "backend": "in_process",
+  "models": {
+    "google/gemma-3-1b": {
+      "gguf": "C:\\Users\\User\\.lmstudio\\models\\lmstudio-community\\gemma-3-1B-it-QAT-GGUF\\gemma-3-1B-it-QAT-Q4_0.gguf",
+      "load_seconds": 1.077
+    },
+    "gemma3-1b-it-base": {
+      "gguf": "C:\\Users\\User\\.lmstudio\\models\\c3\\gemma3-1b-it-base\\base-f16.gguf",
+      "load_seconds": 0.522
+    },
+    "gemma3-1b-inquire-adapted": {
+      "gguf": "C:\\Users\\User\\.lmstudio\\models\\c3\\gemma3-1b-inquire-adapted\\adapted-f16.gguf",
+      "load_seconds": 1.159
+    }
+  },
+  "settings": {
+    "n_ctx": 2048,
+    "n_gpu_layers": -1,
+    "gpu_offload_supported": false,
+    "intercept_temperature": 1.0,
+    "inquire_temperature": 0,
+    "seed": "not recorded (llama.cpp default)"
+  },
+  "intercept": {
+    "lines": 16,
+    "model_lines_used": 16,
+    "fallback_reasons": {},
+    "seconds": {
+      "median": 1.798,
+      "p95": 3.311,
+      "max": 3.311
+    }
+  },
+  "inquire": {
+    "control": {
+      "lines": 36,
+      "model_lines_used": 13,
+      "fallback_reasons": {
+        "leading_tag_question": 14,
+        "unstated_emotion": 5,
+        "option_question": 4
+      },
+      "seconds": {
+        "median": 4.153,
+        "p95": 5.759,
+        "max": 6.678
+      }
+    },
+    "adapted": {
+      "lines": 36,
+      "model_lines_used": 34,
+      "fallback_reasons": {
+        "option_question": 2
+      },
+      "seconds": {
+        "median": 3.299,
+        "p95": 6.381,
+        "max": 7.601
+      }
+    }
+  },
+  "grammar_breaks": 0,
+  "runtime": {
+    "python": "3.13.1",
+    "llama_cpp_python": "0.3.38"
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 621.24, 6144 MiB",
+    "lm_studio_engines": "LLM ENGINE                                      SELECTED    MODEL FORMAT\nllama.cpp-win-x86_64-avx2@1.38.0                                GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.46.0       âœ“            GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.42.0                    GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.38.0                    GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@1.38.0                         GGUF",
+    "loaded_model": "not recorded"
+  }
+}

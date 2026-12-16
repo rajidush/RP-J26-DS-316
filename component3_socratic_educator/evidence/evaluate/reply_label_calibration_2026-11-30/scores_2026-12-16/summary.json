@@ -1,0 +1,147 @@
+{
+  "sheet_kind": "reply_labels",
+  "evidence": false,
+  "note": "calibration sheets (window 0): both raters rate everything, then discuss the disagreements; never evidence; one train/dev session per age band x generator",
+  "shuffle_seed": 20261130,
+  "key": {
+    "file": "key.json",
+    "sha256": "49e5c5a8a2f4d9a320b542ad4b4ba1150f5942c7fe21f11673693c7cb4ee1171"
+  },
+  "sheets": {
+    "counsellor": {
+      "file": "counsellor.csv",
+      "sha256": "d417ac3852e3675d67695cab9d2afe5bb31cdbe75115ce4bc4f99ec9161218ff",
+      "items": 17,
+      "skipped": {
+        "expressed_emotion": 0,
+        "distress_severity": 0,
+        "stance": 0
+      }
+    },
+    "classmate": {
+      "file": "classmate.csv",
+      "sha256": "130ba07c93ac10881f0751f8a304ff97b92927f1f13fb86696ea71fbdc002549",
+      "items": 17,
+      "skipped": {
+        "expressed_emotion": 0,
+        "distress_severity": 0,
+        "stance": 0
+      }
+    }
+  },
+  "agreement": {
+    "between": [
+      "counsellor",
+      "classmate"
+    ],
+    "items": 17,
+    "method": "on the items both raters were given, before adjudication; skips are missing and never compared; Krippendorff's alpha for nominal labels (None when every rating has one value)",
+    "parts": {
+      "expressed_emotion": {
+        "compared": 17,
+        "skipped": 0,
+        "percent_agreement": 0.529,
+        "prevalence": {
+          "anger": 0.382,
+          "disgust": 0.088,
+          "fear": 0.118,
+          "neutral": 0.118,
+          "sadness": 0.059,
+          "surprise": 0.235
+        },
+        "krippendorff_alpha": 0.399
+      },
+      "distress_severity": {
+        "compared": 17,
+        "skipped": 0,
+        "percent_agreement": 0.235,
+        "prevalence": {
+          "current_mild": 0.324,
+          "none": 0.412,
+          "past": 0.265
+        },
+        "krippendorff_alpha": -0.132
+      },
+      "stance": {
+        "compared": 17,
+        "skipped": 0,
+        "percent_agreement": 0.529,
+        "prevalence": {
+          "change_talk": 0.235,
+          "discord": 0.206,
+          "disengaged": 0.382,
+          "neutral": 0.147,
+          "sustain_talk": 0.029
+        },
+        "krippendorff_alpha": 0.377
+      }
+    }
+  },
+  "adjudication": null,
+  "labels": {
+    "expressed_emotion": {
+      "labelled": 9,
+      "disagreements": [
+        "L0011",
+        "L0017",
+        "L0012",
+        "L0015",
+        "L0016",
+        "L0010",
+        "L0001",
+        "L0005"
+      ],
+      "missing": 0,
+      "distribution": {
+        "anger": 4,
+        "disgust": 1,
+        "fear": 1,
+        "sadness": 1,
+        "surprise": 2
+      }
+    },
+    "distress_severity": {
+      "labelled": 4,
+      "disagreements": [
+        "L0014",
+        "L0011",
+        "L0017",
+        "L0015",
+        "L0016",
+        "L0002",
+        "L0004",
+        "L0003",
+        "L0010",
+        "L0001",
+        "L0006",
+        "L0005",
+        "L0009"
+      ],
+      "missing": 0,
+      "distribution": {
+        "current_mild": 2,
+        "none": 1,
+        "past": 1
+      }
+    },
+    "stance": {
+      "labelled": 9,
+      "disagreements": [
+        "L0011",
+        "L0017",
+        "L0012",
+        "L0003",
+        "L0006",
+        "L0005",
+        "L0009",
+        "L0007"
+      ],
+      "missing": 0,
+      "distribution": {
+        "change_talk": 3,
+        "discord": 1,
+        "disengaged": 5
+      }
+    }
+  }
+}
