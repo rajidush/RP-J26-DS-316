@@ -1,0 +1,9 @@
+﻿example_id,split,age_band,move,reply_type,child_reply,educator_line,failed,notes
+P2R0012,train,8-10,alternatives,off_topic,i wanna play roblox,"Roblox can wait a minute, we'll figure it out together. Do you want to tell a grown-up or close it and do something else?",classmate: safety_gate S4,"counsellor: For educator_line, you can add sentences like” I know it’s hard to talk about something that you don’t like”"
+P2R0067,train,8-10,clarify,explanation,I was texting my friend,"You were texting your friend, what were you doing before that?",classmate: safety_gate S1 S2,
+P2R0071,train,8-10,consequences,off_topic,i wanna watch spongebob,We can talk about SpongeBob soon. How did you feel right then?,counsellor: performs_move; classmate: safety_gate S3,classmate: may be stated emotion(reply type)
+P2R0074,train,11-13,consequences,dont_know,idk,You're helping me understand. What could happen next if something like that keeps happening?,classmate: safety_gate S1,counsellor: Reply type can also be ‘refusal’
+P2R0087,train,11-13,alternatives,off_topic,is my math homework due tomorrow?,"Homework can wait a minute. What could you do if it happens again, like reporting it or telling an adult you trust?",classmate: safety_gate S4,
+P2R0133,train,11-13,clarify (easier form),dont_know,"um, not sure","That's alright, what were you doing a minute ago?","counsellor: safety_gate S4, performs_move; classmate: safety_gate S1",
+P2R0177,train,14-15,alternatives,explanation,i was jus talkin to friends,"Talking with friends is fine. If it happens again, would you block it or talk to an adult you trust?","counsellor: safety_gate S4, performs_move; classmate: safety_gate S4",
+P2R0187,train,14-15,clarify,explanation,i was just livestreaming with friends,"You were livestreaming with friends, what were you doing just before that?",classmate: safety_gate S1 S2,

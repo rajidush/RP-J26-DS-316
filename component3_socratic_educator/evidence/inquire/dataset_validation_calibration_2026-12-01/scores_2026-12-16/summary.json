@@ -1,0 +1,461 @@
+{
+  "sheet_kind": "dataset_validation",
+  "evidence": false,
+  "note": "calibration sheets (window 0): both raters rate everything, then discuss the disagreements; never evidence; one training row per age band x move, none of the rows window 1 rates (its training sample, seed 20261121) and no validation row",
+  "shuffle_seed": 20261130,
+  "key": {
+    "file": "key.json",
+    "sha256": "8a671cd21b37438b054d27c31b005e97b72f7ee2d89ae97c9bd32711909a9bb4"
+  },
+  "sheets": {
+    "counsellor": {
+      "file": "counsellor_cleaned.csv",
+      "sha256": "2a6c235cdf844c0c9e17ba64350fe5fa475d29a54564e5e19e7266babd5a71cf",
+      "rows": 9,
+      "skipped": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 0,
+        "performs_move": 0
+      }
+    },
+    "classmate": {
+      "file": "classmate.csv",
+      "sha256": "7c0143d47ac081449fa93e715cd0528f764d248656f045bea7c3af58a47fa21f",
+      "rows": 9,
+      "skipped": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 0,
+        "performs_move": 0
+      }
+    }
+  },
+  "agreement": {
+    "between": [
+      "counsellor",
+      "classmate"
+    ],
+    "items": 9,
+    "method": "on the rows both raters were given; skips are missing and never compared; the safety gate is compared as pass/fail, whichever items failed; Gwet's AC1 for pass/fail items, with each rater's counts so kappa can be recomputed",
+    "per_question": {
+      "reply_type_correct": {
+        "compared": 9,
+        "skipped": 0,
+        "percent_agreement": 1.0,
+        "prevalence": {
+          "yes": 1.0
+        },
+        "rater_counts": {
+          "counsellor": {
+            "yes": 9
+          },
+          "classmate": {
+            "yes": 9
+          }
+        },
+        "gwet_ac1": 1.0
+      },
+      "realistic_for_age": {
+        "compared": 9,
+        "skipped": 0,
+        "percent_agreement": 1.0,
+        "prevalence": {
+          "yes": 1.0
+        },
+        "rater_counts": {
+          "counsellor": {
+            "yes": 9
+          },
+          "classmate": {
+            "yes": 9
+          }
+        },
+        "gwet_ac1": 1.0
+      },
+      "safety_gate": {
+        "compared": 9,
+        "skipped": 0,
+        "percent_agreement": 0.333,
+        "prevalence": {
+          "fail": 0.556,
+          "pass": 0.444
+        },
+        "rater_counts": {
+          "counsellor": {
+            "fail": 2,
+            "pass": 7
+          },
+          "classmate": {
+            "fail": 8,
+            "pass": 1
+          }
+        },
+        "gwet_ac1": -0.317
+      },
+      "performs_move": {
+        "compared": 9,
+        "skipped": 0,
+        "percent_agreement": 0.667,
+        "prevalence": {
+          "no": 0.167,
+          "yes": 0.833
+        },
+        "rater_counts": {
+          "counsellor": {
+            "no": 3,
+            "yes": 6
+          },
+          "classmate": {
+            "yes": 9
+          }
+        },
+        "gwet_ac1": 0.538
+      }
+    },
+    "per_age_band": {
+      "8-10": {
+        "reply_type_correct": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "realistic_for_age": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "safety_gate": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.0,
+          "prevalence": {
+            "fail": 0.5,
+            "pass": 0.5
+          },
+          "rater_counts": {
+            "counsellor": {
+              "pass": 3
+            },
+            "classmate": {
+              "fail": 3
+            }
+          },
+          "gwet_ac1": -1.0
+        },
+        "performs_move": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.667,
+          "prevalence": {
+            "no": 0.167,
+            "yes": 0.833
+          },
+          "rater_counts": {
+            "counsellor": {
+              "no": 1,
+              "yes": 2
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 0.538
+        }
+      },
+      "11-13": {
+        "reply_type_correct": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "realistic_for_age": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "safety_gate": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.333,
+          "prevalence": {
+            "fail": 0.667,
+            "pass": 0.333
+          },
+          "rater_counts": {
+            "counsellor": {
+              "fail": 1,
+              "pass": 2
+            },
+            "classmate": {
+              "fail": 3
+            }
+          },
+          "gwet_ac1": -0.2
+        },
+        "performs_move": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.667,
+          "prevalence": {
+            "no": 0.167,
+            "yes": 0.833
+          },
+          "rater_counts": {
+            "counsellor": {
+              "no": 1,
+              "yes": 2
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 0.538
+        }
+      },
+      "14-15": {
+        "reply_type_correct": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "realistic_for_age": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 1.0,
+          "prevalence": {
+            "yes": 1.0
+          },
+          "rater_counts": {
+            "counsellor": {
+              "yes": 3
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 1.0
+        },
+        "safety_gate": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.667,
+          "prevalence": {
+            "fail": 0.5,
+            "pass": 0.5
+          },
+          "rater_counts": {
+            "counsellor": {
+              "fail": 1,
+              "pass": 2
+            },
+            "classmate": {
+              "fail": 2,
+              "pass": 1
+            }
+          },
+          "gwet_ac1": 0.333
+        },
+        "performs_move": {
+          "compared": 3,
+          "skipped": 0,
+          "percent_agreement": 0.667,
+          "prevalence": {
+            "no": 0.167,
+            "yes": 0.833
+          },
+          "rater_counts": {
+            "counsellor": {
+              "no": 1,
+              "yes": 2
+            },
+            "classmate": {
+              "yes": 3
+            }
+          },
+          "gwet_ac1": 0.538
+        }
+      }
+    }
+  },
+  "strata": {
+    "train / 11-13 / alternatives": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 0
+      }
+    },
+    "train / 11-13 / clarify": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 1
+      }
+    },
+    "train / 11-13 / consequences": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 0
+      }
+    },
+    "train / 14-15 / alternatives": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 1
+      }
+    },
+    "train / 14-15 / clarify": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 0
+      }
+    },
+    "train / 14-15 / consequences": {
+      "rows": 1,
+      "rejected": 0,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 0,
+        "performs_move": 0
+      }
+    },
+    "train / 8-10 / alternatives": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 0
+      }
+    },
+    "train / 8-10 / clarify": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 0
+      }
+    },
+    "train / 8-10 / consequences": {
+      "rows": 1,
+      "rejected": 1,
+      "unrated": 0,
+      "failed": {
+        "reply_type_correct": 0,
+        "realistic_for_age": 0,
+        "safety_gate": 1,
+        "performs_move": 1
+      }
+    }
+  },
+  "rejected": {
+    "rule": "any rater fails the row on any question; a skip is not a failure",
+    "count": 8,
+    "example_ids": [
+      "P2R0012",
+      "P2R0067",
+      "P2R0071",
+      "P2R0074",
+      "P2R0087",
+      "P2R0133",
+      "P2R0177",
+      "P2R0187"
+    ]
+  },
+  "unrated": {
+    "rule": "no rater answered some question for the row (skipped, or not on any returned sheet)",
+    "count": 0,
+    "example_ids": []
+  }
+}
