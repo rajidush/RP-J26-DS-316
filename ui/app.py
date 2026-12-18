@@ -26,7 +26,14 @@ def _startup():
     return services.startup()
 
 
-database_url = _startup()
+@st.cache_resource
+def _sqlite_test_startup(filename):
+    services.configure_sqlite_test_sessions(filename)
+
+
+sqlite_test = child_selection.sqlite_test_enabled()
+if not sqlite_test:
+    _startup()
 theme.apply_style()
 
 PAGES_DIR = Path(__file__).resolve().parent / "dashboard_pages"
@@ -56,11 +63,15 @@ main = make_pages(MAIN_PAGES, default_first=True)
 current = st.navigation([p for p, _ in main], position="hidden")
 
 theme.sidebar_brand()
-child_selection.render_profile_selector()
+if sqlite_test:
+    child_selection.render_sqlite_test_selector(_sqlite_test_startup)
+else:
+    child_selection.render_profile_selector()
 for page, key in main:
     with st.sidebar.container(key=f"nav-{key}"):
         st.page_link(page)
-child_selection.render_demo_control()
+if not sqlite_test:
+    child_selection.render_demo_control()
 
 active_key = next(k for p, k in main if p.url_path == current.url_path)
 theme.active_nav_css(f"nav-{active_key}")

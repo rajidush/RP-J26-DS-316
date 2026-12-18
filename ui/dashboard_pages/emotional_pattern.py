@@ -11,23 +11,28 @@ def show_model_error():
     st.stop()
 
 
-child_selection.show_assessment_context("Emotional Pattern")
-st.caption("SYNTHETIC DEMO DATA · These sessions are fictional.")
+sqlite_test = child_selection.sqlite_test_enabled()
+if sqlite_test:
+    child, source, _ = child_selection.sqlite_test_context()
+else:
+    child_selection.show_assessment_context("Emotional Pattern")
+    st.caption("SYNTHETIC DEMO DATA · These sessions are fictional.")
 
 f1_status = services.function1_status()
 if not f1_status["available"]:
     show_model_error()
 
-try:
-    source = services.child_session_source(demo_only=True)
-except (ImportError, OSError, ValueError, RuntimeError) as error:
-    services.log_assessment_failure("emotional", "record loading", error)
-    st.error("Fictional session records could not be loaded. Please try again later.")
-    st.stop()
-if not source["child_ids"]:
-    st.info("No fictional session records are available.")
-    st.stop()
-child = st.selectbox("Select Child", source["child_ids"], key=child_selection.F1_DEMO_CHILD)
+if not sqlite_test:
+    try:
+        source = services.child_session_source(demo_only=True)
+    except (ImportError, OSError, ValueError, RuntimeError) as error:
+        services.log_assessment_failure("emotional", "record loading", error)
+        st.error("Fictional session records could not be loaded. Please try again later.")
+        st.stop()
+    if not source["child_ids"]:
+        st.info("No fictional session records are available.")
+        st.stop()
+    child = st.selectbox("Select Child", source["child_ids"], key=child_selection.F1_DEMO_CHILD)
 
 try:
     report, view, period, history = emotional_evidence.parent_report(
