@@ -151,7 +151,10 @@ def demo_overview():
             activity_caption = f"Function 02 demo · Fictional child {behavioral_child} · {summary.period}"
     supporting_cards(
         safety or "Fictional safety information is unavailable until a behavioral example is evaluated.",
-        guidance or "There is no supported guidance for the current fictional emotional example.",
+        guidance or ("There is no supported guidance for the current fictional emotional example."
+                     if emotional_result else
+                     "Select a fictional child under Emotional Wellbeing and choose "
+                     "'Show emotional wellbeing summary' to see guidance."),
         safety_caption=f"Behavioral Anomaly demo · Fictional child {behavioral_child}" if safety else None,
         guidance_caption=f"Emotional Pattern demo · Fictional child {emotional_child}" if guidance else None,
         activity=activity,

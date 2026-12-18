@@ -11,7 +11,7 @@ from component4_profiling_xai.src.behavioral_explanation_reliability import (
 )
 from component4_profiling_xai.src.behavioral_profile import ANCHORS, ProfileConfig
 from component4_profiling_xai.src.behavioral_xai_runtime import ExplanationRequest
-from ui import child_selection, safety_summary, services, theme
+from ui import child_selection, parent_guidance_templates, safety_summary, services, theme
 
 GROUPS = {
     "Screen activity": "the screen activity records",
@@ -170,35 +170,39 @@ def explanation_text(_result, flagged, review=None):
     return text + " Both explanation checks pointed to that factor." if review.corroborated else text
 
 
-def guidance(row, review, sustained, urgent=False):
+def guidance(row, review, sustained, urgent=False, flagged=False):
+    """Pick predefined guidance from recorded evidence and the reviewed explanation.
+
+    Explanation-based and Calendar wording needs a supported review of a flagged
+    day; a continuing change (``sustained``) alone never qualifies. Count-based
+    wording rests on recorded counts alone. Urgent safety wording does not depend
+    on either.
+    """
     def recorded(field):
         value = row.get(field)
         return pd.notna(value) and value > 0
 
     if urgent:
-        return ("Review the safety alert above and seek appropriate human support.",
-                None)
-    focus = review.group if review is not None and review.status == "supported" else None
+        return (parent_guidance_templates.URGENT_ADVICE, None)
+    supported = review is not None and review.status == "supported"
+    focus = review.group if supported and bool(flagged) else None
+    wording = (parent_guidance_templates.XAI_CORROBORATED if review is not None and review.corroborated
+               else parent_guidance_templates.XAI_UNCONFIRMED)
     if focus == "Screen activity" and recorded("screen_night_incidents"):
-        return ("The AI explanation highlighted screen activity. Ask about online evenings at a calm moment.",
-                "What have your evenings online been like?")
+        return wording["screen_night"]
     if focus == "Language activity" and recorded("language_flags"):
-        return ("The AI explanation highlighted language activity. Ask about recent online conversations.",
-                "How have your conversations online been going?")
+        return wording["language"]
     if focus == "Screen activity" and recorded("screen_incidents"):
-        return ("The AI explanation highlighted screen activity. Offer to talk through online experiences together.",
-                "Did anything you saw online surprise you or make you uncomfortable?")
+        return wording["screen"]
     if recorded("language_bullying_flags"):
-        return ("The records include language flagged for possible bullying. Invite your child to talk about it.",
-                "How have your online conversations been feeling lately?")
+        return parent_guidance_templates.RECORDED_BULLYING
     if recorded("screen_escalated_incidents"):
-        return ("A screen activity record was marked for review. Offer to look at it together.",
-                "Is there anything you saw online that you’d like to talk about?")
+        return parent_guidance_templates.RECORDED_ESCALATED
+    if focus == "Calendar context":
+        return parent_guidance_templates.CALENDAR
     if sustained:
-        return ("Set aside time for a check-in about the recent change.",
-                "Has anything felt different online lately?")
-    return ("Pick a calm moment to check in about time spent online.",
-            "What’s been good or difficult about being online lately?")
+        return parent_guidance_templates.SUSTAINED
+    return parent_guidance_templates.DEFAULT_BEHAVIOR
 
 
 def safety_text(reasons):
@@ -315,7 +319,7 @@ def render(source, child=None):
             st.write(explanation_text(result, flagged, daily_review))
         with theme.card("f2-guidance", "How Can You Help?"):
             row = matrix.loc[index] if matrix is not None else pd.Series(dtype=float)
-            advice, question = guidance(row, daily_review, active, selected_urgent)
+            advice, question = guidance(row, daily_review, active, selected_urgent, bool(flagged))
             st.write(advice)
             if question:
                 st.markdown(f"**Try Asking** · “{question}”")
