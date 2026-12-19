@@ -1,0 +1,19 @@
+# Evaluation-only packages for src/eval_weapon_yolo.py (results/09_weapon_yolo/).
+# NOT needed by the live pipeline; do not add these to requirements.txt.
+#
+# Licences:
+#   ultralytics  AGPL-3.0  — also covers code that imports it, if distributed or run as a
+#                            network service; a deployment would need Ultralytics' enterprise
+#                            licence or a different detector.
+#   rfdetr       Apache-2.0
+# Model weights (models/, git-ignored):
+#   Subh775/Firearm_Detection_Yolov8n  weights/best.pt — AGPL-3.0 in the HF metadata (the card
+#       text says Apache 2.0; treated as AGPL-3.0 because it is an Ultralytics fine-tune)
+#       sha256 3ff881c42deb41a1d7d9f1a98ad884c378b06839d56e2757e523f089aa521e12
+#   Subh775/Threat-Detection-RFDETR    checkpoint_best_total.pth — MIT
+#       sha256 481932df97ca0e3cbe73756a11a67dde6a617c548048baf67e29a9d640ed4a81
+#
+# Installed with the existing torch / torchvision / transformers / numpy / pillow versions
+# pinned as constraints, so these do not upgrade the deployed model's dependencies.
+ultralytics==8.4.239
+rfdetr==1.13.2

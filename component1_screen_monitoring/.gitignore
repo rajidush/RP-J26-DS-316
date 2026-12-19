@@ -33,3 +33,6 @@ htmlcov/
 # Runtime-generated screenshots (change every run)
 mock_inputs/screenshot.png
 dist/
+
+# Box drawings on scraped / violent screens (eval_weapon_yolo checks) — local only
+results/09_weapon_yolo/check_boxes/

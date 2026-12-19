@@ -80,6 +80,8 @@ RESULTS_ADULT_FALSE_ALARMS: Path = RESULTS_DIR / "06_adult_false_alarms"
 RESULTS_SHOOTING_EVAL: Path = RESULTS_DIR / "07_shooting_eval"
 #: Hard-negative SAFE test set (skin / bodies / guns not in use) — false alarms.
 RESULTS_HARDNEG_EVAL: Path = RESULTS_DIR / "08_hardneg_eval"
+#: Pretrained weapon detectors (evaluation only, not in the live pipeline).
+RESULTS_WEAPON_YOLO: Path = RESULTS_DIR / "09_weapon_yolo"
 
 #: RLVS train/val/test split the checkpoints were trained with (notebook section 2).
 SPLITS_CSV: Path = RESULTS_RLVS_FINETUNE / "splits.csv"
