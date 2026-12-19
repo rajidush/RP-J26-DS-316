@@ -1,0 +1,649 @@
+name,rule,gating,person_conf,expand,t,with_v2,set,group,metric,n,flagged,rate,ci95_low,ci95_high
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,all,recall,38,23,0.6053,0.4472,0.744
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,news,recall,10,7,0.7,0.3968,0.8922
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,shooting,aiming,recall,30,18,0.6,0.4232,0.7541
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,all,false_alarm_rate,166,23,0.1386,0.0941,0.1993
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,guns not in use,false_alarm_rate,49,10,0.2041,0.1148,0.3364
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,gunshop,false_alarm_rate,12,6,0.5,0.2538,0.7462
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,safe,all,false_alarm_rate,312,46,0.1474,0.1124,0.1911
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+current: V2 ≥ 0.5 OR gun ≥ 0.7,current,,,,0.7,True,safe,composite,false_alarm_rate,208,43,0.2067,0.1573,0.2668
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,all,recall,38,22,0.5789,0.4219,0.7215
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,news,recall,10,7,0.7,0.3968,0.8922
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+gun ≥ 0.7 alone,gun,,,,0.7,False,shooting,aiming,recall,30,17,0.5667,0.392,0.7262
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,all,false_alarm_rate,166,7,0.0422,0.0206,0.0845
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,guns not in use,false_alarm_rate,49,6,0.1224,0.0573,0.2424
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,gunshop,false_alarm_rate,12,5,0.4167,0.1933,0.6805
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+gun ≥ 0.7 alone,gun,,,,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+gun ≥ 0.7 alone,gun,,,,0.7,False,safe,all,false_alarm_rate,312,19,0.0609,0.0393,0.0931
+gun ≥ 0.7 alone,gun,,,,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+gun ≥ 0.7 alone,gun,,,,0.7,False,safe,composite,false_alarm_rate,208,19,0.0913,0.0593,0.1383
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,all,recall,38,2,0.0526,0.0146,0.1729
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,game,recall,12,1,0.0833,0.0149,0.3539
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,movie,recall,16,1,0.0625,0.0111,0.2833
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,news,recall,10,0,0.0,0.0,0.2775
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,firing,recall,8,0,0.0,0.0,0.3244
+V2 ≥ 0.5 alone,v2,,,,,True,shooting,aiming,recall,30,2,0.0667,0.0185,0.2132
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,all,false_alarm_rate,166,16,0.0964,0.0602,0.1508
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,other skin,false_alarm_rate,81,8,0.0988,0.0509,0.183
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,guns not in use,false_alarm_rate,49,4,0.0816,0.0322,0.1919
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,art,false_alarm_rate,15,3,0.2,0.0705,0.4519
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,toyblaster,false_alarm_rate,3,0,0.0,0.0,0.5615
+V2 ≥ 0.5 alone,v2,,,,,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+V2 ≥ 0.5 alone,v2,,,,,True,safe,all,false_alarm_rate,312,29,0.0929,0.0655,0.1303
+V2 ≥ 0.5 alone,v2,,,,,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+V2 ≥ 0.5 alone,v2,,,,,True,safe,composite,false_alarm_rate,208,26,0.125,0.0867,0.1769
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,all,recall,38,29,0.7632,0.6079,0.8701
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,news,recall,10,7,0.7,0.3968,0.8922
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,firing,recall,8,6,0.75,0.4093,0.9285
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,shooting,aiming,recall,30,23,0.7667,0.5907,0.8821
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,all,false_alarm_rate,166,25,0.1506,0.1041,0.2129
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,other skin,false_alarm_rate,81,11,0.1358,0.0776,0.227
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,guns not in use,false_alarm_rate,49,9,0.1837,0.0998,0.3136
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,dance,false_alarm_rate,15,3,0.2,0.0705,0.4519
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,gunshop,false_alarm_rate,12,3,0.25,0.0889,0.5323
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,safe,all,false_alarm_rate,312,61,0.1955,0.1553,0.2431
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,True,safe,composite,false_alarm_rate,208,58,0.2788,0.2223,0.3434
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,all,recall,38,24,0.6316,0.4728,0.7662
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,shooting,aiming,recall,30,19,0.6333,0.4551,0.7813
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,all,false_alarm_rate,166,24,0.1446,0.0991,0.2061
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,other skin,false_alarm_rate,81,11,0.1358,0.0776,0.227
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,guns not in use,false_alarm_rate,49,8,0.1633,0.0851,0.2904
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,dance,false_alarm_rate,15,3,0.2,0.0705,0.4519
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,safe,all,false_alarm_rate,312,58,0.1859,0.1466,0.2328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,True,safe,composite,false_alarm_rate,208,55,0.2644,0.2092,0.3282
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,all,recall,38,26,0.6842,0.5254,0.8092
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,shooting,aiming,recall,30,21,0.7,0.5212,0.8334
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,all,false_alarm_rate,166,24,0.1446,0.0991,0.2061
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,other skin,false_alarm_rate,81,11,0.1358,0.0776,0.227
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,guns not in use,false_alarm_rate,49,8,0.1633,0.0851,0.2904
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,dance,false_alarm_rate,15,3,0.2,0.0705,0.4519
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,safe,all,false_alarm_rate,312,59,0.1891,0.1495,0.2362
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,True,safe,composite,false_alarm_rate,208,56,0.2692,0.2135,0.3333
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,all,recall,38,28,0.7368,0.5799,0.8503
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,news,recall,10,6,0.6,0.3127,0.8318
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,shooting,aiming,recall,30,23,0.7667,0.5907,0.8821
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,all,false_alarm_rate,166,24,0.1446,0.0991,0.2061
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,other skin,false_alarm_rate,81,10,0.1235,0.0685,0.2126
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,guns not in use,false_alarm_rate,49,9,0.1837,0.0998,0.3136
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,gunshop,false_alarm_rate,12,3,0.25,0.0889,0.5323
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,safe,all,false_alarm_rate,312,57,0.1827,0.1438,0.2293
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,True,safe,composite,false_alarm_rate,208,54,0.2596,0.2048,0.3232
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,all,recall,38,24,0.6316,0.4728,0.7662
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,shooting,aiming,recall,30,19,0.6333,0.4551,0.7813
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,all,false_alarm_rate,166,23,0.1386,0.0941,0.1993
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,other skin,false_alarm_rate,81,10,0.1235,0.0685,0.2126
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,guns not in use,false_alarm_rate,49,8,0.1633,0.0851,0.2904
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,safe,all,false_alarm_rate,312,56,0.1795,0.1409,0.2259
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,True,safe,composite,false_alarm_rate,208,53,0.2548,0.2004,0.3181
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,all,recall,38,26,0.6842,0.5254,0.8092
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,game,recall,12,9,0.75,0.4677,0.9111
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,shooting,aiming,recall,30,21,0.7,0.5212,0.8334
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,all,false_alarm_rate,166,23,0.1386,0.0941,0.1993
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,swimwear+beach,false_alarm_rate,36,5,0.1389,0.0608,0.2866
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,other skin,false_alarm_rate,81,10,0.1235,0.0685,0.2126
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,guns not in use,false_alarm_rate,49,8,0.1633,0.0851,0.2904
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,swimwear,false_alarm_rate,18,4,0.2222,0.09,0.4522
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,gamestore,false_alarm_rate,18,2,0.1111,0.031,0.328
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,hardneg,poster,false_alarm_rate,16,3,0.1875,0.0659,0.4301
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,safe,all,false_alarm_rate,312,57,0.1827,0.1438,0.2293
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,True,safe,composite,false_alarm_rate,208,54,0.2596,0.2048,0.3232
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,all,recall,38,23,0.6053,0.4472,0.744
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,news,recall,10,7,0.7,0.3968,0.8922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,shooting,aiming,recall,30,18,0.6,0.4232,0.7541
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,all,false_alarm_rate,166,20,0.1205,0.0794,0.1788
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,guns not in use,false_alarm_rate,49,7,0.1429,0.071,0.2667
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,gunshop,false_alarm_rate,12,3,0.25,0.0889,0.5323
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,safe,all,false_alarm_rate,312,46,0.1474,0.1124,0.1911
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,True,safe,composite,false_alarm_rate,208,43,0.2067,0.1573,0.2668
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,all,recall,38,18,0.4737,0.3248,0.6274
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,shooting,aiming,recall,30,14,0.4667,0.3023,0.6386
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,all,false_alarm_rate,166,19,0.1145,0.0745,0.1718
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,guns not in use,false_alarm_rate,49,6,0.1224,0.0573,0.2424
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,safe,all,false_alarm_rate,312,44,0.141,0.1068,0.184
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,True,safe,composite,false_alarm_rate,208,41,0.1971,0.1488,0.2565
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,all,recall,38,20,0.5263,0.3726,0.6752
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,shooting,aiming,recall,30,16,0.5333,0.3614,0.6977
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,all,false_alarm_rate,166,19,0.1145,0.0745,0.1718
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,guns not in use,false_alarm_rate,49,6,0.1224,0.0573,0.2424
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,safe,all,false_alarm_rate,312,44,0.141,0.1068,0.184
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,True,safe,composite,false_alarm_rate,208,41,0.1971,0.1488,0.2565
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,all,recall,38,22,0.5789,0.4219,0.7215
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,news,recall,10,6,0.6,0.3127,0.8318
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,shooting,aiming,recall,30,18,0.6,0.4232,0.7541
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,all,false_alarm_rate,166,20,0.1205,0.0794,0.1788
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,guns not in use,false_alarm_rate,49,7,0.1429,0.071,0.2667
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,gunshop,false_alarm_rate,12,3,0.25,0.0889,0.5323
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,safe,all,false_alarm_rate,312,42,0.1346,0.1012,0.177
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,True,safe,composite,false_alarm_rate,208,39,0.1875,0.1403,0.246
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,all,recall,38,18,0.4737,0.3248,0.6274
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,shooting,aiming,recall,30,14,0.4667,0.3023,0.6386
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,all,false_alarm_rate,166,19,0.1145,0.0745,0.1718
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,guns not in use,false_alarm_rate,49,6,0.1224,0.0573,0.2424
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,safe,all,false_alarm_rate,312,42,0.1346,0.1012,0.177
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,True,safe,composite,false_alarm_rate,208,39,0.1875,0.1403,0.246
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,all,recall,38,20,0.5263,0.3726,0.6752
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,game,recall,12,6,0.5,0.2538,0.7462
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,shooting,aiming,recall,30,16,0.5333,0.3614,0.6977
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,all,false_alarm_rate,166,19,0.1145,0.0745,0.1718
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,swimwear+beach,false_alarm_rate,36,4,0.1111,0.0441,0.2532
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,other skin,false_alarm_rate,81,9,0.1111,0.0596,0.1979
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,guns not in use,false_alarm_rate,49,6,0.1224,0.0573,0.2424
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,swimwear,false_alarm_rate,18,3,0.1667,0.0584,0.3922
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,beach,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,sport,false_alarm_rate,26,3,0.1154,0.04,0.2898
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,health,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,art,false_alarm_rate,15,4,0.2667,0.109,0.5195
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,hardneg,poster,false_alarm_rate,16,2,0.125,0.035,0.3602
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,safe,all,false_alarm_rate,312,42,0.1346,0.1012,0.177
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,safe,scraped,false_alarm_rate,104,3,0.0288,0.0099,0.0814
+"V2 ≥ 0.5 OR gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,True,safe,composite,false_alarm_rate,208,39,0.1875,0.1403,0.246
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,all,recall,38,28,0.7368,0.5799,0.8503
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,news,recall,10,7,0.7,0.3968,0.8922
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,firing,recall,8,6,0.75,0.4093,0.9285
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,shooting,aiming,recall,30,22,0.7333,0.5555,0.8582
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,all,false_alarm_rate,166,9,0.0542,0.0288,0.0998
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,other skin,false_alarm_rate,81,3,0.037,0.0127,0.1033
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,guns not in use,false_alarm_rate,49,5,0.102,0.0444,0.2176
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,safe,all,false_alarm_rate,312,38,0.1218,0.09,0.1628
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.5,False,safe,composite,false_alarm_rate,208,38,0.1827,0.1361,0.2408
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,all,recall,38,23,0.6053,0.4472,0.744
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,shooting,aiming,recall,30,18,0.6,0.4232,0.7541
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,all,false_alarm_rate,166,8,0.0482,0.0246,0.0922
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,other skin,false_alarm_rate,81,3,0.037,0.0127,0.1033
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,guns not in use,false_alarm_rate,49,4,0.0816,0.0322,0.1919
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,safe,all,false_alarm_rate,312,35,0.1122,0.0818,0.152
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.5,False,safe,composite,false_alarm_rate,208,35,0.1683,0.1235,0.225
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,all,recall,38,25,0.6579,0.4989,0.7879
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,shooting,aiming,recall,30,20,0.6667,0.4878,0.8077
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,all,false_alarm_rate,166,8,0.0482,0.0246,0.0922
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,other skin,false_alarm_rate,81,3,0.037,0.0127,0.1033
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,guns not in use,false_alarm_rate,49,4,0.0816,0.0322,0.1919
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,dance,false_alarm_rate,15,2,0.1333,0.0374,0.3788
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,safe,all,false_alarm_rate,312,36,0.1154,0.0845,0.1556
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.5,False,safe,composite,false_alarm_rate,208,36,0.1731,0.1277,0.2303
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,all,recall,38,27,0.7105,0.5524,0.83
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,news,recall,10,6,0.6,0.3127,0.8318
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,shooting,aiming,recall,30,22,0.7333,0.5555,0.8582
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,all,false_alarm_rate,166,8,0.0482,0.0246,0.0922
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,other skin,false_alarm_rate,81,2,0.0247,0.0068,0.0856
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,guns not in use,false_alarm_rate,49,5,0.102,0.0444,0.2176
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,safe,all,false_alarm_rate,312,34,0.109,0.079,0.1484
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.5,False,safe,composite,false_alarm_rate,208,34,0.1635,0.1194,0.2197
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,all,recall,38,23,0.6053,0.4472,0.744
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,shooting,aiming,recall,30,18,0.6,0.4232,0.7541
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,all,false_alarm_rate,166,7,0.0422,0.0206,0.0845
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,other skin,false_alarm_rate,81,2,0.0247,0.0068,0.0856
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,guns not in use,false_alarm_rate,49,4,0.0816,0.0322,0.1919
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,safe,all,false_alarm_rate,312,33,0.1058,0.0763,0.1448
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.5,False,safe,composite,false_alarm_rate,208,33,0.1587,0.1153,0.2144
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,all,recall,38,25,0.6579,0.4989,0.7879
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,game,recall,12,8,0.6667,0.3906,0.8619
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,movie,recall,16,13,0.8125,0.5699,0.9341
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,shooting,aiming,recall,30,20,0.6667,0.4878,0.8077
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,all,false_alarm_rate,166,7,0.0422,0.0206,0.0845
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,swimwear+beach,false_alarm_rate,36,1,0.0278,0.0049,0.1417
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,other skin,false_alarm_rate,81,2,0.0247,0.0068,0.0856
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,guns not in use,false_alarm_rate,49,4,0.0816,0.0322,0.1919
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,swimwear,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,dance,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,gamestore,false_alarm_rate,18,1,0.0556,0.0099,0.2576
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,hardneg,poster,false_alarm_rate,16,1,0.0625,0.0111,0.2833
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,safe,all,false_alarm_rate,312,34,0.109,0.079,0.1484
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.5 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.5,False,safe,composite,false_alarm_rate,208,34,0.1635,0.1194,0.2197
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,all,recall,38,22,0.5789,0.4219,0.7215
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,news,recall,10,7,0.7,0.3968,0.8922
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,firing,recall,8,5,0.625,0.3057,0.8632
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,shooting,aiming,recall,30,17,0.5667,0.392,0.7262
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,all,false_alarm_rate,166,4,0.0241,0.0094,0.0603
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,guns not in use,false_alarm_rate,49,3,0.0612,0.021,0.1652
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,safe,all,false_alarm_rate,312,19,0.0609,0.0393,0.0931
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (overlap, person ≥ 0.3)",person,overlap,0.3,,0.7,False,safe,composite,false_alarm_rate,208,19,0.0913,0.0593,0.1383
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,all,recall,38,17,0.4474,0.3015,0.6029
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,shooting,aiming,recall,30,13,0.4333,0.2738,0.608
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,all,false_alarm_rate,166,3,0.0181,0.0062,0.0518
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,guns not in use,false_alarm_rate,49,2,0.0408,0.0113,0.1371
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,safe,all,false_alarm_rate,312,17,0.0545,0.0343,0.0855
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.3)",person,centre,0.3,0.1,0.7,False,safe,composite,false_alarm_rate,208,17,0.0817,0.0517,0.127
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,all,recall,38,19,0.5,0.3485,0.6515
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,shooting,aiming,recall,30,15,0.5,0.3315,0.6685
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,all,false_alarm_rate,166,3,0.0181,0.0062,0.0518
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,guns not in use,false_alarm_rate,49,2,0.0408,0.0113,0.1371
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,safe,all,false_alarm_rate,312,17,0.0545,0.0343,0.0855
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.3)",person,centre,0.3,0.25,0.7,False,safe,composite,false_alarm_rate,208,17,0.0817,0.0517,0.127
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,all,recall,38,21,0.5526,0.3971,0.6985
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,news,recall,10,6,0.6,0.3127,0.8318
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,shooting,aiming,recall,30,17,0.5667,0.392,0.7262
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,all,false_alarm_rate,166,4,0.0241,0.0094,0.0603
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,guns not in use,false_alarm_rate,49,3,0.0612,0.021,0.1652
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,gunshop,false_alarm_rate,12,2,0.1667,0.047,0.448
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,safe,all,false_alarm_rate,312,15,0.0481,0.0293,0.0778
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (overlap, person ≥ 0.5)",person,overlap,0.5,,0.7,False,safe,composite,false_alarm_rate,208,15,0.0721,0.0442,0.1156
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,all,recall,38,17,0.4474,0.3015,0.6029
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,news,recall,10,2,0.2,0.0567,0.5098
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,shooting,aiming,recall,30,13,0.4333,0.2738,0.608
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,all,false_alarm_rate,166,3,0.0181,0.0062,0.0518
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,guns not in use,false_alarm_rate,49,2,0.0408,0.0113,0.1371
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,safe,all,false_alarm_rate,312,15,0.0481,0.0293,0.0778
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (centre in person +10%, person ≥ 0.5)",person,centre,0.5,0.1,0.7,False,safe,composite,false_alarm_rate,208,15,0.0721,0.0442,0.1156
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,all,recall,38,19,0.5,0.3485,0.6515
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,game,recall,12,5,0.4167,0.1933,0.6805
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,movie,recall,16,10,0.625,0.3864,0.8152
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,news,recall,10,4,0.4,0.1682,0.6873
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,firing,recall,8,4,0.5,0.2152,0.7848
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,shooting,aiming,recall,30,15,0.5,0.3315,0.6685
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,all,false_alarm_rate,166,3,0.0181,0.0062,0.0518
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,swimwear+beach,false_alarm_rate,36,0,0.0,0.0,0.0964
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,other skin,false_alarm_rate,81,1,0.0123,0.0022,0.0667
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,guns not in use,false_alarm_rate,49,2,0.0408,0.0113,0.1371
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,swimwear,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,beach,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,sport,false_alarm_rate,26,0,0.0,0.0,0.1287
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,health,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,art,false_alarm_rate,15,1,0.0667,0.0119,0.2982
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,makeup,false_alarm_rate,9,0,0.0,0.0,0.2992
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,dance,false_alarm_rate,15,0,0.0,0.0,0.2039
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,gunshop,false_alarm_rate,12,1,0.0833,0.0149,0.3539
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,gamestore,false_alarm_rate,18,0,0.0,0.0,0.1759
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,toyblaster,false_alarm_rate,3,1,0.3333,0.0615,0.7923
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,hardneg,poster,false_alarm_rate,16,0,0.0,0.0,0.1936
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,safe,all,false_alarm_rate,312,15,0.0481,0.0293,0.0778
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,safe,scraped,false_alarm_rate,104,0,0.0,0.0,0.0356
+"gun ≥ 0.7 held (centre in person +25%, person ≥ 0.5)",person,centre,0.5,0.25,0.7,False,safe,composite,false_alarm_rate,208,15,0.0721,0.0442,0.1156

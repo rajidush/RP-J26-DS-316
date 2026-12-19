@@ -4,6 +4,7 @@
 **Status:** Function 1 complete — real screen capture → fine-tuned violence detector → schema-valid payload.
 Function 2 complete — the payload drives an automatic blur / block overlay (see [Function 2 / full demo](#function-2--full-demo)).
 Adult (18+) content detection runs as a second model alongside violence (see [Adult content detection](#adult-content-detection)).
+Weapon (gun) detection runs as a third model (see [Weapon (gun) detection](#weapon-gun-detection)).
 
 ## What it does
 
@@ -28,7 +29,7 @@ before it is emitted, so Component 3 needs no changes.
 | `confidence_score` | the triggering detector's score, 0–1: P(violent) or P(nsfw) |
 | `context_metadata.duration_visible_ms` | time since the incident's first flagged frame |
 | `context_metadata.model_version` | model that made the decision, e.g. `"violence-vit-screen-ft-v2"` or `"nsfw_image_detection"` (extra `context_metadata` keys are allowed by the schema) |
-| `context_metadata.category` | which model triggered: `"violence"` or `"adult_content"` |
+| `context_metadata.category` | which model triggered: `"violence"`, `"adult_content"` or `"weapon"` (weapon only → blurred) |
 
 `category` is inside `context_metadata`, not at the top level, because Component 3
 builds `TriggerPayload(**payload)` and would reject an unknown top-level key. The
@@ -141,8 +142,8 @@ python src/run_monitor.py --live
 # Live loop, 5 frames, show every not-flagged frame (DEBUG)
 python src/run_monitor.py --live --max-iterations 5 -v
 
-# Violence only — adult content detection off
-python src/run_monitor.py --live --no-adult
+# Violence only — adult content and weapon detection off
+python src/run_monitor.py --live --no-adult --no-weapon
 ```
 
 ## Adult content detection
@@ -176,6 +177,42 @@ detection behaves exactly as before. Function 2 already blocks every
 
 ```bash
 python src/adult_detector.py path/to/image.png    # P(nsfw) for one image file
+```
+
+## Weapon (gun) detection
+
+A third model, [`src/weapon_detector.py`](src/weapon_detector.py) (`WeaponDetector`),
+runs on the **same in-memory screenshot**: the pretrained RF-DETR Nano
+[`Subh775/Threat-Detection-RFDETR`](https://huggingface.co/Subh775/Threat-Detection-RFDETR)
+(**MIT licence**; runtime package `rfdetr`, Apache-2.0; no fine-tuning of ours). Only its
+**Gun** class is used (model-card class id 1), on the **whole screen only** — never tiles,
+even in strict mode. Its score is the highest gun-box confidence.
+
+| | trigger | response | payload `risk_category` | `context_metadata.category` |
+|---|---|---|---|---|
+| weapon only | gun ≥ `WEAPON_GUN_THRESHOLD` (0.70) | **blur, never block** | `violence` | `weapon` |
+| violence (and maybe weapon) | P(violent) ≥ 0.5 | existing violence rules (blur / block ≥ 0.85) | `violence` | `violence` |
+
+The trigger is **V2 ≥ 0.5 OR gun ≥ 0.70**. When several models fire, the stronger
+response wins; on a blur tie violence beats weapon, so `"weapon"` means only the gun
+detector fired. `context_metadata.model_version` is `weapon-threat-rfdetr` for those
+payloads, and `frame_score` is kept (`--respond`). Weapon-only payloads never override a
+user's dismissal. Chosen in [`results/09_weapon_yolo/`](results/09_weapon_yolo/)
+(`weapon_rule.md`: at t = 0.7, shooting recall 23/38 vs 2/38 for V2 alone, fight recall
+115/208 vs 114/208, false alarms 14.7 % vs 9.3 % on the 312 safe screens — the extra ones
+are mostly violins and people in pasted RLVS frames — and unchanged on scraped pages).
+
+- **Weights** (121 MB, not in git): download once —
+  `curl -L -o models/weapon-threat-rfdetr/checkpoint_best_total.pth https://huggingface.co/Subh775/Threat-Detection-RFDETR/resolve/main/checkpoint_best_total.pth`.
+  They are SHA-256 checked (`config.WEAPON_MODEL_SHA256`) and loaded with
+  `torch.load(weights_only=True)`, allowing only `argparse.Namespace`.
+- **On by default.** Turn it off with `--no-weapon` (`run_monitor.py`) or the sidebar
+  toggle in the dashboard; change the threshold with `--weapon-threshold`.
+- `--benchmark` and `--mock` do not load it. `ultralytics` (AGPL-3.0) is **not** a
+  runtime dependency — only `requirements-eval.txt` (the YOLO comparison) uses it.
+
+```bash
+python src/weapon_detector.py path/to/image.png    # gun score for one image file
 ```
 
 ### Default vs strict mode

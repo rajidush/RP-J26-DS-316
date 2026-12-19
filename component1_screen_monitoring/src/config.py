@@ -51,6 +51,23 @@ ADULT_MODEL_ID: str = "Falconsai/nsfw_image_detection"
 #: (run_monitor.py --no-adult, or the dashboard toggle).
 ADULT_DETECTION_ENABLED: bool = True
 
+#: Third model — weapon (gun) detection: the pretrained RF-DETR Nano
+#: Subh775/Threat-Detection-RFDETR (MIT licence; package rfdetr, Apache-2.0), GUN class
+#: only, whole screen only (never tiles, even in strict mode). Weights are NOT in git:
+#: download checkpoint_best_total.pth from Hugging Face into WEAPON_MODEL_DIR. Loaded
+#: with torch.load(weights_only=True) after a SHA-256 check. Chosen in
+#: results/09_weapon_yolo/ (weapon_rule.md).
+WEAPON_MODEL_SOURCE: str = "Subh775/Threat-Detection-RFDETR"
+WEAPON_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "weapon-threat-rfdetr"
+WEAPON_MODEL_FILE: str = "checkpoint_best_total.pth"
+WEAPON_MODEL_SHA256: str = "481932df97ca0e3cbe73756a11a67dde6a617c548048baf67e29a9d640ed4a81"
+#: Model-card class id of "Gun" (the class_names list saved in the checkpoint is offset by one).
+WEAPON_GUN_CLASS_ID: int = 1
+
+#: Weapon detection runs alongside the violence model unless turned off
+#: (run_monitor.py --no-weapon, or the dashboard toggle).
+WEAPON_DETECTION_ENABLED: bool = True
+
 #: Where checkpoints come from: Google Drive, pp1_component1/checkpoints/<folder name>/.
 MODEL_DOWNLOAD_HINT: str = "Google Drive: pp1_component1/checkpoints/{name}"
 
@@ -82,6 +99,8 @@ RESULTS_SHOOTING_EVAL: Path = RESULTS_DIR / "07_shooting_eval"
 RESULTS_HARDNEG_EVAL: Path = RESULTS_DIR / "08_hardneg_eval"
 #: Pretrained weapon detectors (evaluation only, not in the live pipeline).
 RESULTS_WEAPON_YOLO: Path = RESULTS_DIR / "09_weapon_yolo"
+#: "Gun held by a person" rule: gun boxes gated by COCO RF-DETR Nano person boxes (evaluation only).
+RESULTS_WEAPON_PERSON: Path = RESULTS_DIR / "10_weapon_person"
 
 #: RLVS train/val/test split the checkpoints were trained with (notebook section 2).
 SPLITS_CSV: Path = RESULTS_RLVS_FINETUNE / "splits.csv"
@@ -105,6 +124,12 @@ BLOCK_THRESHOLD: float = 0.85
 #: and context_metadata.category is "adult_content". False alarms on the safe
 #: screen test set: results/06_adult_false_alarms/.
 ADULT_BLOCK_THRESHOLD: float = 0.80
+
+#: Weapon: RF-DETR gun score at or above this flags the frame (whole screen). The
+#: trigger is V2 ≥ THRESHOLD OR gun ≥ WEAPON_GUN_THRESHOLD. A weapon-only frame is
+#: always BLURRED, never blocked: payload risk_category "violence",
+#: context_metadata.category "weapon". Evaluation: results/09_weapon_yolo/weapon_rule.md.
+WEAPON_GUN_THRESHOLD: float = 0.70
 
 #: The overlay stays up at least this long after the LAST flagged payload.
 MIN_HOLD_S: float = 5.0

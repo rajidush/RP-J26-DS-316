@@ -44,15 +44,16 @@ DEFAULT_MODEL_DIR = MODEL_DIR
 class Detection:
     """Result of classifying one frame."""
 
-    category: str          # "violence" / "adult_content" if flagged, else "safe"
+    category: str          # "violence" / "adult_content" / "weapon" if flagged, else "safe"
     confidence: float      # probability of the detector's harmful class, 0..1
     flagged: bool          # confidence >= threshold
     inference_ms: float    # model time for this frame (preprocess + forward)
     region: str = "full"                                # crop that scored highest
     region_box: tuple[int, int, int, int] | None = None # its (left, top, right, bottom)
     n_crops: int = 1                                    # crops classified for this frame
-    #: Set by component1.combine_detections when the adult model also ran:
-    #: {"violence": p_violent, "adult_content": p_nsfw}, and the model that decided.
+    #: Set by component1.combine_detections when the adult / weapon models also ran:
+    #: {"violence": p_violent, "adult_content": p_nsfw, "weapon": p_gun} (models that
+    #: ran), and the model that decided.
     scores: dict[str, float] | None = None
     model_version: str | None = None
 

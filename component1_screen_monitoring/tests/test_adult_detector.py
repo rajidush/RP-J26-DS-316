@@ -286,7 +286,7 @@ def test_mock_trigger_is_an_adult_content_example():
 
 def test_schema_documents_context_metadata_category():
     prop = _schema()["properties"]["context_metadata"]["properties"]["category"]
-    assert prop["enum"] == ["violence", "adult_content"]
+    assert prop["enum"] == ["violence", "adult_content", "weapon"]      # "weapon" added 2026-12-19
 
 
 def test_mock_demo_payloads_carry_category():
@@ -385,7 +385,8 @@ def _run_monitor_once(monkeypatch, extra_argv):
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "capture_and_classify",
-                        lambda d, strategy, adult_detector=None: seen.update(adult=adult_detector))
+                        lambda d, strategy, adult_detector=None, weapon_detector=None:
+                        seen.update(adult=adult_detector, weapon=weapon_detector))
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", "--once", *extra_argv])
     run_monitor.main()
     return seen

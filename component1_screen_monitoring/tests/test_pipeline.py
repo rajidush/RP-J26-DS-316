@@ -274,7 +274,8 @@ def test_run_monitor_mode_selects_strategy(monkeypatch, capsys, argv, strategy):
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "capture_and_classify",
-                        lambda d, strategy, adult_detector=None: seen.update(strategy=strategy))
+                        lambda d, strategy, adult_detector=None, weapon_detector=None:
+                        seen.update(strategy=strategy))
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", "--once", *argv])
     run_monitor.main()
     assert seen["strategy"] == strategy
@@ -338,7 +339,7 @@ def test_run_monitor_mode_model_dir_and_respond_together(monkeypatch, tmp_path, 
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "run_with_overlay",
-                        lambda args, detector=None, adult_detector=None:
+                        lambda args, detector=None, adult_detector=None, weapon_detector=None:
                         seen.update(args=args, detector=detector))
     model_dir = tmp_path / "some-model"
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", *argv, "--model-dir", str(model_dir)])

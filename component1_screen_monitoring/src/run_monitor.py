@@ -36,6 +36,11 @@ Common options:
                             Falconsai/nsfw_image_detection runs on the same frame
                             and blocks at P(nsfw) >= config.ADULT_BLOCK_THRESHOLD (0.80)
     --adult-threshold T     default: config.ADULT_BLOCK_THRESHOLD
+    --no-weapon             turn OFF weapon (gun) detection. On by default: RF-DETR Nano
+                            (Subh775/Threat-Detection-RFDETR, MIT) runs on the same frame,
+                            WHOLE screen only, and blurs (never blocks) at gun score >=
+                            config.WEAPON_GUN_THRESHOLD (0.70) when only it fires
+    --weapon-threshold T    default: config.WEAPON_GUN_THRESHOLD
     -v                      DEBUG logs, including every not-flagged frame
 
 --benchmark N (violence model only) captures N live frames once, then times
@@ -78,6 +83,9 @@ from component1_screen_monitoring.src.config import (
     MODES,
     RESULTS_SCREEN_EVAL,
     THRESHOLD,
+    WEAPON_DETECTION_ENABLED,
+    WEAPON_GUN_THRESHOLD,
+    WEAPON_MODEL_SOURCE,
 )
 from component1_screen_monitoring.src.regions import STRATEGIES, motion_reference
 
@@ -173,7 +181,7 @@ def _mock_frame_fn():
                             frame_reference="mock")
 
 
-def run_with_overlay(args, detector=None, adult_detector=None) -> None:
+def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=None) -> None:
     """Function 2: overlay on the main thread, live loop / mock script in a worker."""
     from component1_screen_monitoring.src.overlay import ResponseOverlay
     from component1_screen_monitoring.src.capture import capture_frame
@@ -207,7 +215,8 @@ def run_with_overlay(args, detector=None, adult_detector=None) -> None:
                                     strategy=args.strategy, on_result=on_result,
                                     should_stop=stop.is_set, frame_gate=gate.allow,
                                     capture_fn=gate.wrap(lambda: capture_frame(monitor_index=1)),
-                                    adult_detector=adult_detector)
+                                    adult_detector=adult_detector,
+                                    weapon_detector=weapon_detector)
         except Exception:
             log.exception("worker failed")
         finally:
@@ -267,6 +276,11 @@ def main() -> None:
                          "on by default for --once / --live")
     ap.add_argument("--adult-threshold", type=float, default=ADULT_BLOCK_THRESHOLD,
                     help=f"block when P(nsfw) >= this (default: {ADULT_BLOCK_THRESHOLD})")
+    ap.add_argument("--no-weapon", dest="weapon", action="store_false", default=WEAPON_DETECTION_ENABLED,
+                    help=f"turn off weapon (gun) detection ({WEAPON_MODEL_SOURCE}, whole screen); "
+                         "on by default for --once / --live")
+    ap.add_argument("--weapon-threshold", type=float, default=WEAPON_GUN_THRESHOLD,
+                    help=f"flag (blur) when the RF-DETR gun score >= this (default: {WEAPON_GUN_THRESHOLD})")
     ap.add_argument("-v", "--verbose", action="store_true", help="DEBUG logging")
     args = ap.parse_args()
     if args.respond and not (args.live or args.mock):
@@ -280,7 +294,7 @@ def main() -> None:
         datefmt="%H:%M:%S",
     )
     # Third-party DEBUG noise would drown out the per-frame lines.
-    for noisy in ("PIL", "urllib3", "filelock", "huggingface_hub", "transformers"):
+    for noisy in ("PIL", "urllib3", "filelock", "huggingface_hub", "transformers", "rfdetr"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
     if args.mock:
@@ -314,6 +328,20 @@ def main() -> None:
                                          adult_detector.threshold)
     else:
         logging.getLogger(__name__).info("adult content detection off")
+    weapon_detector = None
+    if args.weapon and not args.benchmark:
+        from component1_screen_monitoring.src.weapon_detector import WeaponDetector
+
+        try:
+            weapon_detector = WeaponDetector(threshold=args.weapon_threshold, device=detector.device)
+        except Exception as exc:                          # missing weights, hash mismatch, no rfdetr
+            sys.exit(f"ERROR: could not load the weapon model ({WEAPON_MODEL_SOURCE}): {exc}\n"
+                     "Download the weights (see src/weapon_detector.py), or run with --no-weapon.")
+        logging.getLogger(__name__).info("weapon model %s loaded on %s — blurs at gun >= %s "
+                                         "(whole screen only)", weapon_detector.model_version,
+                                         weapon_detector.device, weapon_detector.threshold)
+    else:
+        logging.getLogger(__name__).info("weapon detection off")
     if args.respond:
         # Warm-up: the first MPS/CUDA inference is ~1 s slower; keep it out of the e2e latency log.
         from PIL import Image
@@ -321,6 +349,8 @@ def main() -> None:
         detector.predict_regions(warm, None, args.strategy)
         if adult_detector is not None:
             adult_detector.predict(warm)
+        if weapon_detector is not None:
+            weapon_detector.predict(warm)
 
     if args.benchmark:
         print(f"Capturing {args.benchmark} frames, then timing each strategy …", flush=True)
@@ -330,17 +360,18 @@ def main() -> None:
         print(f"Saved → {LATENCY_REGIONS_JSON.relative_to(COMPONENT_ROOT.parent)}")
     elif args.once:
         payload = capture_and_classify(detector, strategy=args.strategy,
-                                       adult_detector=adult_detector)
+                                       adult_detector=adult_detector,
+                                       weapon_detector=weapon_detector)
         if payload is None:
             print("No payload — frame not flagged.")
         else:
             _print_payload(payload)
     elif args.respond:
-        run_with_overlay(args, detector, adult_detector)
+        run_with_overlay(args, detector, adult_detector, weapon_detector)
     else:
         run_monitoring_loop(detector, interval=args.interval, max_iterations=args.max_iterations,
                             on_payload=_print_payload, strategy=args.strategy,
-                            adult_detector=adult_detector)
+                            adult_detector=adult_detector, weapon_detector=weapon_detector)
 
 
 if __name__ == "__main__":
