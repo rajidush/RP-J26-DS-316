@@ -25,7 +25,7 @@ class FakeAdultDetector:
     model_version = "nsfw_image_detection"
     instances: list = []
 
-    def __init__(self, model_id=None, threshold=0.80, device=None, p=0.0):
+    def __init__(self, model_id=None, threshold=0.50, device=None, p=0.0):
         self.threshold, self.device, self.p = threshold, device or "cpu", p
         FakeAdultDetector.instances.append(self)
 

@@ -2,11 +2,12 @@
 eval_live_rule_hardneg.py — The LIVE rule replayed on the 166 hard-negative screens: which
 screens would be blurred or blocked, and which model caused it, per hard-negative type.
 
-Live rule (config): violence V2 ≥ THRESHOLD (0.5) OR adult ≥ ADULT_BLOCK_THRESHOLD (0.8) OR
-RF-DETR gun ≥ WEAPON_GUN_THRESHOLD (0.7), whole screen. The response comes from the
+Live rule (config): violence V2 ≥ THRESHOLD (0.5) OR adult ≥ ADULT_BLOCK_THRESHOLD (0.50) OR
+RF-DETR gun ≥ WEAPON_GUN_THRESHOLD (0.70), whole screen. The response comes from the
 pipeline's OWN functions — component1.combine_detections → build_payload →
 response_policy.decide — so a weapon-only frame is blurred, adult content is blocked, and
-violence blocks at ≥ BLOCK_THRESHOLD (0.85).
+violence blocks at ≥ BLOCK_THRESHOLD (0.95). (Values since 2026-12-19, results/11_thresholds/;
+the first run used block 0.85 and adult 0.80: 23/166, 18 blur, 5 block.)
 
 No model is run: the scores are the saved whole-screen ones —
   V2 and adult  results/08_hardneg_eval/hardneg_eval_predictions.csv ("V2 full", "adult")

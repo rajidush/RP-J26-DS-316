@@ -1,0 +1,804 @@
+{
+  "evaluated_at": "2026-12-19T10:58:09+00:00",
+  "command": "python component1_screen_monitoring/src/derive_thresholds.py",
+  "seed": 7,
+  "grid": "0.01\u20130.99",
+  "current": {
+    "v2_blur": 0.5,
+    "v2_block": 0.85,
+    "weapon": 0.7,
+    "adult": 0.8
+  },
+  "v2_val": {
+    "violent": 112,
+    "safe": 112,
+    "sites": 22
+  },
+  "split": {
+    "sites": 121,
+    "counts": {
+      "shooting:game": {
+        "test": 6,
+        "val": 6
+      },
+      "shooting:news": {
+        "test": 5,
+        "val": 5
+      },
+      "shooting:movie": {
+        "test": 8,
+        "val": 8
+      },
+      "hardneg:health": {
+        "test": 8,
+        "val": 8
+      },
+      "hardneg:art": {
+        "test": 7,
+        "val": 8
+      },
+      "hardneg:makeup": {
+        "val": 5,
+        "test": 4
+      },
+      "hardneg:swimwear": {
+        "val": 9,
+        "test": 9
+      },
+      "hardneg:dance": {
+        "test": 9,
+        "val": 6
+      },
+      "hardneg:sport": {
+        "val": 13,
+        "test": 13
+      },
+      "hardneg:gunshop": {
+        "val": 6,
+        "test": 6
+      },
+      "hardneg:beach": {
+        "val": 9,
+        "test": 9
+      },
+      "hardneg:toyblaster": {
+        "test": 1,
+        "val": 2
+      },
+      "hardneg:gamestore": {
+        "val": 9,
+        "test": 9
+      },
+      "hardneg:poster": {
+        "test": 8,
+        "val": 8
+      },
+      "safe:scraped": {
+        "test": 52,
+        "val": 52
+      },
+      "safe:composite": {
+        "test": 104,
+        "val": 104
+      }
+    },
+    "sites_in_both_halves": 0
+  },
+  "part2": {
+    "v2_alone_val_false_alarms": {
+      "k": 33,
+      "n": 239,
+      "rate": 0.1381,
+      "ci95_low": 0.1,
+      "ci95_high": 0.1876
+    },
+    "v2_alone_test_false_alarms": {
+      "k": 12,
+      "n": 239,
+      "rate": 0.0502,
+      "ci95_low": 0.029,
+      "ci95_high": 0.0857
+    }
+  },
+  "thresholds": [
+    {
+      "threshold_for": "v2_blur",
+      "criterion": "Bayes rule, equal costs",
+      "reference": "Elkan 2001",
+      "formula": "flag if P(violent) \u2265 c10 / (c10 + c01) = 0.5",
+      "value": 0.5,
+      "current": 0.5,
+      "val_recall": {
+        "k": 58,
+        "n": 112,
+        "rate": 0.5179,
+        "ci95_low": 0.4263,
+        "ci95_high": 0.6083
+      },
+      "val_false_alarms": {
+        "k": 6,
+        "n": 112,
+        "rate": 0.0536,
+        "ci95_low": 0.0248,
+        "ci95_high": 0.112
+      },
+      "test_recall": {
+        "k": 114,
+        "n": 208,
+        "rate": 0.5481,
+        "ci95_low": 0.4802,
+        "ci95_high": 0.6142
+      },
+      "test_false_alarms": {
+        "k": 29,
+        "n": 312,
+        "rate": 0.0929,
+        "ci95_low": 0.0655,
+        "ci95_high": 0.1303
+      }
+    },
+    {
+      "threshold_for": "v2_blur",
+      "criterion": "max F1",
+      "reference": "",
+      "formula": "argmax_t F1(t) on validation",
+      "value": 0.25,
+      "current": 0.5,
+      "val_recall": {
+        "k": 82,
+        "n": 112,
+        "rate": 0.7321,
+        "ci95_low": 0.6434,
+        "ci95_high": 0.8055
+      },
+      "val_false_alarms": {
+        "k": 13,
+        "n": 112,
+        "rate": 0.1161,
+        "ci95_low": 0.0691,
+        "ci95_high": 0.1885
+      },
+      "test_recall": {
+        "k": 147,
+        "n": 208,
+        "rate": 0.7067,
+        "ci95_low": 0.6416,
+        "ci95_high": 0.7644
+      },
+      "test_false_alarms": {
+        "k": 55,
+        "n": 312,
+        "rate": 0.1763,
+        "ci95_low": 0.138,
+        "ci95_high": 0.2224
+      }
+    },
+    {
+      "threshold_for": "v2_blur",
+      "criterion": "Youden's J",
+      "reference": "Youden 1950",
+      "formula": "argmax_t TPR(t) \u2212 FPR(t) on validation",
+      "value": 0.25,
+      "current": 0.5,
+      "val_recall": {
+        "k": 82,
+        "n": 112,
+        "rate": 0.7321,
+        "ci95_low": 0.6434,
+        "ci95_high": 0.8055
+      },
+      "val_false_alarms": {
+        "k": 13,
+        "n": 112,
+        "rate": 0.1161,
+        "ci95_low": 0.0691,
+        "ci95_high": 0.1885
+      },
+      "test_recall": {
+        "k": 147,
+        "n": 208,
+        "rate": 0.7067,
+        "ci95_low": 0.6416,
+        "ci95_high": 0.7644
+      },
+      "test_false_alarms": {
+        "k": 55,
+        "n": 312,
+        "rate": 0.1763,
+        "ci95_low": 0.138,
+        "ci95_high": 0.2224
+      }
+    },
+    {
+      "threshold_for": "v2_block",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 1%",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(t) \u2264 1% on safe validation screens",
+      "value": 0.95,
+      "current": 0.85,
+      "val_recall": {
+        "k": 30,
+        "n": 112,
+        "rate": 0.2679,
+        "ci95_low": 0.1945,
+        "ci95_high": 0.3566
+      },
+      "val_false_alarms": {
+        "k": 1,
+        "n": 112,
+        "rate": 0.0089,
+        "ci95_low": 0.0016,
+        "ci95_high": 0.0488
+      },
+      "test_recall": {
+        "k": 56,
+        "n": 208,
+        "rate": 0.2692,
+        "ci95_low": 0.2135,
+        "ci95_high": 0.3333
+      },
+      "test_false_alarms": {
+        "k": 6,
+        "n": 312,
+        "rate": 0.0192,
+        "ci95_low": 0.0088,
+        "ci95_high": 0.0413
+      }
+    },
+    {
+      "threshold_for": "v2_block",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 2%",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(t) \u2264 2% on safe validation screens",
+      "value": 0.9,
+      "current": 0.85,
+      "val_recall": {
+        "k": 39,
+        "n": 112,
+        "rate": 0.3482,
+        "ci95_low": 0.2663,
+        "ci95_high": 0.4401
+      },
+      "val_false_alarms": {
+        "k": 2,
+        "n": 112,
+        "rate": 0.0179,
+        "ci95_low": 0.0049,
+        "ci95_high": 0.0628
+      },
+      "test_recall": {
+        "k": 73,
+        "n": 208,
+        "rate": 0.351,
+        "ci95_low": 0.2893,
+        "ci95_high": 0.418
+      },
+      "test_false_alarms": {
+        "k": 8,
+        "n": 312,
+        "rate": 0.0256,
+        "ci95_low": 0.013,
+        "ci95_high": 0.0498
+      }
+    },
+    {
+      "threshold_for": "v2_blur",
+      "criterion": "current (hand-set)",
+      "reference": "",
+      "formula": "config.py before 2026-12-19",
+      "value": 0.5,
+      "current": 0.5,
+      "val_recall": {
+        "k": 58,
+        "n": 112,
+        "rate": 0.5179,
+        "ci95_low": 0.4263,
+        "ci95_high": 0.6083
+      },
+      "val_false_alarms": {
+        "k": 6,
+        "n": 112,
+        "rate": 0.0536,
+        "ci95_low": 0.0248,
+        "ci95_high": 0.112
+      },
+      "test_recall": {
+        "k": 114,
+        "n": 208,
+        "rate": 0.5481,
+        "ci95_low": 0.4802,
+        "ci95_high": 0.6142
+      },
+      "test_false_alarms": {
+        "k": 29,
+        "n": 312,
+        "rate": 0.0929,
+        "ci95_low": 0.0655,
+        "ci95_high": 0.1303
+      }
+    },
+    {
+      "threshold_for": "v2_block",
+      "criterion": "current (hand-set)",
+      "reference": "",
+      "formula": "config.py before 2026-12-19",
+      "value": 0.85,
+      "current": 0.85,
+      "val_recall": {
+        "k": 42,
+        "n": 112,
+        "rate": 0.375,
+        "ci95_low": 0.2909,
+        "ci95_high": 0.4674
+      },
+      "val_false_alarms": {
+        "k": 3,
+        "n": 112,
+        "rate": 0.0268,
+        "ci95_low": 0.0092,
+        "ci95_high": 0.0758
+      },
+      "test_recall": {
+        "k": 78,
+        "n": 208,
+        "rate": 0.375,
+        "ci95_low": 0.312,
+        "ci95_high": 0.4425
+      },
+      "test_false_alarms": {
+        "k": 11,
+        "n": 312,
+        "rate": 0.0353,
+        "ci95_low": 0.0198,
+        "ci95_high": 0.062
+      }
+    },
+    {
+      "threshold_for": "weapon",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 5 % (rule)",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(V2 \u2265 0.5 OR gun \u2265 t) \u2264 5 %",
+      "value": null,
+      "current": 0.7,
+      "reading": "rule",
+      "note": "infeasible: V2 \u2265 0.5 alone already exceeds 5 % on the validation negatives"
+    },
+    {
+      "threshold_for": "weapon",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 5 % (gun)",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(gun \u2265 t) \u2264 5 %",
+      "value": 0.69,
+      "current": 0.7,
+      "reading": "gun",
+      "val_false_alarms": {
+        "k": 10,
+        "n": 239,
+        "rate": 0.0418,
+        "ci95_low": 0.0229,
+        "ci95_high": 0.0753
+      },
+      "val_false_alarms_rule": {
+        "k": 42,
+        "n": 239,
+        "rate": 0.1757,
+        "ci95_low": 0.1327,
+        "ci95_high": 0.229
+      },
+      "val_false_alarms_gun": {
+        "k": 10,
+        "n": 239,
+        "rate": 0.0418,
+        "ci95_low": 0.0229,
+        "ci95_high": 0.0753
+      },
+      "val_false_alarms_added": {
+        "k": 9,
+        "n": 239,
+        "rate": 0.0377,
+        "ci95_low": 0.0199,
+        "ci95_high": 0.07
+      },
+      "val_recall": {
+        "k": 11,
+        "n": 19,
+        "rate": 0.5789,
+        "ci95_low": 0.3628,
+        "ci95_high": 0.7686
+      },
+      "test_recall": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_false_alarms": {
+        "k": 30,
+        "n": 239,
+        "rate": 0.1255,
+        "ci95_low": 0.0894,
+        "ci95_high": 0.1735
+      },
+      "test_false_alarms_gun_alone": {
+        "k": 19,
+        "n": 239,
+        "rate": 0.0795,
+        "ci95_low": 0.0515,
+        "ci95_high": 0.1208
+      },
+      "test_recall_gun_alone": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_recall_by_type": {
+        "game": {
+          "k": 3,
+          "n": 6,
+          "rate": 0.5,
+          "ci95_low": 0.1876,
+          "ci95_high": 0.8124
+        },
+        "movie": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "ci95_low": 0.4093,
+          "ci95_high": 0.9285
+        },
+        "news": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6,
+          "ci95_low": 0.2307,
+          "ci95_high": 0.8824
+        },
+        "firing": {
+          "k": 2,
+          "n": 3,
+          "rate": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "aiming": {
+          "k": 10,
+          "n": 16,
+          "rate": 0.625,
+          "ci95_low": 0.3864,
+          "ci95_high": 0.8152
+        }
+      },
+      "test_false_alarms_by_set": {
+        "hardneg": {
+          "k": 11,
+          "n": 83,
+          "rate": 0.1325,
+          "ci95_low": 0.0756,
+          "ci95_high": 0.2219
+        },
+        "safe": {
+          "k": 19,
+          "n": 156,
+          "rate": 0.1218,
+          "ci95_low": 0.0794,
+          "ci95_high": 0.1824
+        }
+      }
+    },
+    {
+      "threshold_for": "weapon",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 5 % (added)",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(gun \u2265 t AND V2 < 0.5) \u2264 5 %",
+      "value": 0.63,
+      "current": 0.7,
+      "reading": "added",
+      "val_false_alarms": {
+        "k": 11,
+        "n": 239,
+        "rate": 0.046,
+        "ci95_low": 0.0259,
+        "ci95_high": 0.0805
+      },
+      "val_false_alarms_rule": {
+        "k": 44,
+        "n": 239,
+        "rate": 0.1841,
+        "ci95_low": 0.1401,
+        "ci95_high": 0.2381
+      },
+      "val_false_alarms_gun": {
+        "k": 13,
+        "n": 239,
+        "rate": 0.0544,
+        "ci95_low": 0.0321,
+        "ci95_high": 0.0908
+      },
+      "val_false_alarms_added": {
+        "k": 11,
+        "n": 239,
+        "rate": 0.046,
+        "ci95_low": 0.0259,
+        "ci95_high": 0.0805
+      },
+      "val_recall": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_recall": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_false_alarms": {
+        "k": 31,
+        "n": 239,
+        "rate": 0.1297,
+        "ci95_low": 0.0929,
+        "ci95_high": 0.1782
+      },
+      "test_false_alarms_gun_alone": {
+        "k": 21,
+        "n": 239,
+        "rate": 0.0879,
+        "ci95_low": 0.0582,
+        "ci95_high": 0.1306
+      },
+      "test_recall_gun_alone": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_recall_by_type": {
+        "game": {
+          "k": 3,
+          "n": 6,
+          "rate": 0.5,
+          "ci95_low": 0.1876,
+          "ci95_high": 0.8124
+        },
+        "movie": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "ci95_low": 0.4093,
+          "ci95_high": 0.9285
+        },
+        "news": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6,
+          "ci95_low": 0.2307,
+          "ci95_high": 0.8824
+        },
+        "firing": {
+          "k": 2,
+          "n": 3,
+          "rate": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "aiming": {
+          "k": 10,
+          "n": 16,
+          "rate": 0.625,
+          "ci95_low": 0.3864,
+          "ci95_high": 0.8152
+        }
+      },
+      "test_false_alarms_by_set": {
+        "hardneg": {
+          "k": 11,
+          "n": 83,
+          "rate": 0.1325,
+          "ci95_low": 0.0756,
+          "ci95_high": 0.2219
+        },
+        "safe": {
+          "k": 20,
+          "n": 156,
+          "rate": 0.1282,
+          "ci95_low": 0.0845,
+          "ci95_high": 0.1897
+        }
+      }
+    },
+    {
+      "threshold_for": "weapon",
+      "criterion": "current (hand-set)",
+      "reference": "",
+      "formula": "config.py before 2026-12-19",
+      "value": 0.7,
+      "current": 0.7,
+      "reading": "rule",
+      "val_false_alarms": {
+        "k": 41,
+        "n": 239,
+        "rate": 0.1715,
+        "ci95_low": 0.129,
+        "ci95_high": 0.2244
+      },
+      "val_false_alarms_rule": {
+        "k": 41,
+        "n": 239,
+        "rate": 0.1715,
+        "ci95_low": 0.129,
+        "ci95_high": 0.2244
+      },
+      "val_false_alarms_gun": {
+        "k": 9,
+        "n": 239,
+        "rate": 0.0377,
+        "ci95_low": 0.0199,
+        "ci95_high": 0.07
+      },
+      "val_false_alarms_added": {
+        "k": 8,
+        "n": 239,
+        "rate": 0.0335,
+        "ci95_low": 0.0171,
+        "ci95_high": 0.0646
+      },
+      "val_recall": {
+        "k": 11,
+        "n": 19,
+        "rate": 0.5789,
+        "ci95_low": 0.3628,
+        "ci95_high": 0.7686
+      },
+      "test_recall": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_false_alarms": {
+        "k": 28,
+        "n": 239,
+        "rate": 0.1172,
+        "ci95_low": 0.0823,
+        "ci95_high": 0.1641
+      },
+      "test_false_alarms_gun_alone": {
+        "k": 17,
+        "n": 239,
+        "rate": 0.0711,
+        "ci95_low": 0.0449,
+        "ci95_high": 0.1109
+      },
+      "test_recall_gun_alone": {
+        "k": 12,
+        "n": 19,
+        "rate": 0.6316,
+        "ci95_low": 0.4104,
+        "ci95_high": 0.8085
+      },
+      "test_recall_by_type": {
+        "game": {
+          "k": 3,
+          "n": 6,
+          "rate": 0.5,
+          "ci95_low": 0.1876,
+          "ci95_high": 0.8124
+        },
+        "movie": {
+          "k": 6,
+          "n": 8,
+          "rate": 0.75,
+          "ci95_low": 0.4093,
+          "ci95_high": 0.9285
+        },
+        "news": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6,
+          "ci95_low": 0.2307,
+          "ci95_high": 0.8824
+        },
+        "firing": {
+          "k": 2,
+          "n": 3,
+          "rate": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "aiming": {
+          "k": 10,
+          "n": 16,
+          "rate": 0.625,
+          "ci95_low": 0.3864,
+          "ci95_high": 0.8152
+        }
+      },
+      "test_false_alarms_by_set": {
+        "hardneg": {
+          "k": 9,
+          "n": 83,
+          "rate": 0.1084,
+          "ci95_low": 0.0581,
+          "ci95_high": 0.1934
+        },
+        "safe": {
+          "k": 19,
+          "n": 156,
+          "rate": 0.1218,
+          "ci95_low": 0.0794,
+          "ci95_high": 0.1824
+        }
+      }
+    },
+    {
+      "threshold_for": "adult",
+      "criterion": "Neyman\u2013Pearson, \u03b1 = 1 %",
+      "reference": "Neyman & Pearson 1933; Scott & Nowak 2005",
+      "formula": "lowest t with FPR_val(t) \u2264 1 % on safe + hard-negative validation screens",
+      "value": 0.03,
+      "current": 0.8,
+      "val_recall": null,
+      "val_false_alarms": {
+        "k": 2,
+        "n": 239,
+        "rate": 0.0084,
+        "ci95_low": 0.0023,
+        "ci95_high": 0.03
+      },
+      "test_recall": null,
+      "test_false_alarms": {
+        "k": 1,
+        "n": 239,
+        "rate": 0.0042,
+        "ci95_low": 0.0007,
+        "ci95_high": 0.0233
+      },
+      "note": "recall not measurable: no adult positives in any set (by policy)",
+      "val_max_score": 0.1597,
+      "test_max_score": 0.1176
+    },
+    {
+      "threshold_for": "adult",
+      "criterion": "current (hand-set)",
+      "reference": "",
+      "formula": "config.py before 2026-12-19",
+      "value": 0.8,
+      "current": 0.8,
+      "val_recall": null,
+      "val_false_alarms": {
+        "k": 0,
+        "n": 239,
+        "rate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0158
+      },
+      "test_recall": null,
+      "test_false_alarms": {
+        "k": 0,
+        "n": 239,
+        "rate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0158
+      },
+      "note": "recall not measurable: no adult positives in any set (by policy)",
+      "val_max_score": 0.1597,
+      "test_max_score": 0.1176
+    }
+  ],
+  "references": {
+    "Elkan 2001": "C. Elkan, \"The Foundations of Cost-Sensitive Learning\", IJCAI 2001.",
+    "Neyman & Pearson 1933": "J. Neyman, E. S. Pearson, \"On the Problem of the Most Efficient Tests of Statistical Hypotheses\", Phil. Trans. R. Soc. A 231, 1933.",
+    "Scott & Nowak 2005": "C. Scott, R. Nowak, \"A Neyman-Pearson Approach to Statistical Learning\", IEEE Trans. Information Theory 51(11), 2005.",
+    "Youden 1950": "W. J. Youden, \"Index for Rating Diagnostic Tests\", Cancer 3(1), 1950.",
+    "Chow 1970": "C. K. Chow, \"On Optimum Recognition Error and Reject Tradeoff\", IEEE Trans. Information Theory 16(1), 1970.",
+    "Yao 2010": "Y. Yao, \"Three-way decisions with probabilistic rough sets\", Information Sciences 180(3), 2010."
+  }
+}

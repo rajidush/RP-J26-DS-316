@@ -34,7 +34,7 @@ Common options:
     --respond [auto|blur|block]   Function 2 overlay (with --live or --mock)
     --no-adult              turn OFF adult (18+) content detection. On by default:
                             Falconsai/nsfw_image_detection runs on the same frame
-                            and blocks at P(nsfw) >= config.ADULT_BLOCK_THRESHOLD (0.80)
+                            and blocks at P(nsfw) >= config.ADULT_BLOCK_THRESHOLD (0.50)
     --adult-threshold T     default: config.ADULT_BLOCK_THRESHOLD
     --no-weapon             turn OFF weapon (gun) detection. On by default: RF-DETR Nano
                             (Subh775/Threat-Detection-RFDETR, MIT) runs on the same frame,

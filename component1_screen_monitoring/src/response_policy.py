@@ -7,7 +7,7 @@ Rules (thresholds in config.py)
 -------------------------------
     risk_category in BLOCK_CATEGORIES (explicit_visual, self_harm_imagery) → block
     context_metadata.category "weapon" (only the gun detector fired)       → blur, never block
-    violence, confidence ≥ BLOCK_THRESHOLD (0.85)                          → block
+    violence, confidence ≥ BLOCK_THRESHOLD (0.95)                          → block
     violence, confidence <  BLOCK_THRESHOLD                                → blur
     unknown_flagged                                                        → blur
 

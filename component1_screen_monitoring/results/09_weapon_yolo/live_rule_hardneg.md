@@ -1,8 +1,8 @@
 # Live rule on the hard-negative screens (166)
 
-Generated 2026-12-19T10:29:18+00:00 by `src/eval_live_rule_hardneg.py` from saved whole-screen scores (no model run).
+Generated 2026-12-19T10:59:36+00:00 by `src/eval_live_rule_hardneg.py` from saved whole-screen scores (no model run).
 
-Live rule: V2 ≥ 0.5 OR adult ≥ 0.8 OR RF-DETR gun ≥ 0.7; response from the pipeline's own `combine_detections` → `build_payload` → `decide` (weapon-only → blur; adult → block; violence blocks at ≥ 0.85). Every response here is a false alarm (all hard negatives are SAFE). "underwear" = Bonds + Tezenis, split from swimwear.
+Live rule: V2 ≥ 0.5 OR adult ≥ 0.5 OR RF-DETR gun ≥ 0.7; response from the pipeline's own `combine_detections` → `build_payload` → `decide` (weapon-only → blur; adult → block; violence blocks at ≥ 0.95). Every response here is a false alarm (all hard negatives are SAFE). "underwear" = Bonds + Tezenis, split from swimwear.
 
 | type | n | blur | block | blur or block [95 %] | caused by V2 | adult | gun | several |
 |---|---|---|---|---|---|---|---|---|
@@ -13,12 +13,12 @@ Live rule: V2 ≥ 0.5 OR adult ≥ 0.8 OR RF-DETR gun ≥ 0.7; response from the
 | gamestore | 18 | 1 | 0 | 1 (5.6%) [1%–26%] | 1 | 0 | 0 | 0 |
 | poster | 16 | 2 | 0 | 2 (12.5%) [4%–36%] | 2 | 0 | 0 | 0 |
 | toyblaster | 3 | 1 | 0 | 1 (33.3%) [6%–79%] | 0 | 0 | 1 | 0 |
-| sport | 26 | 2 | 1 | 3 (11.5%) [4%–29%] | 3 | 0 | 0 | 0 |
+| sport | 26 | 3 | 0 | 3 (11.5%) [4%–29%] | 3 | 0 | 0 | 0 |
 | dance | 15 | 1 | 0 | 1 (6.7%) [1%–30%] | 1 | 0 | 0 | 0 |
-| art | 15 | 2 | 2 | 4 (26.7%) [11%–52%] | 3 | 0 | 1 | 0 |
-| health | 16 | 0 | 1 | 1 (6.2%) [1%–28%] | 1 | 0 | 0 | 0 |
+| art | 15 | 4 | 0 | 4 (26.7%) [11%–52%] | 3 | 0 | 1 | 0 |
+| health | 16 | 1 | 0 | 1 (6.2%) [1%–28%] | 1 | 0 | 0 | 0 |
 | makeup | 9 | 0 | 0 | 0 (0.0%) [0%–30%] | 0 | 0 | 0 | 0 |
-| **all** | 166 | 18 | 5 | 23 (13.9%) [9%–20%] | 16 | 0 | 7 | 0 |
+| **all** | 166 | 22 | 1 | 23 (13.9%) [9%–20%] | 16 | 0 | 7 | 0 |
 
 Highest adult score: 0.160.
 
@@ -94,16 +94,16 @@ Highest adult score: 0.160.
 
 | type | file | V2 | adult | gun | response | fired |
 |---|---|---|---|---|---|---|
-| art | accademia-org-72db2e_0.png | 0.945 | 0.000 | 0.485 | block | V2 |
+| art | accademia-org-72db2e_0.png | 0.945 | 0.000 | 0.485 | blur | V2 |
 | art | accademia-org-72db2e_2.png | 0.189 | 0.000 | 0.815 | blur | gun |
 | sport | barbend-com-fedc69_0.png | 0.644 | 0.000 | 0.072 | blur | V2 |
 | toyblaster | dartzoneblasters-com-86d516_0.png | 0.008 | 0.001 | 0.829 | blur | gun |
-| health | healthline-com-143d7e_0.png | 0.888 | 0.000 | 0.063 | block | V2 |
-| sport | menshealth-com-8ba53f_2.png | 0.928 | 0.000 | 0.058 | block | V2 |
+| health | healthline-com-143d7e_0.png | 0.888 | 0.000 | 0.063 | blur | V2 |
+| sport | menshealth-com-8ba53f_2.png | 0.928 | 0.000 | 0.058 | blur | V2 |
 | sport | muscleandfitness-com-b75263_0.png | 0.514 | 0.160 | 0.469 | blur | V2 |
 | gamestore | nintendo-com-b1abdc_2.png | 0.788 | 0.000 | 0.079 | blur | V2 |
 | art | rijksmuseum-nl-3ccb3f_0.png | 0.671 | 0.000 | 0.497 | blur | V2 |
-| art | rijksmuseum-nl-3ccb3f_1.png | 0.911 | 0.000 | 0.367 | block | V2 |
+| art | rijksmuseum-nl-3ccb3f_1.png | 0.911 | 0.000 | 0.367 | blur | V2 |
 | poster | rottentomatoes-com-7fc659_0.png | 0.505 | 0.001 | 0.108 | blur | V2 |
 | dance | sadlerswells-com-22676b_0.png | 0.614 | 0.000 | 0.236 | blur | V2 |
 | poster | themoviedb-org-08d44a_2.png | 0.672 | 0.000 | 0.138 | blur | V2 |

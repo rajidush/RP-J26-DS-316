@@ -12,7 +12,7 @@ holding config.json works too.
 
 Label names are read from ``model.config.id2label`` (not hard-coded); the
 score is P("nsfw"), 0..1. A frame is flagged — and blocked, there is no blur
-tier — at ``config.ADULT_BLOCK_THRESHOLD`` (0.80).
+tier — at ``config.ADULT_BLOCK_THRESHOLD`` (0.50).
 
 Requires transformers<5 (same as the violence checkpoint).
 

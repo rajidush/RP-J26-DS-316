@@ -15,9 +15,9 @@ Component 1 emits a **TriggerPayload** each time a captured screen frame is
 screenshot:
 
 - the fine-tuned **violence** detector (`violence-vit-screen-ft-v2`), which flags at
-  P(violent) ≥ 0.5 (blurred) and blocks at ≥ 0.85
+  P(violent) ≥ 0.5 (blurred) and blocks at ≥ 0.95
 - the pretrained **adult (18+) content** detector (`Falconsai/nsfw_image_detection`),
-  which flags *and blocks* at P(nsfw) ≥ 0.80 (no blur tier). It is on by default;
+  which flags *and blocks* at P(nsfw) ≥ 0.50 (no blur tier). It is on by default;
   `run_monitor.py --no-adult` turns it off.
 - the pretrained **weapon (gun)** detector (RF-DETR Nano, `Subh775/Threat-Detection-RFDETR`,
   gun class only, whole screen only), which flags at gun score ≥ 0.70 and is **only
@@ -48,7 +48,7 @@ explains it. If the two ever disagree, **the JSON schema wins**.
 | `source_component` | const | ✅ | `"component1_screen_monitoring"` |
 | `content_type` | enum: `image`, `video_frame`, `on_screen_text` | ✅ | `"image"` (each sample is a screenshot). |
 | `risk_category` | enum: `explicit_visual`, `violence`, `self_harm_imagery`, `unknown_flagged` | ✅ | `"violence"` from the violence model **and from the weapon model**; `"explicit_visual"` from the adult content model. |
-| `confidence_score` | number, 0–1 | ✅ | The triggering detector's score: P(violent) (≥ `config.THRESHOLD`, 0.5), P(nsfw) (≥ `config.ADULT_BLOCK_THRESHOLD`, 0.80) or the gun score (≥ `config.WEAPON_GUN_THRESHOLD`, 0.70). |
+| `confidence_score` | number, 0–1 | ✅ | The triggering detector's score: P(violent) (≥ `config.THRESHOLD`, 0.5), P(nsfw) (≥ `config.ADULT_BLOCK_THRESHOLD`, 0.50) or the gun score (≥ `config.WEAPON_GUN_THRESHOLD`, 0.70). |
 | `context_metadata.app_or_window` | string | — | Not emitted yet. |
 | `context_metadata.duration_visible_ms` | integer | — | ms since the incident's first flagged frame (0 on the first payload). |
 | `context_metadata.model_version` | string | — | Model that decided, e.g. `"violence-vit-screen-ft-v2"`, `"nsfw_image_detection"` or `"weapon-threat-rfdetr"` (not listed in the schema; extra keys are allowed). |

@@ -223,7 +223,7 @@ def test_violence_blur_tie_goes_to_violence_even_with_higher_gun_score():
 
 
 def test_violence_block_beats_weapon():
-    out = combine_detections(_violence(0.9), None, weapon=_weapon(0.8))
+    out = combine_detections(_violence(0.96), None, weapon=_weapon(0.8))
     assert out.category == "violence" and detection_action(out) == "block"
 
 
@@ -296,7 +296,7 @@ def test_controller_blurs_weapon_keeps_frame_score_and_respects_dismissal():
     assert set(sent) == set(p)
     c.on_dismiss()
     t["now"] = 1.0
-    assert c.on_payload(_weapon_payload(0.99), _frame(1)) is None          # 0.99 ≥ 0.85 but weapon-only:
+    assert c.on_payload(_weapon_payload(0.99), _frame(1)) is None          # 0.99 ≥ 0.95 but weapon-only:
     assert overlay.calls == ["blur", "hide"]                               # no override of the dismissal
 
 

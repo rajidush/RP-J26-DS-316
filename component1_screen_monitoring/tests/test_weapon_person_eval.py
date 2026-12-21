@@ -68,10 +68,11 @@ def test_pickle_scan_lists_imports(tmp_path):
 def test_live_action_follows_pipeline_policy():
     assert live_action(0.1, 0.0, 0.0)[0] == "none"
     assert live_action(0.1, 0.0, 0.95) == ("blur", "gun", "weapon")     # weapon-only never blocks
-    assert live_action(0.9, 0.0, 0.0)[0] == "block"                     # violence ≥ 0.85
-    assert live_action(0.6, 0.0, 0.0)[0] == "blur"
-    assert live_action(0.1, 0.85, 0.0)[0] == "block"                    # adult always blocks
-    assert live_action(0.9, 0.0, 0.95)[:2] == ("block", "V2+gun")       # stronger response wins
+    assert live_action(0.96, 0.0, 0.0)[0] == "block"                    # violence ≥ 0.95
+    assert live_action(0.9, 0.0, 0.0)[0] == "blur"
+    assert live_action(0.1, 0.5, 0.0)[0] == "block"                     # adult blocks at ≥ 0.50
+    assert live_action(0.1, 0.49, 0.0)[0] == "none"
+    assert live_action(0.96, 0.0, 0.95)[:2] == ("block", "V2+gun")       # stronger response wins
 
 
 def test_per_type_counts():

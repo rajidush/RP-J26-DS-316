@@ -11,7 +11,9 @@ from pathlib import Path
 COMPONENT_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = COMPONENT_ROOT.parent
 
-#: P(violent) at or above which a frame is flagged.
+#: P(violent) at or above which a frame is flagged (blurred). Bayes rule with equal costs
+#: (Elkan 2001): flag when P ≥ c10 / (c10 + c01) = 0.5. Kept after the derivation in
+#: results/11_thresholds/ (max-F1 and Youden's J both gave 0.25: more recall, ~2× false alarms).
 THRESHOLD: float = 0.5
 
 #: Detection modes — same model and threshold, different crops of each frame
@@ -117,18 +119,26 @@ BLOCK_CATEGORIES: frozenset[str] = frozenset({"explicit_visual", "self_harm_imag
 
 #: "violence" payloads at or above this confidence are blocked, below it blurred.
 #: Also the confidence that overrides a user's dismissal (see DISMISS_GRACE_S).
-BLOCK_THRESHOLD: float = 0.85
+#: Neyman–Pearson (Neyman & Pearson 1933; Scott & Nowak 2005): the lowest threshold whose
+#: false-alarm rate on the SAFE screen-validation composites is ≤ 1 % (1/112), derived in
+#: results/11_thresholds/. Was 0.85 (hand-set) until 2026-12-19.
+BLOCK_THRESHOLD: float = 0.95
 
 #: Adult content: P(nsfw) at or above this is flagged AND blocked — there is no
 #: blur tier. The payload's risk_category is "explicit_visual" (in BLOCK_CATEGORIES)
-#: and context_metadata.category is "adult_content". False alarms on the safe
-#: screen test set: results/06_adult_false_alarms/.
-ADULT_BLOCK_THRESHOLD: float = 0.80
+#: and context_metadata.category is "adult_content". Bayes rule with equal costs
+#: (Elkan 2001) = the model's own argmax over its two classes: 0.5. False alarms at 0.5:
+#: 0/312 safe screens (results/06_adult_false_alarms/) and 0/166 hard negatives
+#: (results/08_hardneg_eval/) — 0/478. Recall cannot be measured (no adult positives, by
+#: policy). Was 0.80 (hand-set) until 2026-12-19; see results/11_thresholds/.
+ADULT_BLOCK_THRESHOLD: float = 0.50
 
 #: Weapon: RF-DETR gun score at or above this flags the frame (whole screen). The
 #: trigger is V2 ≥ THRESHOLD OR gun ≥ WEAPON_GUN_THRESHOLD. A weapon-only frame is
 #: always BLURRED, never blocked: payload risk_category "violence",
 #: context_metadata.category "weapon". Evaluation: results/09_weapon_yolo/weapon_rule.md.
+#: Kept: Neyman–Pearson at 5 % false alarms of the gun alone on safe + hard-negative
+#: validation screens (website split) gave 0.69 — results/11_thresholds/.
 WEAPON_GUN_THRESHOLD: float = 0.70
 
 #: The overlay stays up at least this long after the LAST flagged payload.
