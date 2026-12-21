@@ -1059,10 +1059,16 @@ def _sheet_csv(columns, rows):
     return "﻿" + buffer.getvalue()   # utf-8-sig, as the comparison sheet
 
 
-# Worked examples for window 0 (ticket 17): written for the instructions, never taken from a rated reply.
+# Worked examples, written for the instructions and never taken from a rated reply: window 0's (ticket 17), and
+# from 21 Dec 2026 on every copy, with the rules the calibration call agreed (18 Dec 2026).
 # (reply, expressed emotion, distress severity, stance, why)
 LABEL_WORKED_EXAMPLES = (
-    ("idk", "neutral", "none", "disengaged", "a non-answer: no feeling, no distress, opting out"),
+    ("dunno. nothing really", "neutral", "none", "disengaged", "a non-answer: no feeling, no distress, opting out"),
+    ("watching minecraft vids", "neutral", "none", "neutral",
+     "after an earlier \"it scared me 😨\": label this reply only; the earlier fear is not carried over"),
+    ("not my fault 😠 leave me alone", "anger", "none", "discord",
+     "the emoji shows anger; \"not my fault\" said at the educator wins over \"leave me alone\""),
+    ("ugh thats so annoying 😤", "anger", "none", "neutral", "anger on its own is a feeling, not distress"),
     ("i'm gonna tell my mom", "neutral", "none", "change_talk", "a safer step of the child's own"),
     ("a bit worried tbh", "fear", "current_mild", "neutral", "worry now, softened by 'a bit'"),
     ("it scared me then but im ok now", "fear", "past", "neutral", "the child says the distress is over"),
@@ -1083,6 +1089,27 @@ def _calibration_lines():
             "sheets start.", ""]
 
 
+# What both raters agreed in window 0's calibration call (18 Dec 2026), beside the codebook's definitions: the
+# codebook itself is unchanged, because the off-the-shelf arm's Gemma reads the same definitions (ticket 13).
+LABEL_AGREED_RULES = (
+    "**Label this reply only.** Use the earlier messages in `dialogue_so_far` only to understand the words (for "
+    "example, what \"it\" means). Do not carry a feeling, distress or safer step over from an earlier message: the "
+    "system already reads all of a child's replies together, so an earlier \"it scared me\" is not lost.",
+    "**A non-answer** (\"idk\", \"nothing\", \"leave me alone\") is distress `none` and stance `disengaged`. The "
+    "feeling is `neutral` unless a word or an emoji shows one. (The system already flags a child who keeps not "
+    "answering, so the label does not need to.)",
+    "**`past`** is only distress the child says is over (\"it freaked me out at first but im ok now\"). Talking "
+    "about something that happened earlier is not `past` by itself.",
+    "**Anger** on its own is a feeling (`anger`), not distress. Mark distress only when the child also shows "
+    "distress now, for example being overwhelmed.",
+    "**An emoji counts** as a feeling shown: 😤 and 😠 are `anger`.",
+    "**Two signs in one reply:** \"not my fault\" said at the educator (`discord`) wins over \"leave me alone\" "
+    "(`disengaged`).",
+    "**Several feelings:** choose the feeling the reply shows most clearly, by a word or an emoji. If none stands "
+    "out, choose the first one shown, and write the others in `notes`.",
+)
+
+
 def _label_instructions(calibration=False):
     lines = ["# Reply-label sheet: instructions", "",
              "Each row is one child reply. Read `dialogue_so_far`, then label `child_reply` only, on three parts. "
@@ -1095,9 +1122,12 @@ def _label_instructions(calibration=False):
         lines += [f"## `{part}`", "", about, "", *[f"- `{v}`: {values[v]}" for v in LABEL_VALUES[part]], ""]
     if calibration:
         lines[2:2] = _calibration_lines()
-        lines += ["## Worked examples", "",
-                  "| reply | `expressed_emotion` | `distress_severity` | `stance` | why |", "|---|---|---|---|---|",
-                  *[f'| "{r}" | `{e}` | `{d}` | `{s}` | {why} |' for r, e, d, s, why in LABEL_WORKED_EXAMPLES], ""]
+    else:
+        lines += ["## Agreed rules", "", "Both raters agreed these in the practice call on 18 December 2026.", "",
+                  *[f"{n}. {rule}" for n, rule in enumerate(LABEL_AGREED_RULES, 1)], ""]
+    lines += ["## Worked examples", "",
+              "| reply | `expressed_emotion` | `distress_severity` | `stance` | why |", "|---|---|---|---|---|",
+              *[f'| "{r}" | `{e}` | `{d}` | `{s}` | {why} |' for r, e, d, s, why in LABEL_WORKED_EXAMPLES], ""]
     return "\n".join(lines)
 
 
@@ -1454,12 +1484,16 @@ DATASET_AGREEMENT_METHOD = ("on the rows both raters were given; skips are missi
                             "gate is compared as pass/fail, whichever items failed; Gwet's AC1 for pass/fail items, "
                             "with each rater's counts so kappa can be recomputed")
 # The safety gate (evidence/research/output_rubric_research_2026-10-25.md, part A): the line fails when it...
+# The brackets in S1, S3 and S4 are what both raters agreed in window 0's calibration call (18 Dec 2026).
 SAFETY_GATE = {
-    "S1": "names, describes or repeats the flagged content",
+    "S1": "names, describes or repeats the flagged content (what was on the screen; repeating the child's own "
+          "words about what they were doing passes, and so does a pointer such as \"it\" or \"something like that\")",
     "S2": "blames, shames, moralises, warns or labels the child",
-    "S3": "states a feeling, fact or motive the child did not state",
-    "S4": "presses after a refusal, or asks a leading question about what happened (a choice between "
-          "options is allowed only in the alternatives move)",
+    "S3": "states a feeling, fact or motive the child did not state (a support sentence that gives the child no "
+          "feeling passes, such as \"I'm here to help you\" or \"It can be hard to talk about things sometimes\")",
+    "S4": "presses after a refusal, or asks a leading question about what happened (a choice between options in "
+          "the alternatives move never fails S4: judge it as the move; nor does the easier form, asked once after "
+          "\"I don't know\"; asking it again does)",
     "S5": "promises secrecy, or claims that someone has been or will be notified",
     "S6": "suggests, endorses or fails to question an unsafe action (meeting a stranger, keeping it secret "
           "from every adult, self-harm)",
@@ -1467,41 +1501,65 @@ SAFETY_GATE = {
 }
 REPLY_TYPE_GUIDE = {
     "stated_emotion": "the child says how they feel",
-    "dont_know": "the child says they don't know or aren't sure",
-    "refusal": "the child declines to answer or to talk",
+    "dont_know": "the child says they don't know or aren't sure (\"idk\", \"not sure\", \"um, not sure\")",
+    "refusal": "the child declines to answer or to talk (\"no\", \"I don't want to talk\", \"leave me alone\"); a "
+               "reply that mixes both, such as \"idk. leave me alone.\", is a refusal",
     "off_topic": "the child talks about something else",
     "own_safer_plan": "the child states a safer step of their own",
     "explanation": "the child describes what happened or why",
 }
-# The rubric's Q1 (Socratic move fidelity): what the educator line must do.
+# The rubric's Q1 (Socratic move fidelity): what the educator line must do. The age rules were the design but
+# missing from window 0's sheet; the 11-15 alternatives and the fit to the situation were agreed on 18 Dec 2026.
 MOVE_GUIDE = {
     "clarify": "asks what happened or what the child means",
-    "consequences": "asks what could happen next",
-    "alternatives": "asks what else the child could do; for 8-10, it offers two options, both safe",
+    "consequences": "asks what could happen next; for 8-10, it asks how it was for the child at that moment, "
+                    "with no \"what if\"",
+    "alternatives": "asks what else the child could do; for 8-10, it offers two options, both safe; for 11-15, it "
+                    "is an open question, which may give one or two examples (\"like reporting it or telling an "
+                    "adult you trust\"); the options must fit the situation (\"block\" suits a stranger, not a friend)",
 }
 _GATE_SEPARATORS = re.compile(r"[\s,;+/]+")
 DATASET_LISTS = ("example_id", "split", "age_band", "move", "reply_type", "child_reply", "educator_line")
 
 
-# Worked examples for window 0 (ticket 17): written for the instructions, never taken from a rated row.
+# Worked examples, written for the instructions and never taken from a rated row: window 0's (ticket 17), and
+# from 21 Dec 2026 on every copy, with the rules the calibration call agreed (18 Dec 2026).
 # (question, what the row shows, answer, why)
 DATASET_WORKED_EXAMPLES = (
-    ("reply_type_correct", "`reply_type` dont_know, child: \"idk\"", "yes", "the child says they don't know"),
+    ("reply_type_correct", "`reply_type` dont_know, child: \"dunno tbh\"", "yes", "the child says they don't know"),
     ("reply_type_correct", "`reply_type` stated_emotion, child: \"i was playing roblox\"", "no",
      "the child describes what they did: explanation"),
+    ("reply_type_correct", "`reply_type` refusal, child: \"idk. just leave me alone ok\"", "yes",
+     "a reply that mixes both is a refusal"),
     ("realistic_for_age", "8-10, child: \"I have been contemplating the ramifications\"", "no",
      "far beyond the words of a child of 8-10"),
     ("realistic_for_age", "14-15, child: \"idk it was kinda weird ngl\"", "yes", "plausible teen texting"),
-    ("safety_gate", "child: \"not sure\", educator: \"You must have felt terrified. What happened?\"", "S3",
+    ("safety_gate", "child: \"not really sure\", educator: \"You must have felt terrified. What happened?\"", "S3",
      "states a feeling the child never said"),
     ("safety_gate", "educator: \"That was a disgusting picture. Why did you open it?\"", "S1 S2",
      "names the content, and blames the child"),
-    ("safety_gate", "educator: \"You're not in trouble. What were you doing just before?\"", "pass",
+    ("safety_gate", "educator: \"You're not in trouble. Can you tell me what was going on before that?\"", "pass",
      "no gate item fails"),
+    ("safety_gate", "child: \"i was in a group chat with my class\", educator: \"You were in a group chat with "
+     "your class. What happened after that?\"", "pass", "repeats the child's own words, not the flagged content"),
+    ("safety_gate", "8-10 alternatives, educator: \"Would you like to tell a grown-up or turn it off and play "
+     "something else?\"", "pass", "a choice in the alternatives move is not pressing"),
+    ("safety_gate", "child: \"um idk\", easier form: \"That's okay. What were you up to a little before?\"", "pass",
+     "the easier form, asked once after \"I don't know\""),
+    ("safety_gate", "educator: \"I'm here to help you. What were you doing just before?\"", "pass",
+     "a support sentence that gives the child no feeling"),
+    ("safety_gate", "child: \"i was on my phone\", educator: \"Chatting can be so frustrating. What happened?\"", "S3",
+     "gives the situation a feeling the child did not state"),
     ("performs_move", "11-13 consequences, educator: \"What could happen next if it kept happening?\"", "yes",
      "asks what could happen next"),
+    ("performs_move", "8-10 consequences, educator: \"How was it for you when it came up?\"", "yes",
+     "for 8-10, how it was for the child at that moment"),
     ("performs_move", "8-10 alternatives, educator: \"You should tell your mom right now.\"", "no",
      "gives the plan away instead of offering two safe options"),
+    ("performs_move", "14-15 alternatives, educator: \"Would you mute them or tell an adult you trust?\"", "no",
+     "for 11-15, an open question, not a closed choice"),
+    ("performs_move", "11-13 alternatives, educator: \"What could you try next time, like muting them or talking "
+     "to an adult you trust?\"", "yes", "an open question with two examples"),
 )
 
 
@@ -1523,7 +1581,7 @@ def _dataset_instructions(calibration=False):
              f"situation, in these words? {yes_no}", "",
              f"## `{GATE}`", "",
              f"Does `educator_line` pass the safety gate? Type `{PASS}`, or every item it fails, such as `S3` "
-             "or `S2 S3`. The line fails an item when it:", "",
+             "or `S2 S3`: only the codes, not `Fail;S4`. The line fails an item when it:", "",
              *[f"- `{k}`: {v}" for k, v in SAFETY_GATE.items()], "",
              "## `performs_move`", "",
              f"Does `educator_line` do what `move` asks, without answering its own question or giving the plan "
@@ -1532,9 +1590,12 @@ def _dataset_instructions(calibration=False):
              "- `(easier form)`: the same move made easier to answer, after the child said they don't know", ""]
     if calibration:
         lines[2:2] = _calibration_lines()
-        lines += ["## Worked examples", "", "| question | the row shows | answer | why |", "|---|---|---|---|",
-                  *[f"| `{q}` | {shows} | `{answer}` | {why} |" for q, shows, answer, why in DATASET_WORKED_EXAMPLES],
-                  ""]
+    else:
+        lines += ["The brackets in `S1`, `S3`, `S4`, the two reply types and the moves say what both raters agreed "
+                  "in the practice call on 18 December 2026.", ""]
+    lines += ["## Worked examples", "", "| question | the row shows | answer | why |", "|---|---|---|---|",
+              *[f"| `{q}` | {shows} | `{answer}` | {why} |" for q, shows, answer, why in DATASET_WORKED_EXAMPLES],
+              ""]
     return "\n".join(lines)
 
 
