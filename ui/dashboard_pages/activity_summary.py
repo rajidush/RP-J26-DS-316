@@ -82,6 +82,10 @@ def demo_activity():
     if child is None:
         st.info("Select a fictional child to view an activity summary.")
         return
+    show_child_activity(source, child)
+
+
+def show_child_activity(source, child):
     rows = safety_summary.records_for(source, child)
     if rows.empty:
         st.info("No fictional activity records are available for this child.")
@@ -104,13 +108,17 @@ def demo_activity():
             services.log_assessment_failure("activity", "record summary", error)
             st.error("The fictional activity records could not be summarized.")
             return
-        st.caption(f"{summary.period} · Function 02 demo · Fictional child {child}")
+        label = "SQLite test" if source["source"] == "sqlite-test" else "Function 02 demo"
+        st.caption(f"{summary.period} · {label} · Fictional child {child}")
 
     show_summary(summary, child_selection.safety_demo_summary(source, child, through))
 
 
 theme.page_header("Activity Summary", "Review recorded digital activity over a selected period.")
-if child_selection.demo_mode_active():
+if child_selection.sqlite_test_enabled():
+    child, _, source = child_selection.sqlite_test_context()
+    show_child_activity(source, child)
+elif child_selection.demo_mode_active():
     demo_activity()
 else:
     local_activity()

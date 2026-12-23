@@ -126,7 +126,7 @@ def summarize(assessment):
 
 
 def records_for(source, child):
-    if source["source"] != "demo" or child not in source["child_ids"]:
+    if source["source"] not in ("demo", "sqlite-test") or child not in source["child_ids"]:
         raise ValueError("Choose a fictional Function 02 child")
     daily = source["daily"]
     return daily[daily["child_id"] == child]

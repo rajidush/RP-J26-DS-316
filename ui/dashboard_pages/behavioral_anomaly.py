@@ -43,6 +43,12 @@ def render_external_assessment(filename):
     _behavioral_upgrade.render(source, child=child)
 
 
+if child_selection.sqlite_test_enabled():
+    theme.page_header("Behavioral Anomaly Detection")
+    child, _, source = child_selection.sqlite_test_context()
+    _behavioral_upgrade.render(source, child=child)
+    st.stop()
+
 if not child_selection.demo_mode_active():
     local_csv = os.getenv("C4_F2_DAILY_CSV")
     if local_csv:
