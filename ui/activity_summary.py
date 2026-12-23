@@ -77,16 +77,17 @@ def summarize(rows, end, days):
 
 
 def language_history_figure(summary, color):
-    labels = [str(day) for day, _ in summary.language_history]
+    labels = [day.isoformat() for day, _ in summary.language_history]
     counts = [count for _, count in summary.language_history]
     figure = go.Figure(go.Bar(x=labels, y=counts, marker_color=color,
-                              hovertemplate="%{x}<br>%{y} flags<extra></extra>"))
+                              hovertemplate="<b>%{x|%A, %b %d, %Y}</b><br>%{y} recorded language flags<extra></extra>"))
     zeros = [label for label, count in zip(labels, counts) if count == 0]
     if zeros:
         figure.add_scatter(x=zeros, y=[0] * len(zeros), mode="markers", marker_color=color,
-                           hovertemplate="%{x}<br>0 flags<extra></extra>")
+                           hovertemplate="<b>%{x|%A, %b %d, %Y}</b><br>0 recorded language flags<extra></extra>")
     figure.update_layout(showlegend=False, height=290, margin=dict(l=0, r=0, t=12, b=0),
-                         xaxis=dict(type="category", tickangle=-45, nticks=10),
+                         xaxis=dict(type="category", tickangle=-35, nticks=10,
+                                    title="Date (daily records)"),
                          yaxis=dict(title="Language flags", rangemode="tozero", dtick=1))
     if summary.language_flags == 0:
         figure.update_yaxes(range=[-0.2, 1])

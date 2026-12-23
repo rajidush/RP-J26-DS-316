@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from ui.parent_guidance_view import parent_xai_view
+from ui.parent_guidance_view import emotional_explanation, parent_xai_view
 
 
 def xai_report(pattern, rows):
@@ -120,3 +120,20 @@ def test_xai_does_not_describe_a_pattern_with_insufficient_data():
     assert view["pattern"] == "Not enough information yet"
     assert view["observation"] is None
     assert "too few recorded sessions" in view["meaning"]
+
+
+@pytest.mark.parametrize("reason, phrase", [
+    ("limited_sample", "not enough observations"),
+    ("limited_recent_evidence", "earlier period"),
+    ("tied_match", "equally well"),
+    ("mixed_or_opposing", "are mixed"),
+    ("invalid_numerics", "could not be checked"),
+])
+def test_emotional_explanation_formats_only_the_validated_reason(reason, phrase):
+    assert phrase in emotional_explanation({"reason": reason, "observation": "internal detail"})
+
+
+def test_emotional_explanation_preserves_supported_recorded_observation():
+    view = {"reason": "supported", "specific_explanation": True,
+            "observation": "2 of 4 recent sessions were recorded as guarded."}
+    assert emotional_explanation(view) == view["observation"]

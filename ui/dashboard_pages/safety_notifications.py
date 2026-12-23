@@ -16,14 +16,15 @@ def local_safety():
         st.info("Select a child profile in the sidebar to view its safety information.")
 
 
-def notification_details(item):
-    st.caption(f"{item.date} · {item.context} · Fictional record")
+def notification_details(item, child=None):
+    child_label = f" · Child {child}" if child else ""
+    st.caption(f"{item.date} · {item.category}{child_label} · {item.context} · Fictional record")
     st.write(item.description)
     if item.limitation:
         st.caption(item.limitation)
 
 
-def show_notifications(summary):
+def show_notifications(summary, child=None):
     with theme.card("safety-overview", "Safety Overview"):
         if summary.period:
             st.caption(f"{summary.period} · Up to and including the assessment date")
@@ -39,11 +40,12 @@ def show_notifications(summary):
     behavioral = summary.history(safety_summary.BEHAVIORAL)
     if urgent:
         with theme.card("safety-urgent", "Urgent Safety Concerns"):
-            st.error("Urgent safety flags in the most recent matching daily record.", icon=":material/priority_high:")
-            notification_details(urgent[0])
+            st.error("An urgent safety rule was triggered in the most recent matching daily record. Review the recorded flags and seek appropriate human support.", icon=":material/priority_high:")
+            notification_details(urgent[0], child)
     with theme.card("safety-behavioral", "Unusual Behavioral Activity"):
         if behavioral:
-            notification_details(behavioral[0])
+            st.caption("Unusual activity is an assessment result, separate from urgent safety concerns.")
+            notification_details(behavioral[0], child)
         else:
             st.caption("There are no behavioral observations to show for this selection.")
         st.page_link("dashboard_pages/behavioral_anomaly.py", label="Open Behavioral Anomaly", icon=":material/monitoring:")
@@ -58,11 +60,36 @@ def show_notifications(summary):
         for item in items:
             icon = ":material/priority_high:" if item.category == safety_summary.URGENT else ":material/monitoring:"
             with st.expander(f"{item.date} · {item.category}", icon=icon):
-                notification_details(item)
+                notification_details(item, child)
 
     if urgent or behavioral:
         with theme.card("safety-guidance", "Parent Guidance"):
-            st.write("These daily records contain flags and activity observations. Specific next steps are unavailable from this assessment.")
+            st.write("A recorded flag does not by itself confirm that an incident occurred.")
+            if urgent:
+                latest = urgent[0]
+                st.markdown(
+                    f"**Review:** Review the recorded urgent safety information from {latest.date}."
+                )
+                st.markdown(
+                    "**Check in:** Choose a calm moment for a supportive, open-ended conversation "
+                    "and invite your child to share their perspective."
+                )
+                st.markdown(
+                    "**Seek support:** Seek appropriate human support if the recorded information "
+                    "raises concern."
+                )
+                if latest.limitation:
+                    st.caption(latest.limitation)
+                if behavioral:
+                    st.caption(
+                        "Unusual activity observations are separate from urgent safety information."
+                    )
+            else:
+                st.markdown("**Review:** Review the recorded unusual activity observations.")
+                st.markdown(
+                    "**Check in:** At a calm moment, ask an open-ended question about how things "
+                    "have felt online."
+                )
 
 
 def demo_safety():
@@ -94,7 +121,7 @@ def show_child_safety(source, child):
         return
     dates = sorted(rows["date"].unique(), reverse=True)
     through = child_selection.behavioral_date_picker("Assessment date", dates, f"safety-assessment-date-{child}")
-    show_notifications(child_selection.safety_demo_summary(source, child, through))
+    show_notifications(child_selection.safety_demo_summary(source, child, through), child)
 
 
 theme.page_header("Safety Notifications", "Review recorded safety concerns and unusual activity.")

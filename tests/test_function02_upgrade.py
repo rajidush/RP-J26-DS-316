@@ -118,7 +118,7 @@ def test_offline_parent_page_child_date_and_urgent_override(monkeypatch, tmp_pat
     assert not page.exception
     assert any("Urgent safety review" in text.value and "Images that may show self-harm" in text.value
                for text in page.warning)
-    assert any("The AI detected no unusual pattern" in item.value for item in page.markdown)
+    assert any("The AI assessment detected no unusual pattern" in item.value for item in page.markdown)
     exclusion_text = "were set aside when updating the usual pattern"
     assert any(exclusion_text in item.value for item in page.caption)
     assert all(exclusion_text not in item.value for item in page.markdown)
@@ -131,9 +131,9 @@ def test_offline_parent_page_child_date_and_urgent_override(monkeypatch, tmp_pat
     full_text = " ".join(
         [item.value for item in page.markdown] + [item.value for item in page.caption]
     )
-    assert "made the recorded activity look more unusual" in full_text
+    assert "contributed to this day looking more unusual" in full_text
     assert "uses your child’s own earlier records" in full_text
-    assert "The AI detected an unusual pattern in this day’s records" in full_text
+    assert "The AI assessment detected an unusual pattern in this day’s records" in full_text
     recent = recent_behavior(scored, flagged_date, model["profile"]["minimum"])
     temporal, probes = temporal_evidence(scored, matrix, model, "C001", flagged_date)
     expected = temporal_text(temporal, recent[1], assess_temporal(temporal, probes))
@@ -195,7 +195,7 @@ def test_qualitative_explanations_distinguish_counts_from_attributions():
     result = {"shap": {"Screen activity": 0.8, "Language activity": -0.1},
               "lime": {"Screen activity": 0.2, "Language activity": -0.2}}
     message = explanation_text(result, True, Review("supported", "Screen activity", True))
-    assert "screen activity records" in message and "Both explanation checks" in message
+    assert "screen activity contributed" in message and "Both explanation checks" in message
     assert "incidents" not in message and "0.8" not in message
     assert "less unusual" in explanation_text(result, False, Review("supported", "Language activity"))
     supported = Review("supported", "Screen activity")
@@ -204,8 +204,8 @@ def test_qualitative_explanations_distinguish_counts_from_attributions():
     assert "enough earlier activity" in observed_summary(row, {"median": row * np.nan})
     row["screen_night_incidents"] = 1
     assert observed_summary(row, {"median": row * 0}) == "More nighttime screen incidents were recorded than usual."
-    assert "online evenings" in guidance(row, supported, False, flagged=True)[0]
-    assert "AI explanation" in guidance(row, supported, False, flagged=True)[0]
+    assert "online evenings" in guidance(row, supported, False)[0]
+    assert "AI explanation" in guidance(row, supported, False)[0]
     assert "Pick a calm moment" in guidance(row, Review("limited", "Screen activity"), False)[0]
     row["language_bullying_flags"] = 1
     assert "records include language flagged" in guidance(row, Review("invalid"), False)[0]

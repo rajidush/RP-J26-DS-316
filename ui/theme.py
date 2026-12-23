@@ -376,9 +376,12 @@ def recorded_emotion_history_figure(history):
             y=[count / total for count, total in zip(counts, totals)],
             mode="markers", name=label,
             customdata=list(zip(counts, totals)),
-            hovertemplate="%{x}<br>%{customdata[0]} of %{customdata[1]} sessions<extra>%{fullData.name}</extra>",
+            hovertemplate=("<b>%{fullData.name}</b><br>Two-week period from %{x|%b %d, %Y}"
+                           "<br>%{customdata[0]} of %{customdata[1]} recorded sessions"
+                           "<br>%{y:.0%} of recorded sessions<extra></extra>"),
         ))
-    fig.update_xaxes(type="date", tickformat="%Y-%m-%d")
+    fig.update_xaxes(type="date", tickformat="%b %d<br>%Y", tickangle=-35,
+                     title="Start of two-week period")
     fig.update_yaxes(tickformat=".0%", range=[-0.03, 1.03], title="Share of recorded sessions")
     return _base_layout(fig, height=420)
 

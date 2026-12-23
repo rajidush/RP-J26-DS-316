@@ -25,14 +25,44 @@ def test_personal_and_model_directions_are_distinct(deviation, flagged, personal
     assert adaptive.startswith(personal) and "usual for your child" in adaptive
     assert model in explanation and explanation.startswith("In the AI’s assessment")
     assert "safe" not in explanation and "improving" not in explanation
-    assert "Both explanation checks" not in explanation
+    assert "second check did not confirm it" in explanation
 
 
-@pytest.mark.parametrize("review", [None, Review("invalid"), Review("limited"), Review("conflicting")])
+@pytest.mark.parametrize("group, detail, expected", [
+    ("Screen activity", {"screen_monitor_observed": 1, "screen_incidents": 2}, "2 screen activity incidents"),
+    ("Language activity", {"language_monitor_observed": 1, "language_flags": 3}, "3 language monitoring flags"),
+    ("Screen activity", {"screen_monitor_observed": 1, "screen_incidents": 0}, "0 screen activity incidents"),
+    ("Calendar context", {"is_weekend": True}, "recorded as a weekend"),
+])
+def test_supported_explanation_uses_parent_wording_and_only_selected_day_facts(group, detail, expected):
+    explanation = explanation_text({}, True, Review("supported", group, True), pd.Series(detail))
+    assert "contributed to this day looking more unusual" in explanation
+    assert "Both explanation checks pointed to this factor." in explanation
+    assert expected in explanation
+    assert "SHAP" not in explanation and "LIME" not in explanation
+
+
+@pytest.mark.parametrize("group, detail", [
+    ("Screen activity", {"screen_monitor_observed": 1, "screen_incidents": float("nan")}),
+    ("Screen activity", {"screen_monitor_observed": 0, "screen_incidents": 0}),
+    ("Language activity", {"language_monitor_observed": 0, "language_flags": 0}),
+    ("Calendar context", {"is_weekend": None}),
+])
+def test_supported_explanation_omits_unavailable_recorded_context(group, detail):
+    explanation = explanation_text({}, True, Review("supported", group, False), pd.Series(detail))
+    assert "second check did not confirm it" in explanation
+    assert "For context," not in explanation
+
+
+@pytest.mark.parametrize("review", [None, Review("invalid"), Review("insufficient_data"),
+                                    Review("limited"), Review("conflicting")])
 def test_missing_or_rejected_reviews_never_name_a_raw_factor(review):
     raw = {"shap": {"Language activity": 8}, "lime": {"Language activity": 7}}
     result = explanation_text(raw, True, review)
     assert "language" not in result and "more unusual" not in result
+    assert result == ("An AI explanation is unavailable for this day." if review is None or
+                      review.status in {"invalid", "insufficient_data"} else
+                      "The AI couldn’t identify a clear factor in this day’s assessment.")
     advice, question = guidance(pd.Series({"language_flags": 1}), review, False)
     assert "conversation" not in advice and question
 

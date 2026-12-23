@@ -11,7 +11,7 @@ from component4_profiling_xai.src.behavioral_explanation_reliability import (
 )
 from component4_profiling_xai.src.behavioral_profile import ANCHORS, ProfileConfig
 from component4_profiling_xai.src.behavioral_xai_runtime import ExplanationRequest
-from ui import child_selection, parent_guidance_templates, safety_summary, services, theme
+from ui import child_selection, safety_summary, services, theme
 
 GROUPS = {
     "Screen activity": "the screen activity records",
@@ -160,49 +160,94 @@ def temporal_text(result, active, review=None):
     return message
 
 
-def explanation_text(_result, flagged, review=None):
+def _recorded_explanation_context(group, row):
+    """Format a directly recorded selected-day detail for a supported group."""
+    if row is None:
+        return None
+    if group == "Calendar context":
+        value = row.get("is_weekend")
+        if pd.isna(value) or value not in (True, False, 0, 1):
+            return None
+        return "For context, the selected date was recorded as a weekend." if bool(value) else \
+            "For context, the selected date was recorded as a weekday."
+
+    fields = {
+        "Screen activity": ("screen_incidents", "screen_monitor_observed", "screen activity incidents"),
+        "Language activity": ("language_flags", "language_monitor_observed", "language monitoring flags"),
+    }
+    selected = fields.get(group)
+    if selected is None:
+        return None
+    field, coverage_field, label = selected
+    coverage = row.get(coverage_field)
+    if pd.isna(coverage):
+        return None
+    try:
+        if float(coverage) != 1.0:
+            return None
+    except (TypeError, ValueError):
+        return None
+    value = row.get(field)
+    if pd.isna(value):
+        return None
+    try:
+        count = int(value)
+        if count < 0 or float(value) != count:
+            return None
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return f"For context, the selected day’s records show {count} {label}."
+
+
+def explanation_text(_result, flagged, review=None, recorded_row=None):
     if review is None or review.status in {"invalid", "insufficient_data"}:
         return "An AI explanation is unavailable for this day."
     if review.status != "supported":
         return "The AI couldn’t identify a clear factor in this day’s assessment."
     direction = "more unusual" if flagged else "less unusual"
-    text = f"In the AI’s assessment, {GROUPS[review.group]} made the recorded activity look {direction}."
-    return text + " Both explanation checks pointed to that factor." if review.corroborated else text
+    group = {
+        "Screen activity": "screen activity",
+        "Language activity": "language monitoring",
+        "Calendar context": "weekday or weekend context",
+    }.get(review.group, "recorded activity")
+    text = f"In the AI’s assessment, {group} contributed to this day looking {direction}."
+    if review.corroborated:
+        text += " Both explanation checks pointed to this factor."
+    else:
+        text += " The main explanation check supported this factor; a second check did not confirm it."
+    context = _recorded_explanation_context(review.group, recorded_row)
+    return f"{text} {context}" if context else text
 
 
-def guidance(row, review, sustained, urgent=False, flagged=False):
-    """Pick predefined guidance from recorded evidence and the reviewed explanation.
-
-    Explanation-based and Calendar wording needs a supported review of a flagged
-    day; a continuing change (``sustained``) alone never qualifies. Count-based
-    wording rests on recorded counts alone. Urgent safety wording does not depend
-    on either.
-    """
+def guidance(row, review, sustained, urgent=False):
     def recorded(field):
         value = row.get(field)
         return pd.notna(value) and value > 0
 
     if urgent:
-        return (parent_guidance_templates.URGENT_ADVICE, None)
-    supported = review is not None and review.status == "supported"
-    focus = review.group if supported and bool(flagged) else None
-    wording = (parent_guidance_templates.XAI_CORROBORATED if review is not None and review.corroborated
-               else parent_guidance_templates.XAI_UNCONFIRMED)
+        return ("Review the safety alert above and seek appropriate human support.",
+                None)
+    focus = review.group if review is not None and review.status == "supported" else None
     if focus == "Screen activity" and recorded("screen_night_incidents"):
-        return wording["screen_night"]
+        return ("The AI explanation highlighted screen activity. Ask about online evenings at a calm moment.",
+                "What have your evenings online been like?")
     if focus == "Language activity" and recorded("language_flags"):
-        return wording["language"]
+        return ("The AI explanation highlighted language activity. Ask about recent online conversations.",
+                "How have your conversations online been going?")
     if focus == "Screen activity" and recorded("screen_incidents"):
-        return wording["screen"]
+        return ("The AI explanation highlighted screen activity. Offer to talk through online experiences together.",
+                "Did anything you saw online surprise you or make you uncomfortable?")
     if recorded("language_bullying_flags"):
-        return parent_guidance_templates.RECORDED_BULLYING
+        return ("The records include language flagged for possible bullying. Invite your child to talk about it.",
+                "How have your online conversations been feeling lately?")
     if recorded("screen_escalated_incidents"):
-        return parent_guidance_templates.RECORDED_ESCALATED
-    if focus == "Calendar context":
-        return parent_guidance_templates.CALENDAR
+        return ("A screen activity record was marked for review. Offer to look at it together.",
+                "Is there anything you saw online that you’d like to talk about?")
     if sustained:
-        return parent_guidance_templates.SUSTAINED
-    return parent_guidance_templates.DEFAULT_BEHAVIOR
+        return ("Set aside time for a check-in about the recent change.",
+                "Has anything felt different online lately?")
+    return ("Pick a calm moment to check in about time spent online.",
+            "What’s been good or difficult about being online lately?")
 
 
 def safety_text(reasons):
@@ -284,15 +329,16 @@ def render(source, child=None):
 
     with theme.card("f2-overview", "Behavior Overview"):
         if flagged:
-            st.markdown("**The AI detected an unusual pattern in this day’s records.**")
+            st.markdown("**The AI assessment detected an unusual pattern in this day’s records.**")
         elif assessed:
-            st.markdown("**The AI detected no unusual pattern in this day’s records.**")
+            st.markdown("**The AI assessment detected no unusual pattern in this day’s records.**")
         elif assessment.status == "failed":
             st.write(safety_summary.BEHAVIOR_FAILED)
         elif assessment.status == "model_unavailable":
             st.write(safety_summary.MODEL_UNAVAILABLE)
         else:
             st.markdown("**The AI couldn’t assess this day with the records available.**")
+        st.caption("An unusual activity result is not proof of harmful behaviour and is separate from urgent safety checks.")
 
     first, second = st.columns(2)
     with first:
@@ -316,16 +362,16 @@ def render(source, child=None):
                            "Recent records do not establish that it is still continuing.")
     with second:
         with theme.card("f2-xai", "Why Did the AI Say This?"):
-            st.write(explanation_text(result, flagged, daily_review))
+            st.write(explanation_text(result, flagged, daily_review, selected_rows.iloc[0]))
         with theme.card("f2-guidance", "How Can You Help?"):
             row = matrix.loc[index] if matrix is not None else pd.Series(dtype=float)
-            advice, question = guidance(row, daily_review, active, selected_urgent, bool(flagged))
+            advice, question = guidance(row, daily_review, active, selected_urgent)
             st.write(advice)
             if question:
                 st.markdown(f"**Try Asking** · “{question}”")
 
     with theme.card("f2-safety", "Safety Alerts"):
-        st.write("Safety checks use the available records and run separately from the AI assessment.")
+        st.write("Urgent safety checks use recorded safety flags and run separately from the unusual activity assessment.")
         if review is None:
             st.warning(safety_summary.URGENT_FAILED)
         else:

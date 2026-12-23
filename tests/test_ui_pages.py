@@ -229,7 +229,8 @@ def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
     ]
     assert not history.markdown
     assert [item.value for item in details.markdown] == [
-        "From 2026-09-28 to 2026-10-11, recorded sessions included 0 calm, 3 guarded, 0 showing distress, 0 unclear.",
+        "From 2026-09-28 to 2026-10-11, recorded sessions included 0 calm, 3 guarded, 0 showing distress, 0 unclear. "
+        "There are not enough observations in this period to explain the pattern with confidence.",
     ]
     assert [item.value for item in details.caption] == [
         "These observations describe recorded interactions and cannot diagnose your child.",
