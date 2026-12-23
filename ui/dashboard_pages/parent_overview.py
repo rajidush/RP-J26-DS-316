@@ -164,7 +164,10 @@ def fictional_overview(sqlite_context=None):
             activity_caption = f"Function 02 {mode} · Fictional child {behavioral_child} · {summary.period}"
     supporting_cards(
         safety or "Fictional safety information is unavailable until a behavioral example is evaluated.",
-        guidance or "There is no supported guidance for the current fictional emotional example.",
+        guidance or ("There is no supported guidance for the current fictional emotional example."
+                     if emotional_result else
+                     "Select a fictional child under Emotional Wellbeing and choose "
+                     "'Show emotional wellbeing summary' to see guidance."),
         safety_caption=f"Behavioral Anomaly {mode} · Fictional child {behavioral_child}" if safety else None,
         guidance_caption=f"Emotional Pattern {mode} · Fictional child {emotional_child}" if guidance else None,
         activity=activity,

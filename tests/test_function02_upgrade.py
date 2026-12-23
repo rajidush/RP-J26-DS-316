@@ -204,8 +204,8 @@ def test_qualitative_explanations_distinguish_counts_from_attributions():
     assert "enough earlier activity" in observed_summary(row, {"median": row * np.nan})
     row["screen_night_incidents"] = 1
     assert observed_summary(row, {"median": row * 0}) == "More nighttime screen incidents were recorded than usual."
-    assert "online evenings" in guidance(row, supported, False)[0]
-    assert "AI explanation" in guidance(row, supported, False)[0]
+    assert "online evenings" in guidance(row, supported, False, flagged=True)[0]
+    assert "AI explanation" in guidance(row, supported, False, flagged=True)[0]
     assert "Pick a calm moment" in guidance(row, Review("limited", "Screen activity"), False)[0]
     row["language_bullying_flags"] = 1
     assert "records include language flagged" in guidance(row, Review("invalid"), False)[0]

@@ -6,7 +6,7 @@ import math
 import pandas as pd
 
 from component4_profiling_xai.src import emotional_pattern as f1
-from ui import services
+from ui import emotional_guidance, services
 
 EMOTIONS = ("calm", "defensive", "distressed", "unclear")
 LABELS = ("calm", "guarded", "showing distress", "unclear")
@@ -16,6 +16,7 @@ CLUSTERS = dict(enumerate(TARGETS))
 ORDINARY_TOLERANCE = 1e-12
 NEUTRAL = "Choose a quiet moment and listen at your child's pace."
 QUESTION = "How have things felt online lately?"
+RESPONSE_PHRASES = ("calm responses", "guarded responses", "responses showing distress", "unclear responses")
 
 
 def _original_validation(snapshot):
@@ -133,8 +134,19 @@ def _refine(snap, original):
 
 
 def validated_view(snapshot):
-    """Return the locked semantic-only refinement on a scoped record snapshot."""
-    return _refine(snapshot, _original_validation(snapshot))
+    """Return the locked semantic-only refinement on a scoped record snapshot.
+
+    The evidence gates above are unchanged. Only the guidance text is then chosen
+    from predefined templates by ``emotional_guidance.select``.
+    """
+    view = _refine(snapshot, _original_validation(snapshot))
+    if view["specific_pattern"]:
+        # Read the headline as a phrase: "...recorded responses showing distress".
+        view["label"] = f"Model match supported by recorded {RESPONSE_PHRASES[view['model_feature']]}"
+    advice, question, tier = emotional_guidance.select(view, snapshot["report"])
+    view.update(guidance=advice, question=question, guidance_tier=tier,
+                specific_guidance=tier != emotional_guidance.NEUTRAL)
+    return view
 
 
 def _counts(rows):
