@@ -1,5 +1,7 @@
 """Session-scoped assessment context for the parent dashboard."""
 
+import os
+import sqlite3
 from collections import Counter
 from contextlib import closing
 from datetime import date
@@ -29,6 +31,51 @@ ACTIVITY_PERIOD = "dashboard_activity_period"
 _ACTIVITY_RESULT = "dashboard_activity_result"
 CSV_ASSESSMENT_WIDGET = "dashboard_csv_assessment"
 CSV_WIDGET_PREFIX = "f2_csv_"
+SQLITE_TEST_ENV = "C4_SQLITE_TEST_DB"
+SQLITE_TEST_CHILD = "dashboard_sqlite_test_child"
+_SQLITE_TEST_CONTEXT = "dashboard_sqlite_test_context"
+
+
+def sqlite_test_enabled():
+    return SQLITE_TEST_ENV in os.environ
+
+
+def render_sqlite_test_selector(configure_sessions):
+    st.session_state.pop(_SQLITE_TEST_CONTEXT, None)
+    with st.sidebar:
+        st.caption("SQLite testing mode · Synthetic test data")
+        filename = os.environ[SQLITE_TEST_ENV].strip()
+        try:
+            if not filename:
+                raise ValueError("A test database path is required")
+            configure_sessions(filename)
+            children = services.sqlite_test_children(filename)
+            if not children:
+                raise ValueError("There are no shared test child IDs")
+            child = st.selectbox("Synthetic test child", children, key=SQLITE_TEST_CHILD,
+                                 on_change=_change_mode)
+            sessions = services.sessions_for_child({"source": "database"}, child)
+            daily = services.load_daily_sqlite(filename, child)
+            if sessions.empty or daily.empty:
+                raise ValueError("Both assessments need records for the selected test child")
+        except (OSError, ValueError, sqlite3.DatabaseError, SQLAlchemyError) as error:
+            services.log_assessment_failure("SQLite test", "record loading", error)
+            st.warning("SQLite test data unavailable. Check the configured test database.")
+            return
+    st.session_state[_SQLITE_TEST_CONTEXT] = (
+        child,
+        {"source": "sqlite-test", "child_ids": [child], "sessions": sessions},
+        {"source": "sqlite-test", "child_ids": [child], "daily": daily},
+    )
+
+
+def sqlite_test_context():
+    context = st.session_state.get(_SQLITE_TEST_CONTEXT)
+    if context is None:
+        st.info("SQLite test data unavailable. Check the configured test database.")
+        st.stop()
+    st.caption(f"SQLite testing mode · Synthetic test data · Child {context[0]}")
+    return context
 
 
 def _profile_labels(profiles):
@@ -98,12 +145,13 @@ def behavioral_demo_picker(label, ids, key, *, index=None, **kwargs):
 
 def behavioral_date_picker(label, dates, key):
     """Display the shared date and update it only on a user selection."""
-    child = st.session_state.get(_F2_DEMO_CONTEXT)
+    child_key = SQLITE_TEST_CHILD if sqlite_test_enabled() else _F2_DEMO_CONTEXT
+    child = st.session_state.get(child_key)
 
     def select_date():
         selected = st.session_state[key]
         # A rerun can deliver a date event from the outgoing child's widget.
-        if child == st.session_state.get(_F2_DEMO_CONTEXT) and type(selected) is date and selected in dates:
+        if child == st.session_state.get(child_key) and type(selected) is date and selected in dates:
             st.session_state[F2_SAFETY_DATE] = selected
 
     through = _assessment_date(dates)

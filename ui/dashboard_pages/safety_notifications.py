@@ -84,7 +84,10 @@ def demo_safety():
     if child is None:
         st.info("Select a fictional child to view available safety notifications.")
         return
+    show_child_safety(source, child)
 
+
+def show_child_safety(source, child):
     rows = safety_summary.records_for(source, child)
     if rows.empty:
         st.info(safety_summary.NO_RECORDS)
@@ -95,7 +98,10 @@ def demo_safety():
 
 
 theme.page_header("Safety Notifications", "Review recorded safety concerns and unusual activity.")
-if child_selection.demo_mode_active():
+if child_selection.sqlite_test_enabled():
+    child, _, source = child_selection.sqlite_test_context()
+    show_child_safety(source, child)
+elif child_selection.demo_mode_active():
     demo_safety()
 else:
     local_safety()

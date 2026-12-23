@@ -29,7 +29,7 @@ def evaluated_summary(key, source, child, summarize, clicked, results):
     return summary
 
 
-def demo_card(key, title, source_label, load_source, summarize, page, link, icon):
+def assessment_card(key, title, source_label, load_source, summarize, page, link, icon, test_child=None):
     results = st.session_state.setdefault(child_selection.OVERVIEW_DEMO_RESULTS, {})
     with theme.card(f"overview-{key}", title):
         st.caption(source_label)
@@ -41,12 +41,15 @@ def demo_card(key, title, source_label, load_source, summarize, page, link, icon
             st.error("Fictional records for this example could not be loaded.")
         child = None
         summary = None
-        if not source or source["source"] != "demo" or not source["child_ids"]:
+        expected_source = "demo" if test_child is None else "sqlite-test"
+        if not source or source["source"] != expected_source or not source["child_ids"]:
             results.pop(key, None)
             if source is not None:
                 st.info("Fictional records for this example are unavailable.")
         else:
-            if key == "behavioral":
+            if test_child is not None:
+                child = test_child
+            elif key == "behavioral":
                 child = child_selection.behavioral_demo_picker(
                     f"{title} demo child", source["child_ids"], f"overview-demo-{key}",
                     placeholder="Select a fictional child",
@@ -121,20 +124,30 @@ def supporting_cards(safety, guidance, *, safety_caption=None, guidance_caption=
             st.caption(guidance_caption)
 
 
-def demo_overview():
-    st.info("Demo Mode is on. The two assessments use separate fictional records.")
+def fictional_overview(sqlite_context=None):
+    if sqlite_context is None:
+        st.info("Demo Mode is on. The two assessments use separate fictional records.")
+        test_child = None
+        emotional_source = lambda: services.child_session_source(demo_only=True)
+        behavioral_source = services.behavioral_daily_source
+        mode = "demo"
+    else:
+        test_child, sessions, daily = sqlite_context
+        emotional_source = lambda: sessions
+        behavioral_source = lambda: daily
+        mode = "SQLite test"
     emotional, behavioral = st.columns(2)
     with emotional:
-        emotional_child, emotional_result, _ = demo_card(
-            "emotional", "Emotional Wellbeing", "Fictional data · Emotional Pattern demo",
-            lambda: services.child_session_source(demo_only=True), overview_summary.emotional_summary,
-            "emotional_pattern", "Open Emotional Pattern", "bar_chart",
+        emotional_child, emotional_result, _ = assessment_card(
+            "emotional", "Emotional Wellbeing", f"Fictional data · Emotional Pattern {mode}",
+            emotional_source, overview_summary.emotional_summary,
+            "emotional_pattern", "Open Emotional Pattern", "bar_chart", test_child,
         )
     with behavioral:
-        behavioral_child, behavioral_result, source = demo_card(
-            "behavioral", "Behavioral Activity", "Fictional data · Behavioral Anomaly demo",
-            services.behavioral_daily_source, overview_summary.behavioral_summary,
-            "behavioral_anomaly", "Open Behavioral Anomaly", "monitoring",
+        behavioral_child, behavioral_result, source = assessment_card(
+            "behavioral", "Behavioral Activity", f"Fictional data · Behavioral Anomaly {mode}",
+            behavioral_source, overview_summary.behavioral_summary,
+            "behavioral_anomaly", "Open Behavioral Anomaly", "monitoring", test_child,
         )
     safety = behavioral_result.related if behavioral_result else ""
     guidance = emotional_result.related if emotional_result else ""
@@ -148,23 +161,25 @@ def demo_overview():
             activity = (f"Recorded language flags: {summary.language_flags} across {summary.language_days} "
                         f"of {summary.days} days." if summary.language_flags is not None else
                         "Language flag counts are unavailable for this period.")
-            activity_caption = f"Function 02 demo · Fictional child {behavioral_child} · {summary.period}"
+            activity_caption = f"Function 02 {mode} · Fictional child {behavioral_child} · {summary.period}"
     supporting_cards(
         safety or "Fictional safety information is unavailable until a behavioral example is evaluated.",
         guidance or ("There is no supported guidance for the current fictional emotional example."
                      if emotional_result else
                      "Select a fictional child under Emotional Wellbeing and choose "
                      "'Show emotional wellbeing summary' to see guidance."),
-        safety_caption=f"Behavioral Anomaly demo · Fictional child {behavioral_child}" if safety else None,
-        guidance_caption=f"Emotional Pattern demo · Fictional child {emotional_child}" if guidance else None,
+        safety_caption=f"Behavioral Anomaly {mode} · Fictional child {behavioral_child}" if safety else None,
+        guidance_caption=f"Emotional Pattern {mode} · Fictional child {emotional_child}" if guidance else None,
         activity=activity,
         activity_caption=activity_caption,
     )
 
 
 theme.page_header("Overview", "A quick look at your child’s digital wellbeing.")
-if child_selection.demo_mode_active():
-    demo_overview()
+if child_selection.sqlite_test_enabled():
+    fictional_overview(child_selection.sqlite_test_context())
+elif child_selection.demo_mode_active():
+    fictional_overview()
     if child_selection.has_active_profiles() is False:
         st.page_link("dashboard_pages/child_profile.py", label="Go to Child Profiles", icon=":material/person:")
 else:
