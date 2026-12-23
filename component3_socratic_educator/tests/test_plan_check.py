@@ -15,7 +15,8 @@ from component3_socratic_educator.src.grammar_decoder import INQUIRE_TEMPLATES
 from component3_socratic_educator.src.plan_check import PLAN_KINDS
 
 TWO_OPTIONS_8_10 = INQUIRE_TEMPLATES["alternatives"]["8-10"][0]   # tell a grown-up, or close it
-OPEN_11_13 = INQUIRE_TEMPLATES["alternatives"]["11-13"][0]         # names no action
+# A line that names no action: the 11-13 template before ticket 27, which now names examples.
+OPEN_NO_EXAMPLES = "What's one thing you could do if it happens again?"
 
 
 def dialogue(*exchanges):
@@ -45,7 +46,7 @@ def kind(*exchanges):
     "I'd report it and then mute them",
 ])
 def test_an_action_no_educator_line_offered_is_constructed(reply):
-    assert kind((OPEN_11_13, reply)) == "constructed"
+    assert kind((OPEN_NO_EXAMPLES, reply)) == "constructed"
 
 
 def test_an_action_beyond_the_offered_options_is_constructed():
@@ -75,6 +76,15 @@ def test_picking_one_of_the_offered_options_is_chosen(reply):
 def test_a_pick_from_examples_the_educator_named_is_chosen():
     line = "Some people block or report it. What could you do if it happens again?"
     assert kind((line, "I'd report it")) == "chosen"
+
+
+@pytest.mark.parametrize("band", ["11-13", "14-15"])
+def test_the_older_template_examples_make_a_step_from_them_chosen_and_any_other_step_constructed(band):
+    # Ticket 27 and the analysis plan (consequences of decision A): naming examples means some older
+    # children's plans count as chosen, not constructed.
+    line = INQUIRE_TEMPLATES["alternatives"][band][0]
+    assert kind((line, "I'd report it")) == "chosen"
+    assert kind((line, "I'll block them")) == "constructed"
 
 
 # Lines from the approved PP2 dataset (evidence/inquire/inquire_pp2_dataset_2026-11-28): two options of
@@ -134,34 +144,34 @@ def test_a_proposal_in_an_earlier_line_still_makes_the_plan_echoed():
     "yeah maybe",                                   # a hedged yes takes nothing up
 ])
 def test_no_concrete_safer_action_of_the_childs_is_none(reply):
-    assert kind((TWO_OPTIONS_8_10 if reply == "ok" else OPEN_11_13, reply)) == "none"
+    assert kind((TWO_OPTIONS_8_10 if reply == "ok" else OPEN_NO_EXAMPLES, reply)) == "none"
 
 
 def test_an_ordinal_pick_with_nothing_offered_is_none():
-    assert kind((OPEN_11_13, "the first one")) == "none"
+    assert kind((OPEN_NO_EXAMPLES, "the first one")) == "none"
 
 
 # -- the session -------------------------------------------------------------------------------
 
 def test_the_session_takes_the_strongest_plan_constructed_then_chosen_then_echoed():
     p = plan(("Blocking them might help. Could you try that?", "yes"),
-             (OPEN_11_13, "I'd also report it"))
+             (OPEN_NO_EXAMPLES, "I'd also report it"))
     assert p.kind == "constructed" and p.reply_kinds == (None, "echoed", "constructed")
 
 
 def test_each_reply_has_a_kind_or_none_in_transcript_order():
-    p = plan((OPEN_11_13, "I was gaming"), (TWO_OPTIONS_8_10, "close it"))
+    p = plan((OPEN_NO_EXAMPLES, "I was gaming"), (TWO_OPTIONS_8_10, "close it"))
     assert p.reply_kinds == (None, None, "chosen")
     assert p.kind in PLAN_KINDS
 
 
 @pytest.mark.parametrize("exchange, kind, ends", [
-    ((OPEN_11_13, "I'll block them"), "constructed", True),
+    ((OPEN_NO_EXAMPLES, "I'll block them"), "constructed", True),
     ((TWO_OPTIONS_8_10, "I'd tell my mum"), "chosen", True),
     (("You could block them. What do you think?", "ok I'll block them"), "echoed", True),
     ((TWO_OPTIONS_8_10, "the first one"), "chosen", False),                 # only pointed at
     (("Blocking them might help. Could you try that?", "yes"), "echoed", False),   # only agreed
-    ((OPEN_11_13, "I'll be careful"), None, False),
+    ((OPEN_NO_EXAMPLES, "I'll be careful"), None, False),
 ])
 def test_inquire_ends_on_a_named_action_never_on_a_reply_that_only_points(exchange, kind, ends):
     # The end rule must read the reply alone: "yes" is a plan only after a line that proposed one, and
@@ -177,18 +187,18 @@ def test_a_session_with_no_replies_has_no_plan():
 
 
 def test_the_evidence_names_the_action_and_who_offered_it():
-    assert plan((OPEN_11_13, "I'll block them")).evidence == ['"I\'ll block them": block, not offered']
+    assert plan((OPEN_NO_EXAMPLES, "I'll block them")).evidence == ['"I\'ll block them": block, not offered']
     assert plan((TWO_OPTIONS_8_10, "I'd tell my mum")).evidence == [
         f'"I\'d tell my mum": tell an adult, one of the options in "{TWO_OPTIONS_8_10}"']
     assert plan(("You could block them. What do you think?", "ok I'll block them")).evidence == [
         '"ok I\'ll block them": block, proposed in "You could block them. What do you think?"']
-    assert plan((OPEN_11_13, "I was gaming")).evidence == []
+    assert plan((OPEN_NO_EXAMPLES, "I was gaming")).evidence == []
 
 
 def test_self_regulation_is_only_a_constructed_plan():
-    for exchanges, shown in [([(OPEN_11_13, "I'll block them")], True),
+    for exchanges, shown in [([(OPEN_NO_EXAMPLES, "I'll block them")], True),
                              ([(TWO_OPTIONS_8_10, "I'd tell my mum")], False),
                              ([("You could block them. What do you think?", "ok I'll block them")], False),
-                             ([(OPEN_11_13, "I'll be careful")], False)]:
+                             ([(OPEN_NO_EXAMPLES, "I'll be careful")], False)]:
         result = RulesAssessor().assess(dialogue(("Hey, can we talk for a sec?", "hmm"), *exchanges))
         assert result.constructed_plan is shown, exchanges

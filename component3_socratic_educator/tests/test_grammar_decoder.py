@@ -11,8 +11,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from component3_socratic_educator.src import config
-from component3_socratic_educator.src.grammar_decoder import INQUIRE_TEMPLATES, GrammarConstrainedGenerator, post_check
+from component3_socratic_educator.src import config, plan_check
+from component3_socratic_educator.src.grammar_decoder import (
+    INQUIRE_TEMPLATES, GrammarConstrainedGenerator, inquire_violation, post_check)
 from component3_socratic_educator.src.schemas import RiskCategory
 
 
@@ -247,11 +248,93 @@ def test_the_8_10_alternatives_move_offers_exactly_two_options(easier):
     assert len(OPTION_WORD.findall(line)) == 1
 
 
-def test_no_other_move_or_band_offers_options():
-    # Safety gate S4: clarify never asks a leading option-posing question.
-    others = [line for move in MOVES for band in BANDS for line in INQUIRE_TEMPLATES[move][band]
-              if (move, band) != ("alternatives", "8-10")]
+def test_outside_the_alternatives_move_no_line_offers_options():
+    # Safety gate S4: clarify and consequences never ask a leading option-posing question.
+    others = [line for move in MOVES if move != "alternatives" for band in BANDS
+              for line in INQUIRE_TEMPLATES[move][band]]
     assert not [line for line in others if OPTION_WORD.search(line)]
+
+
+# --- Ticket 27: the wording from the counsellor's review (23 Nov), the calibration call (18 Dec) and
+# Piaget's stages (evidence/research/piaget_stages_research_2026-12-23.md). Here the wording is the
+# requirement, so the tests read it.
+
+def _lead_and_question(line):
+    """A template line is an optional lead sentence, then the question (INQUIRE_LINE)."""
+    lead, _, question = line.rpartition(". ")
+    return (lead + "." if lead else ""), question
+
+
+@pytest.mark.parametrize("move", MOVES)
+def test_every_template_line_passes_the_live_check_for_its_move(move):
+    # The strictest check a model-written line meets (post-check, POST_CHECK_EMOTION_WORDS, no option
+    # question outside alternatives), with no reply, so the line may name no feeling at all (S3).
+    lines = [line for band in BANDS for line in INQUIRE_TEMPLATES[move][band]]
+    violations = {line: inquire_violation(line, move, "") for line in lines}
+    assert {line: reason for line, reason in violations.items() if reason} == {}
+
+
+@pytest.mark.parametrize("line", ALL_TEMPLATES)
+def test_an_acknowledgement_never_stands_alone(line):
+    # Calibration call, 18 Dec 2026: "That's okay" on its own can brush the child off, so a lead
+    # sentence follows the acknowledgement with support ("it can be hard to talk sometimes").
+    lead, _ = _lead_and_question(line)
+    assert not lead or len(lead.split()) >= 4, lead
+
+
+@pytest.mark.parametrize("band", BANDS)
+def test_each_moves_easier_form_acknowledges_the_child_in_different_words(band):
+    # Counsellor, 23 Nov: repeated "That's okay", "No pressure" and "That's fine" can be substituted.
+    openings = [" ".join(INQUIRE_TEMPLATES[move][band][1].split()[:2]) for move in MOVES]
+    assert len(set(openings)) == len(openings), openings
+
+
+@pytest.mark.parametrize("band", ["8-10", "11-13"])
+def test_the_younger_clarify_line_tells_the_child_they_are_not_in_trouble(band):
+    # Counsellor, 23 Nov: "You're not in trouble" for 8-10; a blame-free 11-13 clarify.
+    assert "not in trouble" in INQUIRE_TEMPLATES["clarify"][band][0]
+
+
+def test_the_8_10_alternatives_line_works_it_out_together():
+    # Counsellor, 23 Nov: "Let's do this together" reassures a child of 8-10.
+    assert "together" in INQUIRE_TEMPLATES["alternatives"]["8-10"][0]
+
+
+HYPOTHETICAL = re.compile(r"\b(?:if|might|would|could)\b", re.I)
+
+
+@pytest.mark.parametrize("move", ["clarify", "consequences"])
+@pytest.mark.parametrize("easier", [False, True], ids=["line", "easier"])
+def test_the_8_10_lines_ask_about_what_happened_never_a_what_if(move, easier):
+    # Concrete operations (Inhelder and Piaget 1958, stage II to 11-12) and counterfactual reasoning
+    # still child-like at 9-11 (Rafetseder et al. 2013): ADR 0007.
+    assert not HYPOTHETICAL.search(INQUIRE_TEMPLATES[move]["8-10"][easier])
+
+
+@pytest.mark.parametrize("easier", [False, True], ids=["line", "easier"])
+def test_the_11_13_consequences_line_asks_from_experience_not_a_what_if(easier):
+    # Ticket 27, 9 Nov: some 11-year-olds still think concretely, and in a representative British sample
+    # only about one in seven showed early formal thinking at 12, one in six at 13 (Shayer et al. 1976).
+    assert not HYPOTHETICAL.search(INQUIRE_TEMPLATES["consequences"]["11-13"][easier])
+
+
+def test_the_14_15_consequences_line_names_one_value():
+    # Counsellor, 23 Nov: values based, such as wellbeing, privacy, digital footprint. One, not a list (S4).
+    line = INQUIRE_TEMPLATES["consequences"]["14-15"][0]
+    assert len(re.findall(r"wellbeing|privacy|digital footprint", line)) == 1
+
+
+@pytest.mark.parametrize("band", ["11-13", "14-15"])
+def test_the_older_alternatives_line_names_examples_that_fit_any_situation_then_asks_an_open_question(band):
+    # Owner's decision A (25 Nov, confirmed 21 Dec): an open question that names examples; a closed
+    # either/or is for 8-10 only. Calibration call, 18 Dec: options must fit the situation, and a template
+    # cannot see it, so no blocking (it suits a stranger; a teenager rarely blocks a friend).
+    for line in INQUIRE_TEMPLATES["alternatives"][band]:
+        lead, question = _lead_and_question(line)
+        assert not OPTION_WORD.search(question), line
+    lead, _ = _lead_and_question(INQUIRE_TEMPLATES["alternatives"][band][0])
+    examples = plan_check.actions(lead, asserted=False)
+    assert len(examples) >= 2 and "block" not in examples, examples
 
 
 @pytest.mark.parametrize("move", MOVES)

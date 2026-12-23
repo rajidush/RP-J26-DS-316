@@ -60,33 +60,45 @@ INTERCEPT_SCHEMA = {
 # and age band. The easier form is asked once after "I don't know". They are the
 # template arm of the output study and the fallback for model-written lines.
 # None names an emotion (S3), hints at blame, or invites the child to describe the
-# content; only the 8-10 alternatives move offers options, exactly two (S4), and
-# 8-10 gets concrete questions with no hypotheticals (ADR 0007). Wording pending
-# the owner's approval.
+# content; only the alternatives move offers options: exactly two for 8-10, and in
+# 11-13 and 14-15 examples before an open question (S4, owner's decision A).
+#
+# Reworded in ticket 27 (23 Dec 2026). Sources, cited per line below:
+#   [C] the counsellor's written review, 23 Nov (.scratch/pp2-validation/counsellor-review-comments-2026-11-23.md)
+#   [K] the calibration call, 18 Dec: support the child before asking; "That's okay" alone can brush them off;
+#       options must fit the situation, so no blocking in a template that cannot see whether it was a friend
+#   [P] Piaget's stages and the evidence against fixed stage ages (evidence/research/piaget_stages_research_2026-12-23.md):
+#       8-10 concrete questions about what happened; 11-13 asks from experience, not a what-if; 14-15 one
+#       hypothetical step anchored to one named value
+# The rationale per band is in ADR 0007's consequences.
 INQUIRE_TEMPLATES = {
     "clarify": {
-        "8-10": ("Can you tell me what you were doing just before?",
-                 "That's okay. What app were you using just then?"),
-        "11-13": ("What were you doing just before this came up?",
-                  "No pressure. What's one thing you remember from just before?"),
-        "14-15": ("Can you walk me through what was going on just before?",
-                  "That's fine, take your time. What's one thing you remember from just before?"),
+        "8-10": ("You're not in trouble. Can you tell me what you were doing just before?",          # [C]
+                 "That's okay, it can be hard to talk sometimes. What were you up to just then?"),   # [C][K]
+        "11-13": ("You're not in trouble, I just want to understand. What was going on just before?",  # [C]
+                  "Take your time, there's no wrong answer. What's one thing you remember from just before?"),  # [C]
+        "14-15": ("I'm here to help, not to judge. Can you walk me through what was going on just before?",  # [C][K]
+                  "Fair enough, that can be hard to put into words. How are you doing right now?"),  # [K]
     },
     "consequences": {
-        "8-10": ("How did you feel when it came up?",
-                 "That's okay. What's one word for how you felt?"),
-        "11-13": ("What do you think might happen if it comes up again?",
-                  "No pressure. What might happen next?"),
-        "14-15": ("How do you think this could affect you later on?",
-                  "That's fine. What's one way it could matter later?"),
+        "8-10": ("How did you feel when it came up?",                                                 # unchanged [P]
+                 "Thanks for trying, feelings can be hard to name. What's one word for how you felt?"),  # [C][K]
+        "11-13": ("When something like this comes up, what happens next for you?",                   # [P]
+                  "No rush, it's a tricky question. What happens after something like this?"),        # [C][P]
+        "14-15": ("Thinking ahead, how could something like this affect your wellbeing?",             # [C][P]
+                  "All good, take your time. What's one way it could matter for you later?"),         # [C]
     },
     "alternatives": {
-        "8-10": ("Next time, would you like to tell a grown-up you trust or close it and do something else?",
-                 "That's okay. Next time, would you tell a grown-up or close it?"),
-        "11-13": ("What's one thing you could do if it happens again?",
-                  "No pressure. What's one small thing that might help next time?"),
-        "14-15": ("What are your options if this comes up again, and which one fits you best?",
-                  "That's fine. What's one thing that might work for you next time?"),
+        "8-10": ("Let's think about next time together. "                                             # [C]
+                 "Would you like to tell a grown-up you trust, or close it and do something else?",
+                 "No problem, we can go slowly. Next time, would you tell a grown-up, or close it?"),  # [C][K]
+        "11-13": ("Some people report it or tell an adult they trust. "                               # [C][K][P]
+                  "What's one thing you could do if it happens again?",
+                  "That's alright, it's a lot to think about. What's one small thing that might help next time?"),  # [C]
+        "14-15": ("Some people report it or talk to someone they trust. "                             # [C][K]
+                  "What step would fit you best if this comes up again?",
+                  "Totally fine, you don't need it all figured out. "                                 # [C]
+                  "What's one thing that might work for you next time?"),
     },
 }
 
