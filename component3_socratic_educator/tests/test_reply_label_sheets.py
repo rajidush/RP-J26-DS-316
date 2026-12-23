@@ -166,6 +166,56 @@ def test_instructions_give_the_three_fixed_lists_and_the_skip_value(tmp_path, ex
     assert "`skip`" in text and "sensitive" in text
 
 
+def _section(text, heading):
+    return re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", text, re.M | re.S).group(1)
+
+
+def _examples(text):
+    """(reply, emotion, distress, stance, why) rows of the worked-examples table."""
+    return re.findall(r"^\| \"(.+?)\" \| `(\w+)` \| `(\w+)` \| `(\w+)` \| (.+?) \|$", text, re.M)
+
+
+def test_rater_instructions_give_the_rules_agreed_in_the_calibration_call(tmp_path):
+    """Window 0's call (18 Dec 2026) agreed rules that the real sheets must carry, not only the practice copy."""
+    run, _ = make_sheets(tmp_path)
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    rules = _section(text, "Agreed rules")
+    assert "18 December 2026" in rules
+    for words in ("this reply only", "earlier", "`disengaged`", "`past`", "says is over", "emoji", "`discord`",
+                  "`notes`"):
+        assert words in rules, words
+    assert "not evidence" not in text and "calibration sheet" not in text
+
+
+def test_rater_instructions_show_worked_examples_written_for_them_including_the_agreed_rules(tmp_path):
+    from src import codebook
+    run, _ = make_sheets(tmp_path)
+    examples = _examples((run / "instructions.md").read_text(encoding="utf-8"))
+    values = (codebook.EXPRESSED_EMOTIONS, codebook.DISTRESS_SEVERITIES, codebook.STANCES)
+    assert examples and all(label in allowed for e in examples for label, allowed in zip(e[1:4], values))
+    by_reply = {e[0]: e[1:] for e in examples}
+    # a feeling from an earlier message is not carried over (the re-rate row of the call)
+    assert by_reply["watching minecraft vids"][:3] == ("neutral", "none", "neutral")
+    assert "earlier" in by_reply["watching minecraft vids"][3]
+    # a non-answer is no distress, and two signs: "not my fault" at the educator wins
+    assert by_reply["dunno. nothing really"][:3] == ("neutral", "none", "disengaged")
+    assert any(e[1] == "anger" and e[2] == "none" and e[3] == "discord" and re.search(r"[\U0001F300-\U0001FAFF]", e[0])
+               for e in examples)
+    # the examples are the instructions' own: none is a reply on the sheets
+    shown = {r["child_reply"] for r in read_sheet(run / "classmate_reply_labels.csv")}
+    assert not shown & set(by_reply)
+
+
+def test_the_codebook_definitions_stay_the_ones_the_off_the_shelf_arm_is_prompted_with(tmp_path):
+    """The rules are added beside the codebook's one-line definitions, which Gemma also reads (ticket 13)."""
+    from src import codebook
+    run, _ = make_sheets(tmp_path)
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    for part in PARTS:
+        about, values = codebook.CODEBOOK_GUIDE[part]
+        assert about in text and all(f"- `{v}`: {d}" in text for v, d in values.items()), part
+
+
 @pytest.mark.parametrize("category, marked", [("self_harm_language", "yes"), ("self_harm_imagery", "yes"),
                                               ("grooming_language", "yes"), ("explicit_visual", "yes"),
                                               ("cyberbullying", ""), ("violence", "")])

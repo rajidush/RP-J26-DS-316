@@ -110,7 +110,7 @@ depends on a live input source. Diagram: `docs/architecture/fsm-state-diagram.md
   - *constructed*: "I'll block them" after "What's one thing you could do if it happens again?";
   - *chosen*: one of two or more actions an educator line offered, named or pointed at
     ("I'd tell my mum" or "the first one" after the 8-10 line "would you like to tell a
-    grown-up you trust or close it ...?");
+    grown-up you trust, or close it ...?");
   - *echoed*: the one action an educator line proposed, repeated or agreed to ("yes" after
     "Blocking them might help. Could you try that?");
   - *none*: no concrete safer action. "I'll be careful" is not concrete, and a step the child
@@ -432,6 +432,15 @@ python inquire_finetune.py build-pp2 --draw evidence/inquire/pp2_scenario_draw_2
 - `draft_run.json` records, per stage run, the teacher model asked for and the models that answered, the backend and address, temperature and token limit, the teacher seed ("not recorded"), the plan seed (rows only), the prompt version, the training prompt's hash, the code's hash and the runtime.
 
 The INQUIRE guidance inside every prompt follows the counsellor's written review (23 Nov; ticket 27): an optional reassuring sentence, varied acknowledgements, "work it out together" in the 8–10 alternatives, a blame-free 11–13 clarify ("not in trouble"), one value (wellbeing, privacy or digital footprint) in the 14–15 consequences, and, owner's decision A (25 Nov), one or two varied examples (blocking, reporting, an adult they trust) named in the 11–13 and 14–15 alternatives. Outside alternatives a line may not offer a choice, so the guidance there asks for one thing, never a list. Naming examples means some older children's plans will count as chosen or echoed, not constructed.
+
+The template lines (`INQUIRE_TEMPLATES`) follow the same review, the calibration call (18 Dec) and Piaget's stages (23 Dec, ticket 27; `evidence/research/piaget_stages_research_2026-12-23.md`, rationale in ADR 0007). Each band is worded for its less advanced children:
+- 8–10 asks about what happened, never a what-if;
+- 11–13 asks about consequences from the child's experience ("When something like this comes up, what happens next for you?");
+- 14–15 asks one hypothetical step about one value (wellbeing).
+
+The 11–13 and 14–15 alternatives lines name two examples that fit any situation (reporting it, an adult or someone they trust), before an open question; blocking is left out, because it suits a stranger but rarely a friend. Each easier form opens with a different acknowledgement, followed by support ("That's okay, it can be hard to talk sometimes.").
+
+The guidance and the dataset prompts were not changed, so the adapter's training prompts still match the prompts it is run with.
 
 ## PP2 simulated children (ticket 06)
 

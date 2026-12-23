@@ -77,6 +77,7 @@ evidence/
 | `schema_validation_2026-10-15_after-review` | Every recorded trigger, record and delivered line re-validated (761/763) |
 | `readability_2026-10-20` | Readability of child-facing lines for the youngest band |
 | `readability_2026-10-26` | The same with INQUIRE's new Socratic-move templates, scored per age band (ticket 03) |
+| `readability_2026-12-23` | The same after the templates were reworded from the counsellor's review, the calibration call and Piaget's stages (ticket 27); the first run written with LF line endings |
 
 ## Moved on 25 Oct 2026
 

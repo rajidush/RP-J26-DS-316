@@ -162,15 +162,16 @@ def main(argv=None) -> int:
     }
 
     out_dir.mkdir()
-    with (out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
+    # LF on every platform: evidence files are byte-for-byte records (runs before 23 Dec 2026 were CRLF on Windows).
+    with (out_dir / f"{name}.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for set_name, lines in sets.items():
             for line in lines:
                 f.write(json.dumps({"set": set_name, "line": line,
                                     "flesch_kincaid_grade": textstat.flesch_kincaid_grade(line)},
                                    ensure_ascii=False) + "\n")
     (out_dir / f"{name}.summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
-                                                  encoding="utf-8")
-    (out_dir / f"{name}.md").write_text(to_markdown(summary), encoding="utf-8")
+                                                  encoding="utf-8", newline="\n")
+    (out_dir / f"{name}.md").write_text(to_markdown(summary), encoding="utf-8", newline="\n")
     for set_name, s in summary["sets"].items():
         p = s["passage"]
         print(f"{set_name}: FK {p['flesch_kincaid_grade']:.1f}, Spache {p['spache_grade']:.1f}, "

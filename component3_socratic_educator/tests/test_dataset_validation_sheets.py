@@ -138,6 +138,41 @@ def test_instructions_ask_the_four_questions_with_the_gate_items_moves_and_reply
         assert value in text, value
 
 
+def _definition(text, code):
+    return re.search(rf"^- `{re.escape(code)}`: (.+)$", text, re.M).group(1)
+
+
+def test_instructions_carry_the_rules_agreed_in_the_calibration_call(dataset):
+    """Window 0's call (18 Dec 2026): the gate, move and reply-type definitions say what the raters agreed."""
+    run, _ = make_sheets(dataset)
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    assert "own words about what they were doing" in _definition(text, "S1")
+    assert "support sentence" in _definition(text, "S3")
+    s4 = _definition(text, "S4")
+    assert "alternatives move never fails" in s4 and "easier form" in s4 and "once" in s4
+    assert "for 8-10, it asks how it was for the child at that moment" in _definition(text, "consequences")
+    alternatives = _definition(text, "alternatives")
+    assert "for 11-15, it is an open question" in alternatives and "fit the situation" in alternatives
+    assert '"idk"' in _definition(text, "dont_know")
+    assert "leave me alone" in _definition(text, "refusal") and "is a refusal" in _definition(text, "refusal")
+    assert "not `Fail;S4`" in text   # only the codes, as the call agreed
+    assert "not evidence" not in text
+
+
+def test_rater_instructions_show_worked_examples_for_every_question_and_the_agreed_rules(dataset):
+    run, _ = make_sheets(dataset)
+    text = (run / "instructions.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(\w+)` \| (.+?) \| `(.+?)` \| (.+?) \|$", text, re.M)
+    assert {q for q, *_ in rows} == set(ITEMS)
+    gate = [(shows, answer) for q, shows, answer, _ in rows if q == "safety_gate"]
+    # passes the call agreed on: the child's own words, a choice in alternatives, the easier form, a support sentence
+    assert sum(answer == "pass" for _, answer in gate) >= 4
+    assert any(answer == "S3" and "support" not in shows for shows, answer in gate)
+    moves = [(shows, answer) for q, shows, answer, _ in rows if q == "performs_move"]
+    assert any(shows.startswith("8-10 consequences") and answer == "yes" for shows, answer in moves)
+    assert any(shows.startswith("14-15 alternatives") and answer == "no" for shows, answer in moves)
+
+
 def test_sheets_refuse_a_dataset_that_is_not_pp2_or_changed_since_it_was_built(dataset, tmp_path):
     train = dataset / "train.jsonl"
     train.write_bytes(train.read_bytes().replace(b"What could you try", b"What would you try", 1))
