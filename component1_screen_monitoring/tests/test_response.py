@@ -169,7 +169,7 @@ def test_new_payload_extends_hold_and_resets_clear_count(ctl):
 def test_escalates_blur_to_block_but_never_downgrades(ctl):
     c, overlay, _ = ctl
     assert c.on_payload(_payload("violence", 0.70), FRAME) == "blur"
-    assert c.on_payload(_payload("violence", 0.92), FRAME) == "block"
+    assert c.on_payload(_payload("violence", 0.97), FRAME) == "block"
     assert c.on_payload(_payload("violence", 0.60), FRAME) == "block"
     assert overlay.calls == ["blur", "block"]
 
@@ -321,9 +321,9 @@ def test_sent_payload_carries_triggering_score_for_later_frames(ctl):
 def test_sent_payload_follows_escalation(ctl):
     c, _, _ = ctl
     c.on_payload(_payload(conf=0.70), FRAME)           # blur
-    c.on_payload(_payload(conf=0.92), FRAME)           # escalated → block by 0.92
+    c.on_payload(_payload(conf=0.97), FRAME)           # escalated → block by 0.97
     sent = c.sent_payload(_payload(conf=0.60))
-    assert sent["confidence_score"] == 0.92 and sent["context_metadata"]["frame_score"] == 0.60
+    assert sent["confidence_score"] == 0.97 and sent["context_metadata"]["frame_score"] == 0.60
 
 
 def test_sent_payload_unchanged_when_hidden_or_other_incident(ctl):

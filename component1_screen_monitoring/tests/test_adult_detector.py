@@ -105,7 +105,7 @@ def test_loads_falconsai_with_auto_classes_by_default(monkeypatch):
     calls = _mock_transformers(monkeypatch, {0: "normal", 1: "nsfw"}, [0.0, 0.0])
     det = RealAdultContentDetector(device="cpu")
     assert calls["processor_from"] == calls["model_from"] == "Falconsai/nsfw_image_detection"
-    assert det.model_version == "nsfw_image_detection" and det.threshold == 0.80
+    assert det.model_version == "nsfw_image_detection" and det.threshold == 0.50
 
 
 def test_nsfw_index_read_from_id2label_not_hard_coded(monkeypatch):
@@ -174,10 +174,10 @@ def test_runs_a_real_tiny_local_model(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_adult_settings_live_next_to_violence_thresholds():
-    assert config.ADULT_BLOCK_THRESHOLD == 0.80
+    assert config.ADULT_BLOCK_THRESHOLD == 0.50                          # Bayes rule (results/11_thresholds)
     assert config.ADULT_MODEL_ID == "Falconsai/nsfw_image_detection"
     assert config.ADULT_DETECTION_ENABLED is True
-    assert (config.THRESHOLD, config.BLOCK_THRESHOLD) == (0.5, 0.85)      # violence unchanged
+    assert (config.THRESHOLD, config.BLOCK_THRESHOLD) == (0.5, 0.95)      # blur kept; block by Neyman–Pearson
     assert "explicit_visual" in config.BLOCK_CATEGORIES
 
 
@@ -191,9 +191,9 @@ def test_adult_off_returns_violence_unchanged():
 
 
 def test_neither_flagged_keeps_violence_result_with_both_scores():
-    out = combine_detections(_violence(0.3), _adult(0.6))
+    out = combine_detections(_violence(0.3), _adult(0.4))
     assert (out.category, out.confidence, out.flagged) == ("safe", 0.3, False)
-    assert out.scores == {"violence": 0.3, "adult_content": 0.6}
+    assert out.scores == {"violence": 0.3, "adult_content": 0.4}
     assert out.inference_ms == 70.0                                    # both models' time
 
 
@@ -216,16 +216,16 @@ def test_adult_block_beats_violence_blur():
 
 def test_both_block_higher_score_wins():
     assert combine_detections(_violence(0.95), _adult(0.85)).category == "violence"
-    assert combine_detections(_violence(0.86), _adult(0.97)).category == "adult_content"
+    assert combine_detections(_violence(0.96), _adult(0.97)).category == "adult_content"
 
 
 def test_both_block_equal_scores_prefers_violence():
-    assert combine_detections(_violence(0.9), _adult(0.9)).category == "violence"
+    assert combine_detections(_violence(0.97), _adult(0.97)).category == "violence"
 
 
 def test_adult_has_no_blur_tier():
-    assert detection_action(_adult(0.79)) is None                  # below 0.80 → nothing
-    assert detection_action(_adult(0.80)) == "block"               # at 0.80 → block
+    assert detection_action(_adult(0.49)) is None                  # below 0.50 → nothing
+    assert detection_action(_adult(0.50)) == "block"               # at 0.50 → block
 
 
 def test_combine_works_with_namespace_detections():
@@ -286,7 +286,7 @@ def test_mock_trigger_is_an_adult_content_example():
 
 def test_schema_documents_context_metadata_category():
     prop = _schema()["properties"]["context_metadata"]["properties"]["category"]
-    assert prop["enum"] == ["violence", "adult_content"]
+    assert prop["enum"] == ["violence", "adult_content", "weapon"]      # "weapon" added 2026-12-19
 
 
 def test_mock_demo_payloads_carry_category():
@@ -385,7 +385,8 @@ def _run_monitor_once(monkeypatch, extra_argv):
 
     monkeypatch.setattr(det_mod, "ViolenceDetector", Det)
     monkeypatch.setattr(run_monitor, "capture_and_classify",
-                        lambda d, strategy, adult_detector=None: seen.update(adult=adult_detector))
+                        lambda d, strategy, adult_detector=None, weapon_detector=None:
+                        seen.update(adult=adult_detector, weapon=weapon_detector))
     monkeypatch.setattr(sys, "argv", ["run_monitor.py", "--once", *extra_argv])
     run_monitor.main()
     return seen
@@ -394,7 +395,7 @@ def _run_monitor_once(monkeypatch, extra_argv):
 def test_adult_detection_on_by_default(monkeypatch, no_adult_model_download):
     seen = _run_monitor_once(monkeypatch, [])
     assert isinstance(seen["adult"], no_adult_model_download)
-    assert seen["adult"].threshold == 0.80 and seen["adult"].device == "cpu"
+    assert seen["adult"].threshold == 0.50 and seen["adult"].device == "cpu"
 
 
 def test_no_adult_flag_turns_it_off(monkeypatch, no_adult_model_download):

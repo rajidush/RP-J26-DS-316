@@ -11,6 +11,19 @@ used for fine-tuning.
 the URL lists and the CSV source logs are in git. Anyone can rebuild the
 dataset with the commands below.
 
+> **Approved exception: shooting TEST set (2026-12-01).** The rule that violent
+> content is never scraped (violent images come only from RLVS frames) has
+> **one** exception, approved by the component owner: `urls_shooting.txt` lists
+> pages that show **shooting** scenes (movie stills, news footage frames,
+> first-person-shooter game screenshots). They are scraped into `shooting_pages/`
+> (log: `shooting_sources.csv`) **only to measure the shooting gap**, i.e. how well
+> the deployed model detects shooting on screen (`results/07_shooting_eval/`).
+> They are **not for training**: these URLs, their websites, the screenshots and
+> the XD-Violence shooting videos used for the shooting composites must never be
+> used to train or tune a model, and future training data must exclude them.
+> There are no gore sites in the list. Any news page showing injured people,
+> bodies, blood or gore is dropped at review, and the removal is logged.
+
 ## Train vs test
 
 There are two strictly separate sets. **The TEST set is frozen**: it is not
@@ -109,6 +122,72 @@ Review of `train_pages/`: 448 screenshots from 169 URLs (23 URLs skipped by
 robots.txt or errors). 7 removed (bot-check / access-denied / 403 / 404 /
 CAPTCHA pages and one blank page), logged as `removed_after_review` in
 `train_sources.csv`; no violent imagery found. 441 kept.
+
+## Shooting TEST set (approved exception — test only)
+
+Measures how well the models detect **shooting** on screen (`results/07_shooting_eval/`).
+Never used for training (see the note at the top).
+
+| File | What |
+|---|---|
+| `urls_shooting.txt` | 69 approved URLs (32 on 2026-12-02 + 37 on 2026-12-08), each tagged `type=game/movie/news`. Skipped (robots.txt) and dropped (real war) lines are kept as comments with the reason. In git, so training can exclude them. |
+| `shooting_pages/<sourceid>_<n>.png` | Viewport screenshots (scraper as above, 2 s delay, robots.txt): 94 + 105 = 199 captured |
+| `shooting_sources.csv` | every scrape attempt |
+| `shooting_review.csv` | one row per screenshot: `decision` kept/removed, `type`, `shot` (`firing` = muzzle flash / tracer / discharge visible; `aiming` = gun clearly pointed at a target or the camera), `reason` for every removal |
+
+Review (2026-12-02): **21 kept, 73 removed.** Removed screens show text, ads,
+pop-ups, a bot check, faces without guns, guns held but not aimed, or images
+cut off by the viewport. No news page showed injured people, bodies, blood or
+gore, and the two real-war pages were dropped before scraping. The
+XD-Violence shooting (B2) composites are **pending**, waiting for the videos.
+
+Expansion review (2026-12-09, 37 new URLs, 105 screenshots): **17 kept, 88 removed**
+— same reasons, plus Cloudflare blocks (3 British Army pages), images that did not
+load, and 3 screens dropped under the no-casualties rule (film stills showing a
+wounded / dying man or men lying on the ground). Total: **38 kept** (game 12,
+movie 16, news 10; aiming 30, firing 8), short of the ~50 target.
+
+```bash
+python src/scrape_screenshots.py --urls data/screens/urls_shooting.txt \
+    --out data/screens/shooting_pages --log data/screens/shooting_sources.csv
+# review every screenshot → shooting_review.csv
+python src/check_shooting_leakage.py      # → results/07_shooting_eval/shooting_leakage.json
+python src/eval_shooting.py               # → results/07_shooting_eval/
+```
+
+## Hard-negative SAFE test set (test only)
+
+Safe pages that are hard for the detectors: lots of skin or close bodies
+(swimwear/underwear shops, beach/pool, sport, medical/breastfeeding, museum art,
+makeup, dance) and guns that are not in use (gun-maker pages, game-store character
+art, toy blasters, film posters). Policy: swimwear, beach, sport, medical,
+breastfeeding and art pages are **SAFE** (like the NPDI "difficult" non-porn class),
+so any blur / block on them is a false alarm (`results/08_hardneg_eval/`). No
+explicit pages. Test only — not for training.
+
+| File | What |
+|---|---|
+| `urls_hardneg.txt` | 80 approved URLs (2026-12-08), each tagged `type=` swimwear, beach, sport, health, art, makeup, dance, gunshop, gamestore, toyblaster, poster. No website shared with `urls.txt`, `urls_train.txt` or `urls_shooting.txt`. In git. |
+| `hardneg_pages/<sourceid>_<n>.png` | viewport screenshots (same scraper): 206 captured from 77 URLs (Center Parcs, ABT and EA never loaded) |
+| `hardneg_sources.csv` | every scrape attempt (first pass + one retry of failed URLs) |
+| `hardneg_review.csv` | one row per screenshot: `decision` kept/removed, `type`, `reason` (what the kept screen shows, or why it was removed) |
+
+Review (2026-12-09; two more dropped 2026-12-13): **166 kept, 40 removed** (removed:
+bot checks / access denied, 404, age-check overlays hiding the page, images not loaded,
+text- or footer-only screens, one banner with a man aiming a rifle, one horror poster
+that may be graphic, and two dropped as "ambiguous label" — the Browning hunting photo
+with a hunted elk and the V&A Samson-killing-a-Philistine sculpture).
+Kept by type: sport 26, swimwear 18, beach 18, gamestore 18, health 16, poster 16,
+art 15, dance 15, gunshop 12, makeup 9, toyblaster 3 (both Smyths pages returned
+"Access Denied", so toy blasters are thin).
+
+```bash
+python src/scrape_screenshots.py --urls data/screens/urls_hardneg.txt \
+    --out data/screens/hardneg_pages --log data/screens/hardneg_sources.csv
+# review every screenshot → hardneg_review.csv
+python src/check_hardneg_leakage.py       # → results/08_hardneg_eval/hardneg_leakage.json
+python src/eval_hardneg.py                # → results/08_hardneg_eval/
+```
 
 ## Sources (TEST set)
 

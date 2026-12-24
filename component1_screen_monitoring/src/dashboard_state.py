@@ -43,7 +43,8 @@ class Reading:
     region_box: tuple[int, int, int, int] | None = None
     n_crops: int = 1
     p_adult: float | None = None   # P(nsfw); None when adult detection is off
-    category: str = "safe"         # "violence" / "adult_content" — which model triggered
+    category: str = "safe"         # "violence" / "adult_content" / "weapon" — which model triggered
+    p_gun: float | None = None     # RF-DETR gun score; None when weapon detection is off
 
 
 @dataclass
@@ -91,12 +92,14 @@ class ReadingHistory:
     def payloads_newest_first(self) -> list[dict]:
         return list(reversed(self.payloads))
 
-    def chart_rows(self, threshold: float, adult_threshold: float | None = None) -> list[dict]:
+    def chart_rows(self, threshold: float, adult_threshold: float | None = None,
+                   weapon_threshold: float | None = None) -> list[dict]:
         """
         Rows for the score-over-time chart: x = seconds since monitoring
         started, plus the threshold as a flat line. With *adult_threshold*,
         each row also has ``p_nsfw`` (None for frames read with adult detection
-        off) and ``adult_threshold``.
+        off) and ``adult_threshold``; with *weapon_threshold*, ``p_gun`` and
+        ``weapon_threshold`` likewise.
         """
         rows = []
         for r in self.readings:
@@ -105,6 +108,8 @@ class ReadingHistory:
                    "p_violent": r.p_violent, "threshold": threshold}
             if adult_threshold is not None:
                 row.update(p_nsfw=r.p_adult, adult_threshold=adult_threshold)
+            if weapon_threshold is not None:
+                row.update(p_gun=r.p_gun, weapon_threshold=weapon_threshold)
             rows.append(row)
         return rows
 
@@ -136,13 +141,14 @@ def process_frame(
     strategy: str,
     prev: Image.Image | None = None,
     adult_detector: Any | None = None,
+    weapon_detector: Any | None = None,
 ) -> tuple[Reading, Image.Image, Image.Image]:
     """
     Capture one frame, classify its regions, and build the payload if flagged.
 
     Mirrors one iteration of ``component1.run_monitoring_loop`` (same
-    ``classify_frame`` — violence regions plus, if given, the adult detector on
-    the same frame — tracker and ``build_payload``), plus timings and a
+    ``classify_frame`` — violence regions plus, if given, the adult and weapon
+    detectors on the same whole frame — tracker and ``build_payload``), plus timings and a
     thumbnail for display.
 
     Returns ``(reading, thumbnail, motion_reference)`` — pass the last one back
@@ -151,7 +157,7 @@ def process_frame(
     t0 = time.perf_counter()
     frame = capture_fn()
     capture_ms = (time.perf_counter() - t0) * 1000
-    detection = classify_frame(detector, frame.image, prev, strategy, adult_detector)
+    detection = classify_frame(detector, frame.image, prev, strategy, adult_detector, weapon_detector)
     scores = getattr(detection, "scores", None) or {}
 
     incident = tracker.update(frame, detection.flagged)
@@ -172,6 +178,7 @@ def process_frame(
         n_crops=detection.n_crops,
         p_adult=scores.get("adult_content"),
         category=detection.category,
+        p_gun=scores.get("weapon"),
     )
     box = detection.region_box if detection.region != "full" else None   # full = no box
     thumb = make_thumbnail(frame.image, blur=detection.flagged, box=box)

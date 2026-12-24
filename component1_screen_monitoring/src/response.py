@@ -17,7 +17,8 @@ Behaviour (thresholds in config.py):
   ≥ MIN_HOLD_S has passed since the last flagged payload AND the last
   CLEAR_FRAMES consecutive frames were safe — no on/off flicker.
 * After a dismiss, payloads from the same incident (session_id) do not
-  re-show the overlay for DISMISS_GRACE_S unless confidence ≥ BLOCK_THRESHOLD.
+  re-show the overlay for DISMISS_GRACE_S unless confidence ≥ BLOCK_THRESHOLD
+  (weapon-only payloads never override a dismissal: they can only blur).
 
 Detection keeps running while the overlay is up when the overlay is excluded
 from screen capture (capture_exclusion.py). Where it cannot be excluded,
@@ -43,11 +44,11 @@ from typing import Any, Callable
 try:
     from .config import (BLOCK_THRESHOLD, CAPTURE_EXCLUSION_FALLBACK, CLEAR_FRAMES,
                          DISMISS_GRACE_S, E2E_LATENCY_JSON, MIN_HOLD_S)
-    from .response_policy import decide, stronger
+    from .response_policy import decide, is_weapon_only, stronger
 except ImportError:
     from config import (BLOCK_THRESHOLD, CAPTURE_EXCLUSION_FALLBACK, CLEAR_FRAMES,
                         DISMISS_GRACE_S, E2E_LATENCY_JSON, MIN_HOLD_S)
-    from response_policy import decide, stronger
+    from response_policy import decide, is_weapon_only, stronger
 
 log = logging.getLogger(__name__)
 
@@ -178,7 +179,7 @@ class ResponseController:
         with self._lock:
             now = self._clock()
             sid = payload["session_id"]
-            if self._suppressed(sid, payload["confidence_score"], now):
+            if self._suppressed(sid, payload["confidence_score"], now, is_weapon_only(payload)):
                 log.info("dismissed by user — not re-showing incident %s (grace %.0fs)",
                          sid[:8], self.dismiss_grace_s)
                 return self.action
@@ -279,10 +280,10 @@ class ResponseController:
 
     # -- internals -----------------------------------------------------------
 
-    def _suppressed(self, sid: str, confidence: float, now: float) -> bool:
+    def _suppressed(self, sid: str, confidence: float, now: float, weapon_only: bool = False) -> bool:
         return (sid == self._dismissed_session and self._dismissed_at is not None
                 and now - self._dismissed_at < self.dismiss_grace_s
-                and confidence < self.block_threshold)
+                and (weapon_only or confidence < self.block_threshold))
 
     def _show(self, action: str, payload: dict, frame: Any, emitted_at: float) -> None:
         rec = None

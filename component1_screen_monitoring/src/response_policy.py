@@ -6,7 +6,8 @@ Pure Python (no GUI) so it can be unit-tested and reasoned about on its own.
 Rules (thresholds in config.py)
 -------------------------------
     risk_category in BLOCK_CATEGORIES (explicit_visual, self_harm_imagery) → block
-    violence, confidence ≥ BLOCK_THRESHOLD (0.85)                          → block
+    context_metadata.category "weapon" (only the gun detector fired)       → blur, never block
+    violence, confidence ≥ BLOCK_THRESHOLD (0.95)                          → block
     violence, confidence <  BLOCK_THRESHOLD                                → blur
     unknown_flagged                                                        → blur
 
@@ -49,6 +50,11 @@ def is_valid(payload: dict) -> bool:
         return False
 
 
+def is_weapon_only(payload: dict) -> bool:
+    """True when only the weapon (gun) detector fired: context_metadata.category == "weapon"."""
+    return (payload.get("context_metadata") or {}).get("category") == "weapon"
+
+
 def decide(payload: dict, override: str = "auto",
            block_threshold: float = BLOCK_THRESHOLD) -> str | None:
     """
@@ -65,6 +71,8 @@ def decide(payload: dict, override: str = "auto",
     category = payload["risk_category"]
     if category in BLOCK_CATEGORIES:
         return "block"
+    if is_weapon_only(payload):
+        return "blur"                            # the gun detector alone never blocks
     if category == "violence":
         return "block" if payload["confidence_score"] >= block_threshold else "blur"
     return "blur"                                # unknown_flagged (and any future category)

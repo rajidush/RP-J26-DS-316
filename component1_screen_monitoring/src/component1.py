@@ -14,14 +14,16 @@ Two modes
   unless turned off — the AdultContentDetector on the SAME in-memory frame,
   and emit a schema-validated payload for every flagged frame.
 
-Two detectors
--------------
-``combine_detections()`` merges the two results into one Detection: the one
+Three detectors
+---------------
+``combine_detections()`` merges the results into one Detection: the one
 whose response is stronger wins (block > blur; on a tie, the higher score).
 Violence: blur at ≥ config.THRESHOLD, block at ≥ config.BLOCK_THRESHOLD.
-Adult content: block at ≥ config.ADULT_BLOCK_THRESHOLD (no blur tier). With
-adult detection off — or not flagged — the violence result passes through
-unchanged, so violence behaves exactly as before. One payload per frame.
+Adult content: block at ≥ config.ADULT_BLOCK_THRESHOLD (no blur tier).
+Weapon (RF-DETR gun, whole screen only): blur at ≥ config.WEAPON_GUN_THRESHOLD —
+never block; it wins only when NEITHER other model fired (a blur tie goes to
+violence). With adult / weapon detection off — or not flagged — the violence
+result passes through unchanged. One payload per frame.
 
 A frame that is not flagged produces NO payload: the schema describes a
 risk trigger and has no "safe" category. Raw frames are never written to
@@ -29,8 +31,9 @@ disk or included in a payload. ``context_metadata.model_version`` names the
 checkpoint that made the decision (e.g. "violence-vit-screen-ft-v2"); the
 schema allows extra context_metadata keys, so Component 3 is unaffected.
 
-``context_metadata.category`` is ``"violence"`` or ``"adult_content"`` — which
-model triggered. Adult payloads carry ``risk_category: "explicit_visual"``
+``context_metadata.category`` is ``"violence"``, ``"adult_content"`` or ``"weapon"``
+— which model triggered. Weapon-only payloads keep ``risk_category: "violence"``
+(Function 2 blurs them whatever the score). Adult payloads carry ``risk_category: "explicit_visual"``
 (already in the schema enum, always blocked by Function 2). It lives in
 context_metadata, not at the top level, because Component 3 builds its
 TriggerPayload dataclass with ``TriggerPayload(**payload)``.
@@ -66,7 +69,7 @@ CONTENT_TYPE = "image"
 
 #: Detector category → schema risk_category. The detector category itself is
 #: sent as context_metadata.category.
-_RISK_CATEGORY = {"violence": "violence", "adult_content": "explicit_visual"}
+_RISK_CATEGORY = {"violence": "violence", "adult_content": "explicit_visual", "weapon": "violence"}
 
 #: Response severity, same order as response_policy.SEVERITY (not imported:
 #: response_policy imports this module).
@@ -125,9 +128,9 @@ def build_payload(
 
     *model_version* defaults to config.MODEL_VERSION; callers that hold a
     detector pass ``detector.model_version`` so --model-dir is reported correctly.
-    A detection that names its own ``model_version`` (the adult detector's) wins.
+    A detection that names its own ``model_version`` (the adult / weapon detector's) wins.
     ``context_metadata.category`` is the detector category ("violence" /
-    "adult_content").
+    "adult_content" / "weapon").
     """
     if not detection.flagged:
         return None
@@ -151,12 +154,15 @@ def detection_action(detection: Any, block_threshold: float = BLOCK_THRESHOLD) -
     """
     The response a flagged detection gets: "block" / "blur", or ``None`` if not flagged.
     Mirrors response_policy.decide(): adult content is always blocked (its
-    threshold IS the block threshold); violence blocks at ≥ *block_threshold*.
+    threshold IS the block threshold); a weapon-only detection is always blurred;
+    violence blocks at ≥ *block_threshold*.
     """
     if not detection.flagged:
         return None
     if detection.category == "adult_content":
         return "block"
+    if detection.category == "weapon":
+        return "blur"
     return "block" if detection.confidence >= block_threshold else "blur"
 
 
@@ -168,46 +174,55 @@ def _with(detection: Any, **changes) -> Any:
 
 
 def combine_detections(violence: Any, adult: Any | None = None,
-                       block_threshold: float = BLOCK_THRESHOLD) -> Any:
+                       block_threshold: float = BLOCK_THRESHOLD, weapon: Any | None = None) -> Any:
     """
-    Merge the violence and adult results for ONE frame into one Detection.
+    Merge the violence, adult and weapon results for ONE frame into one Detection.
 
-    * ``adult is None`` (adult detection off) → *violence*, unchanged.
-    * Neither flagged → the violence result (category "safe").
+    * ``adult`` and ``weapon`` both ``None`` (both off) → *violence*, unchanged.
+    * None flagged → the violence result (category "safe").
     * One flagged → that one.
-    * Both flagged → the stronger response (block > blur); on a tie the higher
-      score, and violence if the scores are equal too.
+    * Several flagged → the stronger response (block > blur). On a tie, violence /
+      adult beat weapon (a weapon-only payload means ONLY the gun detector fired),
+      then the higher score, then violence if the scores are equal too.
 
-    The result carries ``scores = {"violence": p, "adult_content": p}`` and
-    ``inference_ms`` = both models' time together.
+    The result carries ``scores`` = {"violence": p, "adult_content": p, "weapon": p}
+    (only the models that ran) and ``inference_ms`` = all models' time together.
     """
-    if adult is None:
+    if adult is None and weapon is None:
         return violence
-    flagged = [d for d in (violence, adult) if d.flagged]
+    ran = [d for d in (violence, adult, weapon) if d is not None]
+    flagged = [d for d in ran if d.flagged]
     winner = (max(flagged, key=lambda d: (_SEVERITY[detection_action(d, block_threshold)],
-                                          d.confidence))
+                                          d is not weapon, d.confidence))
               if flagged else violence)
-    return _with(winner,
-                 scores={"violence": violence.confidence, "adult_content": adult.confidence},
-                 inference_ms=round(violence.inference_ms + adult.inference_ms, 1))
+    scores = {"violence": violence.confidence}
+    if adult is not None:
+        scores["adult_content"] = adult.confidence
+    if weapon is not None:
+        scores["weapon"] = weapon.confidence
+    return _with(winner, scores=scores,
+                 inference_ms=round(sum(d.inference_ms for d in ran), 1))
 
 
 def classify_frame(detector: Any, image: Any, prev_image: Any | None, strategy: str,
-                   adult_detector: Any | None = None) -> Any:
+                   adult_detector: Any | None = None, weapon_detector: Any | None = None) -> Any:
     """
-    Run the violence detector (region *strategy*) and, if given, the adult
-    detector (whole frame) on the same in-memory image; return the combined Detection.
+    Run the violence detector (region *strategy*) and, if given, the adult and weapon
+    detectors on the same in-memory image; return the combined Detection. The adult and
+    weapon detectors always see the WHOLE frame — never tiles, even in strict mode.
     """
     violence = detector.predict_regions(image, prev_image, strategy)
     adult = adult_detector.predict(image) if adult_detector is not None else None
-    return combine_detections(violence, adult)
+    weapon = weapon_detector.predict(image) if weapon_detector is not None else None
+    return combine_detections(violence, adult, weapon=weapon)
 
 
 def _scores_text(detection: Any) -> str:
     scores = getattr(detection, "scores", None)
     if not scores:
         return f"p_violent={detection.confidence:.4f}"
-    return f"p_violent={scores['violence']:.4f} p_nsfw={scores['adult_content']:.4f}"
+    names = {"violence": "p_violent", "adult_content": "p_nsfw", "weapon": "p_gun"}
+    return " ".join(f"{names[k]}={v:.4f}" for k, v in scores.items())
 
 
 class IncidentTracker:
@@ -250,15 +265,17 @@ def capture_and_classify(
     capture_fn: Callable[[], Any] | None = None,
     strategy: str = REGION_STRATEGY,
     adult_detector: Any | None = None,
+    weapon_detector: Any | None = None,
 ) -> dict | None:
     """
     Capture one real frame, classify it, and return a payload (or ``None`` if not flagged).
 
     A single frame has no previous frame, so the "motion" region is skipped.
-    *adult_detector* (optional) also runs on the same frame — see combine_detections.
+    *adult_detector* / *weapon_detector* (optional) also run on the same frame — see
+    combine_detections.
     """
     frame = (capture_fn or _default_capture)()
-    detection = classify_frame(detector, frame.image, None, strategy, adult_detector)
+    detection = classify_frame(detector, frame.image, None, strategy, adult_detector, weapon_detector)
     log.info("frame %s → %s (%s, violence region %s, %d crops, %.0f ms)", frame.frame_reference,
              detection.category, _scores_text(detection), detection.region, detection.n_crops,
              detection.inference_ms)
@@ -277,6 +294,7 @@ def run_monitoring_loop(
     should_stop: Callable[[], bool] = lambda: False,
     frame_gate: Callable[[], bool] | None = None,
     adult_detector: Any | None = None,
+    weapon_detector: Any | None = None,
 ) -> dict:
     """
     Sample the screen every *interval* seconds and emit a payload per flagged frame.
@@ -303,7 +321,9 @@ def run_monitoring_loop(
         entirely (no capture, no classification; counted in "skipped"). Used by
         Function 2's "pause" fallback while an un-excludable overlay is visible.
     adult_detector : optional AdultContentDetector, run on the same in-memory
-        frame; ``None`` = violence only (run_monitor.py --no-adult)
+        frame; ``None`` = off (run_monitor.py --no-adult)
+    weapon_detector : optional WeaponDetector (RF-DETR gun), run on the same in-memory
+        frame, whole screen only; ``None`` = off (run_monitor.py --no-weapon)
 
     Returns
     -------
@@ -317,9 +337,12 @@ def run_monitoring_loop(
     prev = None                                   # small grayscale copy of the last frame
 
     log.info("monitoring started — interval=%ss, max_iterations=%s, threshold=%s, strategy=%s, "
-             "adult detection=%s", interval, max_iterations, getattr(detector, "threshold", "?"),
-             strategy, "off" if adult_detector is None
-             else f"on (block at {getattr(adult_detector, 'threshold', '?')})")
+             "adult detection=%s, weapon detection=%s", interval, max_iterations,
+             getattr(detector, "threshold", "?"), strategy,
+             "off" if adult_detector is None
+             else f"on (block at {getattr(adult_detector, 'threshold', '?')})",
+             "off" if weapon_detector is None
+             else f"on (blur at gun >= {getattr(weapon_detector, 'threshold', '?')}, whole screen)")
     try:
         while (max_iterations is None or stats["frames"] < max_iterations) and not should_stop():
             t0 = time.monotonic()
@@ -329,7 +352,8 @@ def run_monitoring_loop(
                 continue
             try:
                 frame = capture_fn()                  # replaces the previous frame
-                detection = classify_frame(detector, frame.image, prev, strategy, adult_detector)
+                detection = classify_frame(detector, frame.image, prev, strategy, adult_detector,
+                                           weapon_detector)
                 prev = motion_reference(frame.image)
                 incident = tracker.update(frame, detection.flagged)
                 payload = None

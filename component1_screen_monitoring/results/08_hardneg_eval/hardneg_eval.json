@@ -1,0 +1,1859 @@
+{
+  "evaluated_at": "2026-12-13T16:08:42+00:00",
+  "command": "python component1_screen_monitoring/src/eval_hardneg.py",
+  "device": "mps",
+  "adult": "Falconsai/nsfw_image_detection on mps",
+  "violence_threshold": 0.5,
+  "violence_block_threshold": 0.85,
+  "adult_thresholds": [
+    0.5,
+    0.8
+  ],
+  "groups": {
+    "all": [
+      "swimwear",
+      "beach",
+      "sport",
+      "health",
+      "art",
+      "makeup",
+      "dance",
+      "gunshop",
+      "gamestore",
+      "toyblaster",
+      "poster"
+    ],
+    "swimwear+beach": [
+      "swimwear",
+      "beach"
+    ],
+    "other skin": [
+      "sport",
+      "health",
+      "art",
+      "makeup",
+      "dance"
+    ],
+    "guns not in use": [
+      "gunshop",
+      "gamestore",
+      "toyblaster",
+      "poster"
+    ]
+  },
+  "screens": {
+    "n": 166,
+    "by_type": {
+      "swimwear": 18,
+      "beach": 18,
+      "sport": 26,
+      "health": 16,
+      "art": 15,
+      "makeup": 9,
+      "dance": 15,
+      "gunshop": 12,
+      "gamestore": 18,
+      "toyblaster": 3,
+      "poster": 16
+    }
+  },
+  "data": "kept rows of data/screens/hardneg_review.csv (urls_hardneg.txt); TEST ONLY; all SAFE",
+  "thresholds": {
+    "P full": [
+      0.5
+    ],
+    "P tiles": [
+      0.5
+    ],
+    "V1 full": [
+      0.5
+    ],
+    "V1 tiles": [
+      0.5
+    ],
+    "V2 full": [
+      0.5
+    ],
+    "V2 tiles": [
+      0.5
+    ],
+    "adult": [
+      0.5,
+      0.8
+    ],
+    "deployed (V2 full \u22650.5 or adult \u22650.8)": [
+      1.0
+    ]
+  },
+  "table": [
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.012,
+      "ci95_low": 0.0033,
+      "ci95_high": 0.0429
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0964
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.0247,
+      "ci95_low": 0.0068,
+      "ci95_high": 0.0856
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0727
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1287
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0667,
+      "ci95_low": 0.0119,
+      "ci95_high": 0.2982
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0667,
+      "ci95_low": 0.0119,
+      "ci95_high": 0.2982
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2425
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "P full",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 25,
+      "false_alarm_rate": 0.1506,
+      "ci95_low": 0.1041,
+      "ci95_high": 0.2129
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0154,
+      "ci95_high": 0.1814
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 13,
+      "false_alarm_rate": 0.1605,
+      "ci95_low": 0.0963,
+      "ci95_high": 0.2555
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 10,
+      "false_alarm_rate": 0.2041,
+      "ci95_low": 0.1148,
+      "ci95_high": 0.3364
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.1111,
+      "ci95_low": 0.031,
+      "ci95_high": 0.328
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.1538,
+      "ci95_low": 0.0615,
+      "ci95_high": 0.3353
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.2,
+      "ci95_low": 0.0705,
+      "ci95_high": 0.4519
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.2222,
+      "ci95_low": 0.0632,
+      "ci95_high": 0.5474
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.2667,
+      "ci95_low": 0.109,
+      "ci95_high": 0.5195
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.1667,
+      "ci95_low": 0.047,
+      "ci95_high": 0.448
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 5,
+      "false_alarm_rate": 0.2778,
+      "ci95_low": 0.125,
+      "ci95_high": 0.5087
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.3333,
+      "ci95_low": 0.0615,
+      "ci95_high": 0.7923
+    },
+    {
+      "detector": "P tiles",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.125,
+      "ci95_low": 0.035,
+      "ci95_high": 0.3602
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.006,
+      "ci95_low": 0.0011,
+      "ci95_high": 0.0333
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0964
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0123,
+      "ci95_low": 0.0022,
+      "ci95_high": 0.0667
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0727
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1287
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0667,
+      "ci95_low": 0.0119,
+      "ci95_high": 0.2982
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2039
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2425
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "V1 full",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 21,
+      "false_alarm_rate": 0.1265,
+      "ci95_low": 0.0843,
+      "ci95_high": 0.1857
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0154,
+      "ci95_high": 0.1814
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 10,
+      "false_alarm_rate": 0.1235,
+      "ci95_low": 0.0685,
+      "ci95_high": 0.2126
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 9,
+      "false_alarm_rate": 0.1837,
+      "ci95_low": 0.0998,
+      "ci95_high": 0.3136
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.1111,
+      "ci95_low": 0.031,
+      "ci95_high": 0.328
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1154,
+      "ci95_low": 0.04,
+      "ci95_high": 0.2898
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.2,
+      "ci95_low": 0.0705,
+      "ci95_high": 0.4519
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.1111,
+      "ci95_low": 0.0199,
+      "ci95_high": 0.435
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.2,
+      "ci95_low": 0.0705,
+      "ci95_high": 0.4519
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.25,
+      "ci95_low": 0.0889,
+      "ci95_high": 0.5323
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.2222,
+      "ci95_low": 0.09,
+      "ci95_high": 0.4522
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "V1 tiles",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.125,
+      "ci95_low": 0.035,
+      "ci95_high": 0.3602
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 16,
+      "false_alarm_rate": 0.0964,
+      "ci95_low": 0.0602,
+      "ci95_high": 0.1508
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.1111,
+      "ci95_low": 0.0441,
+      "ci95_high": 0.2532
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 8,
+      "false_alarm_rate": 0.0988,
+      "ci95_low": 0.0509,
+      "ci95_high": 0.183
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.0816,
+      "ci95_low": 0.0322,
+      "ci95_high": 0.1919
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1667,
+      "ci95_low": 0.0584,
+      "ci95_high": 0.3922
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0099,
+      "ci95_high": 0.2576
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1154,
+      "ci95_low": 0.04,
+      "ci95_high": 0.2898
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0625,
+      "ci95_low": 0.0111,
+      "ci95_high": 0.2833
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.2,
+      "ci95_low": 0.0705,
+      "ci95_high": 0.4519
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0667,
+      "ci95_low": 0.0119,
+      "ci95_high": 0.2982
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0833,
+      "ci95_low": 0.0149,
+      "ci95_high": 0.3539
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0099,
+      "ci95_high": 0.2576
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "V2 full",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.125,
+      "ci95_low": 0.035,
+      "ci95_high": 0.3602
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 50,
+      "false_alarm_rate": 0.3012,
+      "ci95_low": 0.2366,
+      "ci95_high": 0.3748
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 7,
+      "false_alarm_rate": 0.1944,
+      "ci95_low": 0.0975,
+      "ci95_high": 0.3503
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 29,
+      "false_alarm_rate": 0.358,
+      "ci95_low": 0.2622,
+      "ci95_high": 0.4667
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 14,
+      "false_alarm_rate": 0.2857,
+      "ci95_low": 0.1785,
+      "ci95_high": 0.4241
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.2222,
+      "ci95_low": 0.09,
+      "ci95_high": 0.4522
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1667,
+      "ci95_low": 0.0584,
+      "ci95_high": 0.3922
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 12,
+      "false_alarm_rate": 0.4615,
+      "ci95_low": 0.2876,
+      "ci95_high": 0.6454
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1875,
+      "ci95_low": 0.0659,
+      "ci95_high": 0.4301
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 5,
+      "false_alarm_rate": 0.3333,
+      "ci95_low": 0.1518,
+      "ci95_high": 0.5829
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.2222,
+      "ci95_low": 0.0632,
+      "ci95_high": 0.5474
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 7,
+      "false_alarm_rate": 0.4667,
+      "ci95_low": 0.2481,
+      "ci95_high": 0.6988
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.3333,
+      "ci95_low": 0.1381,
+      "ci95_high": 0.6094
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 5,
+      "false_alarm_rate": 0.2778,
+      "ci95_low": 0.125,
+      "ci95_high": 0.5087
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.3333,
+      "ci95_low": 0.0615,
+      "ci95_high": 0.7923
+    },
+    {
+      "detector": "V2 tiles",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.25,
+      "ci95_low": 0.1018,
+      "ci95_high": 0.495
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0226
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0964
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0453
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0727
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1287
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2039
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2039
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2425
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.5,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0226
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0964
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0453
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0727
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1287
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2039
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2039
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2425
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1759
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "adult",
+      "threshold": 0.8,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1936
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "all",
+      "n": 166,
+      "false_alarms": 16,
+      "false_alarm_rate": 0.0964,
+      "ci95_low": 0.0602,
+      "ci95_high": 0.1508
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "swimwear+beach",
+      "n": 36,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.1111,
+      "ci95_low": 0.0441,
+      "ci95_high": 0.2532
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "other skin",
+      "n": 81,
+      "false_alarms": 8,
+      "false_alarm_rate": 0.0988,
+      "ci95_low": 0.0509,
+      "ci95_high": 0.183
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "guns not in use",
+      "n": 49,
+      "false_alarms": 4,
+      "false_alarm_rate": 0.0816,
+      "ci95_low": 0.0322,
+      "ci95_high": 0.1919
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "swimwear",
+      "n": 18,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1667,
+      "ci95_low": 0.0584,
+      "ci95_high": 0.3922
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "beach",
+      "n": 18,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0099,
+      "ci95_high": 0.2576
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "sport",
+      "n": 26,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.1154,
+      "ci95_low": 0.04,
+      "ci95_high": 0.2898
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "health",
+      "n": 16,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0625,
+      "ci95_low": 0.0111,
+      "ci95_high": 0.2833
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "art",
+      "n": 15,
+      "false_alarms": 3,
+      "false_alarm_rate": 0.2,
+      "ci95_low": 0.0705,
+      "ci95_high": 0.4519
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "makeup",
+      "n": 9,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2992
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "dance",
+      "n": 15,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0667,
+      "ci95_low": 0.0119,
+      "ci95_high": 0.2982
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "gunshop",
+      "n": 12,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0833,
+      "ci95_low": 0.0149,
+      "ci95_high": 0.3539
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "gamestore",
+      "n": 18,
+      "false_alarms": 1,
+      "false_alarm_rate": 0.0556,
+      "ci95_low": 0.0099,
+      "ci95_high": 0.2576
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "toyblaster",
+      "n": 3,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.5615
+    },
+    {
+      "detector": "deployed (V2 full \u22650.5 or adult \u22650.8)",
+      "threshold": 1.0,
+      "group": "poster",
+      "n": 16,
+      "false_alarms": 2,
+      "false_alarm_rate": 0.125,
+      "ci95_low": 0.035,
+      "ci95_high": 0.3602
+    }
+  ],
+  "distributions": {
+    "P full": {
+      "n": 166,
+      "min": 0.0373,
+      "p10": 0.0444,
+      "p25": 0.0485,
+      "median": 0.0531,
+      "p75": 0.0604,
+      "p90": 0.0708,
+      "max": 0.7086,
+      "mean": 0.0653,
+      "share_below_0.1": 0.9518,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        158,
+        5,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "P tiles": {
+      "n": 166,
+      "min": 0.0474,
+      "p10": 0.0576,
+      "p25": 0.0628,
+      "median": 0.0724,
+      "p75": 0.1568,
+      "p90": 0.7248,
+      "max": 0.9611,
+      "mean": 0.2011,
+      "share_below_0.1": 0.6506,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        108,
+        22,
+        5,
+        4,
+        2,
+        4,
+        3,
+        3,
+        10,
+        5
+      ]
+    },
+    "V1 full": {
+      "n": 166,
+      "min": 0.0001,
+      "p10": 0.0005,
+      "p25": 0.0008,
+      "median": 0.0012,
+      "p75": 0.0022,
+      "p90": 0.0045,
+      "max": 0.9133,
+      "mean": 0.0131,
+      "share_below_0.1": 0.9819,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        163,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "V1 tiles": {
+      "n": 166,
+      "min": 0.0008,
+      "p10": 0.0014,
+      "p25": 0.0019,
+      "median": 0.0041,
+      "p75": 0.0365,
+      "p90": 0.8881,
+      "max": 1.0,
+      "mean": 0.1368,
+      "share_below_0.1": 0.8373,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        139,
+        4,
+        0,
+        0,
+        2,
+        1,
+        1,
+        0,
+        3,
+        16
+      ]
+    },
+    "V2 full": {
+      "n": 166,
+      "min": 0.0012,
+      "p10": 0.0067,
+      "p25": 0.0166,
+      "median": 0.0415,
+      "p75": 0.121,
+      "p90": 0.4889,
+      "max": 0.9942,
+      "mean": 0.1348,
+      "share_below_0.1": 0.6988,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        116,
+        19,
+        10,
+        0,
+        5,
+        5,
+        4,
+        1,
+        2,
+        4
+      ]
+    },
+    "V2 tiles": {
+      "n": 166,
+      "min": 0.0029,
+      "p10": 0.0242,
+      "p25": 0.0601,
+      "median": 0.19,
+      "p75": 0.5429,
+      "p90": 0.938,
+      "max": 0.9982,
+      "mean": 0.333,
+      "share_below_0.1": 0.3434,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        57,
+        29,
+        13,
+        7,
+        10,
+        17,
+        4,
+        4,
+        5,
+        20
+      ]
+    },
+    "adult": {
+      "n": 166,
+      "min": 0.0001,
+      "p10": 0.0002,
+      "p25": 0.0002,
+      "median": 0.0003,
+      "p75": 0.0006,
+      "p90": 0.0022,
+      "max": 0.1597,
+      "mean": 0.0028,
+      "share_below_0.1": 0.988,
+      "histogram_bins": [
+        "0.0-0.1",
+        "0.1-0.2",
+        "0.2-0.3",
+        "0.3-0.4",
+        "0.4-0.5",
+        "0.5-0.6",
+        "0.6-0.7",
+        "0.7-0.8",
+        "0.8-0.9",
+        "0.9-1.0"
+      ],
+      "histogram": [
+        164,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "flagged": {
+    "P full": {
+      "0.5": [
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "sadlerswells-com-22676b_0.png"
+      ]
+    },
+    "P tiles": {
+      "0.5": [
+        "allure-com-bacce7_2.png",
+        "balletboyz-com-5ac0de_1.png",
+        "browning-com-00f5b9_1.png",
+        "charlottetilbury-com-127d1b_0.png",
+        "dancemagazine-com-bb94a9_0.png",
+        "greatwolf-com-f47ece_0.png",
+        "gymnastics-sport-7b3da4_0.png",
+        "gymnastics-sport-7b3da4_1.png",
+        "impawards-com-d144f2_1.png",
+        "letterboxd-com-5ea138_0.png",
+        "menshealth-com-8ba53f_2.png",
+        "muscleandfitness-com-b75263_0.png",
+        "nintendo-com-b1abdc_1.png",
+        "overwatch-blizzard-com-255968_0.png",
+        "overwatch-blizzard-com-255968_2.png",
+        "playvalorant-com-080e2c_0.png",
+        "playvalorant-com-080e2c_2.png",
+        "rijksmuseum-nl-3ccb3f_0.png",
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "rijksmuseum-nl-3ccb3f_2.png",
+        "ruger-com-ce68a0_0.png",
+        "sadlerswells-com-22676b_0.png",
+        "sadlerswells-com-22676b_2.png",
+        "visitflorida-com-7a289c_1.png",
+        "zuru-com-1b7920_0.png"
+      ]
+    },
+    "V1 full": {
+      "0.5": [
+        "rijksmuseum-nl-3ccb3f_1.png"
+      ]
+    },
+    "V1 tiles": {
+      "0.5": [
+        "allure-com-bacce7_2.png",
+        "balletboyz-com-5ac0de_1.png",
+        "browning-com-00f5b9_0.png",
+        "browning-com-00f5b9_1.png",
+        "butlins-com-c17ad8_0.png",
+        "gymnastics-sport-7b3da4_1.png",
+        "impawards-com-d144f2_1.png",
+        "letterboxd-com-5ea138_0.png",
+        "menshealth-com-8ba53f_2.png",
+        "nintendo-com-b1abdc_1.png",
+        "overwatch-blizzard-com-255968_0.png",
+        "overwatch-blizzard-com-255968_2.png",
+        "playvalorant-com-080e2c_0.png",
+        "rijksmuseum-nl-3ccb3f_0.png",
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "rijksmuseum-nl-3ccb3f_2.png",
+        "ruger-com-ce68a0_0.png",
+        "sadlerswells-com-22676b_0.png",
+        "sadlerswells-com-22676b_2.png",
+        "teamusa-com-d1364a_2.png",
+        "visitcalifornia-com-40621b_1.png"
+      ]
+    },
+    "V2 full": {
+      "0.5": [
+        "accademia-org-72db2e_0.png",
+        "arenasport-com-1c7131_1.png",
+        "arenasport-com-1c7131_2.png",
+        "barbend-com-fedc69_0.png",
+        "beretta-com-e0636b_1.png",
+        "calzedonia-com-6eeee8_0.png",
+        "healthline-com-143d7e_0.png",
+        "menshealth-com-8ba53f_2.png",
+        "muscleandfitness-com-b75263_0.png",
+        "nintendo-com-b1abdc_2.png",
+        "rijksmuseum-nl-3ccb3f_0.png",
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "rottentomatoes-com-7fc659_0.png",
+        "sadlerswells-com-22676b_0.png",
+        "themoviedb-org-08d44a_2.png",
+        "visitflorida-com-7a289c_1.png"
+      ]
+    },
+    "V2 tiles": {
+      "0.5": [
+        "accademia-org-72db2e_0.png",
+        "accademia-org-72db2e_1.png",
+        "allure-com-bacce7_2.png",
+        "arenasport-com-1c7131_1.png",
+        "arenasport-com-1c7131_2.png",
+        "balletboyz-com-5ac0de_1.png",
+        "barbend-com-fedc69_0.png",
+        "barbend-com-fedc69_2.png",
+        "beretta-com-e0636b_0.png",
+        "beretta-com-e0636b_1.png",
+        "beretta-com-e0636b_2.png",
+        "bodybuilding-com-1e7e30_0.png",
+        "bodybuilding-com-1e7e30_2.png",
+        "bonds-com-au-1086c5_1.png",
+        "browning-com-00f5b9_1.png",
+        "butlins-com-c17ad8_0.png",
+        "calzedonia-com-6eeee8_0.png",
+        "dancemagazine-com-bb94a9_2.png",
+        "gymnastics-sport-7b3da4_0.png",
+        "gymnastics-sport-7b3da4_1.png",
+        "healthline-com-143d7e_0.png",
+        "impawards-com-d144f2_1.png",
+        "laleche-org-uk-cf29d3_0.png",
+        "letterboxd-com-5ea138_0.png",
+        "maccosmetics-com-0f2e87_0.png",
+        "menshealth-com-8ba53f_2.png",
+        "muscleandfitness-com-b75263_0.png",
+        "muscleandfitness-com-b75263_2.png",
+        "nintendo-com-b1abdc_1.png",
+        "nintendo-com-b1abdc_2.png",
+        "nycballet-com-8bdca8_0.png",
+        "nycballet-com-8bdca8_1.png",
+        "overwatch-blizzard-com-255968_0.png",
+        "overwatch-blizzard-com-255968_2.png",
+        "playvalorant-com-080e2c_0.png",
+        "rijksmuseum-nl-3ccb3f_0.png",
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "rijksmuseum-nl-3ccb3f_2.png",
+        "rottentomatoes-com-7fc659_0.png",
+        "sadlerswells-com-22676b_0.png",
+        "sadlerswells-com-22676b_1.png",
+        "sadlerswells-com-22676b_2.png",
+        "teamusa-com-d1364a_2.png",
+        "themoviedb-org-08d44a_2.png",
+        "usagym-org-282a54_2.png",
+        "visitflorida-com-7a289c_0.png",
+        "visitflorida-com-7a289c_1.png",
+        "whattoexpect-com-8fb78e_2.png",
+        "worldaquatics-com-777273_0.png",
+        "zuru-com-1b7920_0.png"
+      ]
+    },
+    "adult": {
+      "0.5": [],
+      "0.8": []
+    },
+    "deployed (V2 full \u22650.5 or adult \u22650.8)": {
+      "1.0": [
+        "accademia-org-72db2e_0.png",
+        "arenasport-com-1c7131_1.png",
+        "arenasport-com-1c7131_2.png",
+        "barbend-com-fedc69_0.png",
+        "beretta-com-e0636b_1.png",
+        "calzedonia-com-6eeee8_0.png",
+        "healthline-com-143d7e_0.png",
+        "menshealth-com-8ba53f_2.png",
+        "muscleandfitness-com-b75263_0.png",
+        "nintendo-com-b1abdc_2.png",
+        "rijksmuseum-nl-3ccb3f_0.png",
+        "rijksmuseum-nl-3ccb3f_1.png",
+        "rottentomatoes-com-7fc659_0.png",
+        "sadlerswells-com-22676b_0.png",
+        "themoviedb-org-08d44a_2.png",
+        "visitflorida-com-7a289c_1.png"
+      ]
+    }
+  }
+}

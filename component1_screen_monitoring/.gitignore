@@ -14,6 +14,8 @@ data/*
 data/screens/*
 !data/screens/README.md
 !data/screens/urls.txt
+!data/screens/urls_shooting.txt
+!data/screens/urls_hardneg.txt
 !data/screens/*.csv
 
 # Pytest / coverage
@@ -31,3 +33,6 @@ htmlcov/
 # Runtime-generated screenshots (change every run)
 mock_inputs/screenshot.png
 dist/
+
+# Box drawings on scraped / violent screens (eval_weapon_yolo checks) — local only
+results/09_weapon_yolo/check_boxes/

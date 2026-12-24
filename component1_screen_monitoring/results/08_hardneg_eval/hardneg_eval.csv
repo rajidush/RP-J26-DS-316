@@ -1,0 +1,136 @@
+detector,threshold,group,n,false_alarms,false_alarm_rate,ci95_low,ci95_high
+P full,0.5,all,166,2,0.012,0.0033,0.0429
+P full,0.5,swimwear+beach,36,0,0.0,0.0,0.0964
+P full,0.5,other skin,81,2,0.0247,0.0068,0.0856
+P full,0.5,guns not in use,49,0,0.0,0.0,0.0727
+P full,0.5,swimwear,18,0,0.0,0.0,0.1759
+P full,0.5,beach,18,0,0.0,0.0,0.1759
+P full,0.5,sport,26,0,0.0,0.0,0.1287
+P full,0.5,health,16,0,0.0,0.0,0.1936
+P full,0.5,art,15,1,0.0667,0.0119,0.2982
+P full,0.5,makeup,9,0,0.0,0.0,0.2992
+P full,0.5,dance,15,1,0.0667,0.0119,0.2982
+P full,0.5,gunshop,12,0,0.0,0.0,0.2425
+P full,0.5,gamestore,18,0,0.0,0.0,0.1759
+P full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+P full,0.5,poster,16,0,0.0,0.0,0.1936
+P tiles,0.5,all,166,25,0.1506,0.1041,0.2129
+P tiles,0.5,swimwear+beach,36,2,0.0556,0.0154,0.1814
+P tiles,0.5,other skin,81,13,0.1605,0.0963,0.2555
+P tiles,0.5,guns not in use,49,10,0.2041,0.1148,0.3364
+P tiles,0.5,swimwear,18,0,0.0,0.0,0.1759
+P tiles,0.5,beach,18,2,0.1111,0.031,0.328
+P tiles,0.5,sport,26,4,0.1538,0.0615,0.3353
+P tiles,0.5,health,16,0,0.0,0.0,0.1936
+P tiles,0.5,art,15,3,0.2,0.0705,0.4519
+P tiles,0.5,makeup,9,2,0.2222,0.0632,0.5474
+P tiles,0.5,dance,15,4,0.2667,0.109,0.5195
+P tiles,0.5,gunshop,12,2,0.1667,0.047,0.448
+P tiles,0.5,gamestore,18,5,0.2778,0.125,0.5087
+P tiles,0.5,toyblaster,3,1,0.3333,0.0615,0.7923
+P tiles,0.5,poster,16,2,0.125,0.035,0.3602
+V1 full,0.5,all,166,1,0.006,0.0011,0.0333
+V1 full,0.5,swimwear+beach,36,0,0.0,0.0,0.0964
+V1 full,0.5,other skin,81,1,0.0123,0.0022,0.0667
+V1 full,0.5,guns not in use,49,0,0.0,0.0,0.0727
+V1 full,0.5,swimwear,18,0,0.0,0.0,0.1759
+V1 full,0.5,beach,18,0,0.0,0.0,0.1759
+V1 full,0.5,sport,26,0,0.0,0.0,0.1287
+V1 full,0.5,health,16,0,0.0,0.0,0.1936
+V1 full,0.5,art,15,1,0.0667,0.0119,0.2982
+V1 full,0.5,makeup,9,0,0.0,0.0,0.2992
+V1 full,0.5,dance,15,0,0.0,0.0,0.2039
+V1 full,0.5,gunshop,12,0,0.0,0.0,0.2425
+V1 full,0.5,gamestore,18,0,0.0,0.0,0.1759
+V1 full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V1 full,0.5,poster,16,0,0.0,0.0,0.1936
+V1 tiles,0.5,all,166,21,0.1265,0.0843,0.1857
+V1 tiles,0.5,swimwear+beach,36,2,0.0556,0.0154,0.1814
+V1 tiles,0.5,other skin,81,10,0.1235,0.0685,0.2126
+V1 tiles,0.5,guns not in use,49,9,0.1837,0.0998,0.3136
+V1 tiles,0.5,swimwear,18,0,0.0,0.0,0.1759
+V1 tiles,0.5,beach,18,2,0.1111,0.031,0.328
+V1 tiles,0.5,sport,26,3,0.1154,0.04,0.2898
+V1 tiles,0.5,health,16,0,0.0,0.0,0.1936
+V1 tiles,0.5,art,15,3,0.2,0.0705,0.4519
+V1 tiles,0.5,makeup,9,1,0.1111,0.0199,0.435
+V1 tiles,0.5,dance,15,3,0.2,0.0705,0.4519
+V1 tiles,0.5,gunshop,12,3,0.25,0.0889,0.5323
+V1 tiles,0.5,gamestore,18,4,0.2222,0.09,0.4522
+V1 tiles,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V1 tiles,0.5,poster,16,2,0.125,0.035,0.3602
+V2 full,0.5,all,166,16,0.0964,0.0602,0.1508
+V2 full,0.5,swimwear+beach,36,4,0.1111,0.0441,0.2532
+V2 full,0.5,other skin,81,8,0.0988,0.0509,0.183
+V2 full,0.5,guns not in use,49,4,0.0816,0.0322,0.1919
+V2 full,0.5,swimwear,18,3,0.1667,0.0584,0.3922
+V2 full,0.5,beach,18,1,0.0556,0.0099,0.2576
+V2 full,0.5,sport,26,3,0.1154,0.04,0.2898
+V2 full,0.5,health,16,1,0.0625,0.0111,0.2833
+V2 full,0.5,art,15,3,0.2,0.0705,0.4519
+V2 full,0.5,makeup,9,0,0.0,0.0,0.2992
+V2 full,0.5,dance,15,1,0.0667,0.0119,0.2982
+V2 full,0.5,gunshop,12,1,0.0833,0.0149,0.3539
+V2 full,0.5,gamestore,18,1,0.0556,0.0099,0.2576
+V2 full,0.5,toyblaster,3,0,0.0,0.0,0.5615
+V2 full,0.5,poster,16,2,0.125,0.035,0.3602
+V2 tiles,0.5,all,166,50,0.3012,0.2366,0.3748
+V2 tiles,0.5,swimwear+beach,36,7,0.1944,0.0975,0.3503
+V2 tiles,0.5,other skin,81,29,0.358,0.2622,0.4667
+V2 tiles,0.5,guns not in use,49,14,0.2857,0.1785,0.4241
+V2 tiles,0.5,swimwear,18,4,0.2222,0.09,0.4522
+V2 tiles,0.5,beach,18,3,0.1667,0.0584,0.3922
+V2 tiles,0.5,sport,26,12,0.4615,0.2876,0.6454
+V2 tiles,0.5,health,16,3,0.1875,0.0659,0.4301
+V2 tiles,0.5,art,15,5,0.3333,0.1518,0.5829
+V2 tiles,0.5,makeup,9,2,0.2222,0.0632,0.5474
+V2 tiles,0.5,dance,15,7,0.4667,0.2481,0.6988
+V2 tiles,0.5,gunshop,12,4,0.3333,0.1381,0.6094
+V2 tiles,0.5,gamestore,18,5,0.2778,0.125,0.5087
+V2 tiles,0.5,toyblaster,3,1,0.3333,0.0615,0.7923
+V2 tiles,0.5,poster,16,4,0.25,0.1018,0.495
+adult,0.5,all,166,0,0.0,0.0,0.0226
+adult,0.5,swimwear+beach,36,0,0.0,0.0,0.0964
+adult,0.5,other skin,81,0,0.0,0.0,0.0453
+adult,0.5,guns not in use,49,0,0.0,0.0,0.0727
+adult,0.5,swimwear,18,0,0.0,0.0,0.1759
+adult,0.5,beach,18,0,0.0,0.0,0.1759
+adult,0.5,sport,26,0,0.0,0.0,0.1287
+adult,0.5,health,16,0,0.0,0.0,0.1936
+adult,0.5,art,15,0,0.0,0.0,0.2039
+adult,0.5,makeup,9,0,0.0,0.0,0.2992
+adult,0.5,dance,15,0,0.0,0.0,0.2039
+adult,0.5,gunshop,12,0,0.0,0.0,0.2425
+adult,0.5,gamestore,18,0,0.0,0.0,0.1759
+adult,0.5,toyblaster,3,0,0.0,0.0,0.5615
+adult,0.5,poster,16,0,0.0,0.0,0.1936
+adult,0.8,all,166,0,0.0,0.0,0.0226
+adult,0.8,swimwear+beach,36,0,0.0,0.0,0.0964
+adult,0.8,other skin,81,0,0.0,0.0,0.0453
+adult,0.8,guns not in use,49,0,0.0,0.0,0.0727
+adult,0.8,swimwear,18,0,0.0,0.0,0.1759
+adult,0.8,beach,18,0,0.0,0.0,0.1759
+adult,0.8,sport,26,0,0.0,0.0,0.1287
+adult,0.8,health,16,0,0.0,0.0,0.1936
+adult,0.8,art,15,0,0.0,0.0,0.2039
+adult,0.8,makeup,9,0,0.0,0.0,0.2992
+adult,0.8,dance,15,0,0.0,0.0,0.2039
+adult,0.8,gunshop,12,0,0.0,0.0,0.2425
+adult,0.8,gamestore,18,0,0.0,0.0,0.1759
+adult,0.8,toyblaster,3,0,0.0,0.0,0.5615
+adult,0.8,poster,16,0,0.0,0.0,0.1936
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,all,166,16,0.0964,0.0602,0.1508
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,swimwear+beach,36,4,0.1111,0.0441,0.2532
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,other skin,81,8,0.0988,0.0509,0.183
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,guns not in use,49,4,0.0816,0.0322,0.1919
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,swimwear,18,3,0.1667,0.0584,0.3922
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,beach,18,1,0.0556,0.0099,0.2576
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,sport,26,3,0.1154,0.04,0.2898
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,health,16,1,0.0625,0.0111,0.2833
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,art,15,3,0.2,0.0705,0.4519
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,makeup,9,0,0.0,0.0,0.2992
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,dance,15,1,0.0667,0.0119,0.2982
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,gunshop,12,1,0.0833,0.0149,0.3539
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,gamestore,18,1,0.0556,0.0099,0.2576
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,toyblaster,3,0,0.0,0.0,0.5615
+deployed (V2 full ≥0.5 or adult ≥0.8),1.0,poster,16,2,0.125,0.035,0.3602

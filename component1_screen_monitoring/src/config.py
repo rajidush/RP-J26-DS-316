@@ -11,7 +11,9 @@ from pathlib import Path
 COMPONENT_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = COMPONENT_ROOT.parent
 
-#: P(violent) at or above which a frame is flagged.
+#: P(violent) at or above which a frame is flagged (blurred). Bayes rule with equal costs
+#: (Elkan 2001): flag when P ≥ c10 / (c10 + c01) = 0.5. Kept after the derivation in
+#: results/11_thresholds/ (max-F1 and Youden's J both gave 0.25: more recall, ~2× false alarms).
 THRESHOLD: float = 0.5
 
 #: Detection modes — same model and threshold, different crops of each frame
@@ -51,6 +53,23 @@ ADULT_MODEL_ID: str = "Falconsai/nsfw_image_detection"
 #: (run_monitor.py --no-adult, or the dashboard toggle).
 ADULT_DETECTION_ENABLED: bool = True
 
+#: Third model — weapon (gun) detection: the pretrained RF-DETR Nano
+#: Subh775/Threat-Detection-RFDETR (MIT licence; package rfdetr, Apache-2.0), GUN class
+#: only, whole screen only (never tiles, even in strict mode). Weights are NOT in git:
+#: download checkpoint_best_total.pth from Hugging Face into WEAPON_MODEL_DIR. Loaded
+#: with torch.load(weights_only=True) after a SHA-256 check. Chosen in
+#: results/09_weapon_yolo/ (weapon_rule.md).
+WEAPON_MODEL_SOURCE: str = "Subh775/Threat-Detection-RFDETR"
+WEAPON_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "weapon-threat-rfdetr"
+WEAPON_MODEL_FILE: str = "checkpoint_best_total.pth"
+WEAPON_MODEL_SHA256: str = "481932df97ca0e3cbe73756a11a67dde6a617c548048baf67e29a9d640ed4a81"
+#: Model-card class id of "Gun" (the class_names list saved in the checkpoint is offset by one).
+WEAPON_GUN_CLASS_ID: int = 1
+
+#: Weapon detection runs alongside the violence model unless turned off
+#: (run_monitor.py --no-weapon, or the dashboard toggle).
+WEAPON_DETECTION_ENABLED: bool = True
+
 #: Where checkpoints come from: Google Drive, pp1_component1/checkpoints/<folder name>/.
 MODEL_DOWNLOAD_HINT: str = "Google Drive: pp1_component1/checkpoints/{name}"
 
@@ -76,6 +95,14 @@ RESULTS_SCREEN_FINETUNE: Path = RESULTS_DIR / "04_screen_finetune"
 RESULTS_MODEL_COMPARISON: Path = RESULTS_DIR / "05_model_comparison"
 RESULTS_FUNCTION2: Path = RESULTS_DIR / "function2"
 RESULTS_ADULT_FALSE_ALARMS: Path = RESULTS_DIR / "06_adult_false_alarms"
+#: Shooting TEST set (test only — approved exception, see data/screens/README.md).
+RESULTS_SHOOTING_EVAL: Path = RESULTS_DIR / "07_shooting_eval"
+#: Hard-negative SAFE test set (skin / bodies / guns not in use) — false alarms.
+RESULTS_HARDNEG_EVAL: Path = RESULTS_DIR / "08_hardneg_eval"
+#: Pretrained weapon detectors (evaluation only, not in the live pipeline).
+RESULTS_WEAPON_YOLO: Path = RESULTS_DIR / "09_weapon_yolo"
+#: "Gun held by a person" rule: gun boxes gated by COCO RF-DETR Nano person boxes (evaluation only).
+RESULTS_WEAPON_PERSON: Path = RESULTS_DIR / "10_weapon_person"
 
 #: RLVS train/val/test split the checkpoints were trained with (notebook section 2).
 SPLITS_CSV: Path = RESULTS_RLVS_FINETUNE / "splits.csv"
@@ -92,13 +119,27 @@ BLOCK_CATEGORIES: frozenset[str] = frozenset({"explicit_visual", "self_harm_imag
 
 #: "violence" payloads at or above this confidence are blocked, below it blurred.
 #: Also the confidence that overrides a user's dismissal (see DISMISS_GRACE_S).
-BLOCK_THRESHOLD: float = 0.85
+#: Neyman–Pearson (Neyman & Pearson 1933; Scott & Nowak 2005): the lowest threshold whose
+#: false-alarm rate on the SAFE screen-validation composites is ≤ 1 % (1/112), derived in
+#: results/11_thresholds/. Was 0.85 (hand-set) until 2026-12-19.
+BLOCK_THRESHOLD: float = 0.95
 
 #: Adult content: P(nsfw) at or above this is flagged AND blocked — there is no
 #: blur tier. The payload's risk_category is "explicit_visual" (in BLOCK_CATEGORIES)
-#: and context_metadata.category is "adult_content". False alarms on the safe
-#: screen test set: results/06_adult_false_alarms/.
-ADULT_BLOCK_THRESHOLD: float = 0.80
+#: and context_metadata.category is "adult_content". Bayes rule with equal costs
+#: (Elkan 2001) = the model's own argmax over its two classes: 0.5. False alarms at 0.5:
+#: 0/312 safe screens (results/06_adult_false_alarms/) and 0/166 hard negatives
+#: (results/08_hardneg_eval/) — 0/478. Recall cannot be measured (no adult positives, by
+#: policy). Was 0.80 (hand-set) until 2026-12-19; see results/11_thresholds/.
+ADULT_BLOCK_THRESHOLD: float = 0.50
+
+#: Weapon: RF-DETR gun score at or above this flags the frame (whole screen). The
+#: trigger is V2 ≥ THRESHOLD OR gun ≥ WEAPON_GUN_THRESHOLD. A weapon-only frame is
+#: always BLURRED, never blocked: payload risk_category "violence",
+#: context_metadata.category "weapon". Evaluation: results/09_weapon_yolo/weapon_rule.md.
+#: Kept: Neyman–Pearson at 5 % false alarms of the gun alone on safe + hard-negative
+#: validation screens (website split) gave 0.69 — results/11_thresholds/.
+WEAPON_GUN_THRESHOLD: float = 0.70
 
 #: The overlay stays up at least this long after the LAST flagged payload.
 MIN_HOLD_S: float = 5.0

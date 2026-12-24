@@ -17,11 +17,15 @@ mss>=9.0.1              # cross-platform, fastest
 Pillow>=10.3.0            # image I/O and basic processing
 
 # ML / classification
-torch>=2.2.0
-torchvision>=0.17.0
-transformers>=4.40.0,<5   # fine-tuned checkpoint saved with 4.57; 5.x breaks loading
+torch==2.15.0             # pinned 2026-12-19 so rfdetr cannot upgrade it (tested version)
+torchvision==0.29.2       # pinned with torch
+transformers==4.57.6      # pinned, must stay 4.x: checkpoint saved with 4.57; 5.x breaks loading
                           # also loads the adult content model Falconsai/nsfw_image_detection
                           # (AutoImageProcessor / AutoModelForImageClassification; HF cache, no extra package)
+rfdetr==1.13.2            # Apache-2.0 — weapon (gun) detector runtime (src/weapon_detector.py):
+                          # RF-DETR Nano, weights Subh775/Threat-Detection-RFDETR (MIT licence),
+                          # downloaded separately into models/weapon-threat-rfdetr/ (SHA-256 checked).
+                          # torch / torchvision / transformers are pinned above so it cannot upgrade them.
 # onnxruntime>=1.18.0     # uncomment if using ONNX export
 
 # Data handling

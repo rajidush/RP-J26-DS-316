@@ -4,6 +4,7 @@
 **Status:** Function 1 complete — real screen capture → fine-tuned violence detector → schema-valid payload.
 Function 2 complete — the payload drives an automatic blur / block overlay (see [Function 2 / full demo](#function-2--full-demo)).
 Adult (18+) content detection runs as a second model alongside violence (see [Adult content detection](#adult-content-detection)).
+Weapon (gun) detection runs as a third model (see [Weapon (gun) detection](#weapon-gun-detection)).
 
 ## What it does
 
@@ -28,7 +29,7 @@ before it is emitted, so Component 3 needs no changes.
 | `confidence_score` | the triggering detector's score, 0–1: P(violent) or P(nsfw) |
 | `context_metadata.duration_visible_ms` | time since the incident's first flagged frame |
 | `context_metadata.model_version` | model that made the decision, e.g. `"violence-vit-screen-ft-v2"` or `"nsfw_image_detection"` (extra `context_metadata` keys are allowed by the schema) |
-| `context_metadata.category` | which model triggered: `"violence"` or `"adult_content"` |
+| `context_metadata.category` | which model triggered: `"violence"`, `"adult_content"` or `"weapon"` (weapon only → blurred) |
 
 `category` is inside `context_metadata`, not at the top level, because Component 3
 builds `TriggerPayload(**payload)` and would reject an unknown top-level key. The
@@ -141,8 +142,8 @@ python src/run_monitor.py --live
 # Live loop, 5 frames, show every not-flagged frame (DEBUG)
 python src/run_monitor.py --live --max-iterations 5 -v
 
-# Violence only — adult content detection off
-python src/run_monitor.py --live --no-adult
+# Violence only — adult content and weapon detection off
+python src/run_monitor.py --live --no-adult --no-weapon
 ```
 
 ## Adult content detection
@@ -155,13 +156,13 @@ whole screen, and scores P(nsfw) from 0 to 1.
 
 | | flag / blur | block | payload `risk_category` | `context_metadata.category` |
 |---|---|---|---|---|
-| violence | P(violent) ≥ `THRESHOLD` (0.5) | ≥ `BLOCK_THRESHOLD` (0.85) | `violence` | `violence` |
-| adult content | — (no blur tier) | P(nsfw) ≥ `ADULT_BLOCK_THRESHOLD` (0.80) | `explicit_visual` | `adult_content` |
+| violence | P(violent) ≥ `THRESHOLD` (0.5) | ≥ `BLOCK_THRESHOLD` (0.95) | `violence` | `violence` |
+| adult content | — (no blur tier) | P(nsfw) ≥ `ADULT_BLOCK_THRESHOLD` (0.50) | `explicit_visual` | `adult_content` |
 
 If both fire on one frame, **one** payload is sent for the stronger response:
 block beats blur, a tie goes to the higher score, and an exact tie goes to violence
 (`component1.combine_detections`). With adult detection off, or when the adult
-score is below 0.80, the violence result passes through unchanged, so violence
+score is below 0.50, the violence result passes through unchanged, so violence
 detection behaves exactly as before. Function 2 already blocks every
 `explicit_visual` payload.
 
@@ -169,13 +170,51 @@ detection behaves exactly as before. Function 2 already blocks every
   toggle in the dashboard. Change the threshold with `--adult-threshold`.
 - **False alarms** on the 312 safe screens of the screen test set:
   **0 / 312 at 0.5 and at 0.8** (highest P(nsfw) 0.011), **59.4 ms** mean per check on
-  an M1 (mps). See [`results/06_adult_false_alarms/`](results/06_adult_false_alarms/)
+  an M1 (mps); on the 166 hard negatives (swimwear, beach, art, …) **0 / 166 at 0.5**
+  (highest 0.160, [`results/08_hardneg_eval/`](results/08_hardneg_eval/)). The block
+  threshold is 0.5 since 2026-12-19 — see [Thresholds and their justification](#thresholds-and-their-justification). See [`results/06_adult_false_alarms/`](results/06_adult_false_alarms/)
   (`python src/eval_adult_safe.py`). Recall on adult content was **not**
   measured: by design, no adult images were downloaded or added to the project.
 - `--benchmark` and `--mock` do not load the adult model.
 
 ```bash
 python src/adult_detector.py path/to/image.png    # P(nsfw) for one image file
+```
+
+## Weapon (gun) detection
+
+A third model, [`src/weapon_detector.py`](src/weapon_detector.py) (`WeaponDetector`),
+runs on the **same in-memory screenshot**: the pretrained RF-DETR Nano
+[`Subh775/Threat-Detection-RFDETR`](https://huggingface.co/Subh775/Threat-Detection-RFDETR)
+(**MIT licence**; runtime package `rfdetr`, Apache-2.0; no fine-tuning of ours). Only its
+**Gun** class is used (model-card class id 1), on the **whole screen only** — never tiles,
+even in strict mode. Its score is the highest gun-box confidence.
+
+| | trigger | response | payload `risk_category` | `context_metadata.category` |
+|---|---|---|---|---|
+| weapon only | gun ≥ `WEAPON_GUN_THRESHOLD` (0.70) | **blur, never block** | `violence` | `weapon` |
+| violence (and maybe weapon) | P(violent) ≥ 0.5 | existing violence rules (blur / block ≥ 0.95) | `violence` | `violence` |
+
+The trigger is **V2 ≥ 0.5 OR gun ≥ 0.70**. When several models fire, the stronger
+response wins; on a blur tie violence beats weapon, so `"weapon"` means only the gun
+detector fired. `context_metadata.model_version` is `weapon-threat-rfdetr` for those
+payloads, and `frame_score` is kept (`--respond`). Weapon-only payloads never override a
+user's dismissal. Chosen in [`results/09_weapon_yolo/`](results/09_weapon_yolo/)
+(`weapon_rule.md`: at t = 0.7, shooting recall 23/38 vs 2/38 for V2 alone, fight recall
+115/208 vs 114/208, false alarms 14.7 % vs 9.3 % on the 312 safe screens — the extra ones
+are mostly violins and people in pasted RLVS frames — and unchanged on scraped pages).
+
+- **Weights** (121 MB, not in git): download once —
+  `curl -L -o models/weapon-threat-rfdetr/checkpoint_best_total.pth https://huggingface.co/Subh775/Threat-Detection-RFDETR/resolve/main/checkpoint_best_total.pth`.
+  They are SHA-256 checked (`config.WEAPON_MODEL_SHA256`) and loaded with
+  `torch.load(weights_only=True)`, allowing only `argparse.Namespace`.
+- **On by default.** Turn it off with `--no-weapon` (`run_monitor.py`) or the sidebar
+  toggle in the dashboard; change the threshold with `--weapon-threshold`.
+- `--benchmark` and `--mock` do not load it. `ultralytics` (AGPL-3.0) is **not** a
+  runtime dependency — only `requirements-eval.txt` (the YOLO comparison) uses it.
+
+```bash
+python src/weapon_detector.py path/to/image.png    # gun score for one image file
 ```
 
 ### Default vs strict mode
@@ -312,9 +351,9 @@ payload is validated against the schema first — invalid payloads are logged an
 
 | risk_category | confidence | action |
 |---|---|---|
-| `explicit_visual` (adult content, P(nsfw) ≥ 0.80), `self_harm_imagery` | any | block |
-| `violence` | ≥ `BLOCK_THRESHOLD` (0.85) | block |
-| `violence` | < 0.85 | blur |
+| `explicit_visual` (adult content, P(nsfw) ≥ 0.50), `self_harm_imagery` | any | block |
+| `violence` | ≥ `BLOCK_THRESHOLD` (0.95) | block |
+| `violence` | < 0.95 | blur |
 | `unknown_flagged` | any | blur |
 
 Within one incident the response only escalates (blur → block), never back.
@@ -365,6 +404,29 @@ is warmed up first so the first measurement is not a cold-start outlier.
 > Screen Recording — then restart that app. Without it captures are black,
 > nothing is detected, and the mock demo falls back to a plain demo picture.
 
+## Thresholds and their justification
+
+Derived on **validation** data by published criteria and reported on separate **test**
+data ([`results/11_thresholds/`](results/11_thresholds/), `python src/derive_thresholds.py`).
+All scores are whole screen (the default mode). Blur and block are a two-threshold
+reject-option / three-way decision (Chow 1970; Yao 2010): below the blur threshold →
+allow, between → blur, at or above the block threshold → block. Cells: rate (k/n)
+[95 % Wilson interval].
+
+| setting | value | criterion | formula | reference | validation | test |
+|---|---|---|---|---|---|---|
+| `THRESHOLD` (V2 blur) | **0.5** (kept) | Bayes rule, equal costs | flag if P(violent) ≥ c10 / (c10 + c01) = 0.5 | Elkan 2001 | screen val, 224 whole-screen composites: recall 51.8 % (58/112), false alarms 5.4 % (6/112) | 520 screen test set: recall 54.8 % (114/208) [48.0–61.4 %], false alarms 9.3 % (29/312) [6.6–13.0 %] |
+| `BLOCK_THRESHOLD` (V2 block) | **0.95** (was 0.85) | Neyman–Pearson, α = 1 % | lowest t with FPR on SAFE validation screens ≤ 1 % | Neyman & Pearson 1933; Scott & Nowak 2005 | safe blocked 0.9 % (1/112); violent blocked 26.8 % (30/112) | violent blocked 26.9 % (56/208) [21.3–33.3 %]; safe blocked 1.9 % (6/312) [0.9–4.1 %] (at 0.85: 37.5 % / 3.5 %) |
+| `WEAPON_GUN_THRESHOLD` (weapon-only blur) | **0.70** (kept) | Neyman–Pearson, α = 5 % (gun alone) → 0.69 | lowest t with FPR(gun ≥ t) ≤ 5 % on safe + hard-negative validation screens | Neyman & Pearson 1933; Scott & Nowak 2005 | website split: gun-alone false alarms 3.8 % (9/239) | shooting recall of V2 ≥ 0.5 OR gun ≥ 0.7: 63.2 % (12/19) [41.0–80.8 %]; false alarms (safe + hard negatives) rule 11.7 % (28/239) [8.2–16.4 %], gun alone 7.1 % (17/239) [4.5–11.1 %] |
+| `ADULT_BLOCK_THRESHOLD` (adult block) | **0.50** (was 0.80) | Bayes rule, equal costs = the model's own argmax (2 classes) | block if P(nsfw) ≥ 0.5 | Elkan 2001 | website split: false alarms 0/239 [0–1.6 %] | false alarms 0/239 [0–1.6 %]; all safe + hard negatives 0/478 [0–0.8 %] (highest P(nsfw) 0.160). **Recall cannot be measured** (no adult positives, by policy) |
+
+Not adopted: max F1 and Youden's J (Youden 1950) both gave a V2 blur threshold of 0.25
+(test recall 70.7 %, false alarms 17.6 %, about double); Neyman–Pearson at 2 % gave a
+block threshold of 0.90. For the weapon rule as a whole (V2 OR gun) the 5 % limit is
+infeasible, since V2 alone gives 13.8 % on the validation negatives. Neyman–Pearson
+for the adult model gave 0.03 — with no positives it only finds the lowest threshold
+the safe screens allow, so the Bayes rule was used instead.
+
 ## Configuration
 
 All tunables live in [`src/config.py`](src/config.py) and are used everywhere
@@ -382,8 +444,9 @@ All tunables live in [`src/config.py`](src/config.py) and are used everywhere
 | `SCHEMA_PATH` | `docs/interface-contracts/comp1_to_comp3.schema.json` | contract payloads are validated against |
 | `RESULTS_DIR` (+ `RESULTS_*`) | `results/` | one folder per experiment — see [`results/README.md`](results/README.md) |
 | `BLOCK_CATEGORIES` | `explicit_visual`, `self_harm_imagery` | always blocked |
-| `BLOCK_THRESHOLD` | `0.85` | violence ≥ this → block (below → blur); also overrides a dismissal |
-| `ADULT_BLOCK_THRESHOLD` | `0.80` | adult content: P(nsfw) ≥ this → flagged and blocked (no blur tier) |
+| `BLOCK_THRESHOLD` | `0.95` | violence ≥ this → block (below → blur); also overrides a dismissal |
+| `ADULT_BLOCK_THRESHOLD` | `0.50` | adult content: P(nsfw) ≥ this → flagged and blocked (no blur tier) |
+| `WEAPON_GUN_THRESHOLD` | `0.70` | weapon only: gun score ≥ this → blurred, never blocked |
 | `ADULT_MODEL_ID` | `Falconsai/nsfw_image_detection` | pretrained adult content model (Hugging Face) |
 | `ADULT_DETECTION_ENABLED` | `True` | default for the adult model; `--no-adult` turns it off |
 | `MIN_HOLD_S` | `5.0` | overlay stays up at least this long after the last flagged payload |
@@ -426,7 +489,7 @@ module imports platform libraries at import time, and the `"pause"` fallback
 through the real monitoring loop.
 `tests/test_adult_detector.py` covers adult detection without downloading the
 model. It mocks transformers' `from_pretrained` (label read from `id2label`, exact
-score, 0.80 boundary) and uses a tiny local ViT. It also checks the
+score, 0.50 boundary) and uses a tiny local ViT. It also checks the
 stronger-response rule, the `explicit_visual` / `category` payload (top-level keys
 unchanged), the loop running both models on the same frame without saving it,
 `--no-adult`, and the dashboard helpers. `tests/conftest.py` replaces
