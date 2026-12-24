@@ -33,6 +33,18 @@ Component 2 can trigger the session with its real engine on a message
 python integration/end_to_end_pipeline.py --source component2 --text "nobody likes you, just leave the group" --age 10
 ```
 
+Each run keeps Component 3's **session history** in the shared database
+(`DATABASE_URL`, default `sqlite:///project.db`; `db/comp3.py`): the
+trigger's labels before the dialogue, and the finished session's record
+after it (`component3_socratic_educator/src/session_history.py`). No line of
+the dialogue is stored. A second session for the same child in the same risk
+category within `config.REPEAT_WINDOW_DAYS` opens with
+`grammar_decoder.REPEAT_OPENER`. Add `--no-history` to neither read nor
+write it.
+
+`run_session()` stores nothing unless it is passed `store_history=True`, so
+tests and evidence runs never touch the database.
+
 ## Run the automated (non-interactive) version
 
 ```bash

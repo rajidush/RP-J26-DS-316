@@ -22,6 +22,11 @@ DISENGAGEMENT_ESCALATION_RISK_LEVELS = {"moderate", "high"}
 # (14 Oct, ADR 0005: a distressed child at moderate risk was not escalated).
 ESCALATION_EMOTIONAL_STATES = {"distressed"}
 
+# Session history (ticket 29): a session is a repeat when the same child had a finished session in the same risk
+# category within this many days before the trigger; INTERCEPT then opens with REPEAT_OPENER. A project choice,
+# not a published value, like ADR 0009's thresholds.
+REPEAT_WINDOW_DAYS = 30
+
 # Local SLM: the model ID LM Studio serves (inference baseline,
 # gemma-3-1B-it-QAT-Q4_0.gguf). See src/model_client.py.
 LOCAL_MODEL_ID = "google/gemma-3-1b"

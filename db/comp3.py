@@ -10,14 +10,21 @@ child_id is an optional extra, NOT part of the contract: Component 3's data
 harness adds it to its exported rows (component3_socratic_educator/out/,
 see DATASET_CARD.md) so sessions can be grouped per child. Records with and
 without it are both accepted until the contract decides.
+
+Session history (ticket 29): comp3_triggers keeps every trigger the educator
+receives, per child, with what was done with it (started, waited or merged,
+the last two from ticket 28's gate) and the session it started or joined.
+Labels only: never the trigger's text or context_metadata, and never a line
+of the dialogue. With comp3_sessions it is the history the gate counts from,
+the repeat check reads, and Component 4 can read.
 """
 from datetime import datetime
 from typing import Literal, Optional, get_args
 
 from pydantic import (AwareDatetime, BaseModel, ConfigDict, Field, StrictBool,
-                      StrictInt, StrictStr, ValidationError)
-from sqlalchemy import (Boolean, CheckConstraint, DateTime, Integer, String,
-                        Text, case, func, inspect, select, text)
+                      StrictFloat, StrictInt, StrictStr, ValidationError)
+from sqlalchemy import (Boolean, CheckConstraint, DateTime, Float, Integer, String,
+                        Text, case, exists, func, inspect, select, text)
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -28,6 +35,18 @@ RiskLevel = Literal["low", "moderate", "high"]
 EmotionalState = Literal["calm", "defensive", "distressed", "unclear"]
 RISK_LEVELS = get_args(RiskLevel)
 EMOTIONAL_STATES = get_args(EmotionalState)
+# The two inbound contracts (docs/interface-contracts/comp1_to_comp3 and comp2_to_comp3).
+SourceComponent = Literal["component1_screen_monitoring", "component2_hate_speech_detection"]
+RiskCategory = Literal["explicit_visual", "violence", "self_harm_imagery", "unknown_flagged",
+                       "hate_speech", "cyberbullying", "grooming_language", "self_harm_language"]
+# What the educator did with a trigger: started a session, waited (ticket 28: a first or second speech
+# detection), or merged it into another trigger's session.
+TriggerAction = Literal["started", "waited", "merged"]
+SOURCE_COMPONENTS = get_args(SourceComponent)
+RISK_CATEGORIES = get_args(RiskCategory)
+TRIGGER_ACTIONS = get_args(TriggerAction)
+# Actions that put the trigger in a session.
+_IN_A_SESSION = ("started", "merged")
 
 
 def _sql_in(column, values):
@@ -52,6 +71,20 @@ class Comp3Output(BaseModel):
     dialogue_summary: Optional[StrictStr] = None
     # Not in the contract; from Component 3's data harness (see module docstring).
     child_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=64)
+
+
+class Comp3TriggerRecord(BaseModel):
+    """One trigger's labels. Everything else in a TriggerPayload (content_type,
+    context_metadata, any text) is ignored, so it is never stored."""
+    model_config = ConfigDict(extra="ignore")
+
+    child_id: StrictStr = Field(min_length=1, max_length=64)
+    session_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=128)
+    timestamp: AwareDatetime
+    source_component: SourceComponent
+    risk_category: RiskCategory
+    confidence_score: StrictFloat | StrictInt = Field(ge=0, le=1)
+    action: TriggerAction
 
 
 # --- Table ---------------------------------------------------------------------
@@ -100,6 +133,41 @@ class Comp3Session(Base):
         return out
 
 
+class Comp3Trigger(Base):
+    """One row per trigger received (ticket 29). session_id is null for a trigger
+    that waited and never joined a session."""
+    __tablename__ = "comp3_triggers"
+    __table_args__ = (
+        CheckConstraint(_sql_in("source_component", SOURCE_COMPONENTS), name="ck_comp3_trigger_source"),
+        CheckConstraint(_sql_in("risk_category", RISK_CATEGORIES), name="ck_comp3_trigger_category"),
+        CheckConstraint(_sql_in("action", TRIGGER_ACTIONS), name="ck_comp3_trigger_action"),
+        CheckConstraint("confidence_score >= 0 AND confidence_score <= 1", name="ck_comp3_trigger_confidence"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    child_id: Mapped[str] = mapped_column(String(64), index=True)
+    session_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True, index=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    source_component: Mapped[str] = mapped_column(String(64))
+    risk_category: Mapped[str] = mapped_column(String(32), index=True)
+    confidence_score: Mapped[float] = mapped_column(Float)
+    action: Mapped[str] = mapped_column(String(16))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "child_id": self.child_id,
+            "session_id": self.session_id,
+            "timestamp": as_utc(self.timestamp).isoformat(),
+            "source_component": self.source_component,
+            "risk_category": self.risk_category,
+            "confidence_score": self.confidence_score,
+            "action": self.action,
+            "received_at": as_utc(self.received_at).isoformat(),
+        }
+
+
 def upgrade_schema(engine):
     """Bring an existing comp3_sessions table up to date (create_all() only
     creates missing tables, never missing columns). Idempotent; plain SQL
@@ -141,6 +209,49 @@ def save_comp3_output(data: dict) -> int:
                 f"Component 3 session_id {record.session_id!r} is already stored"
             ) from exc
         raise
+
+
+def save_comp3_trigger(data: dict) -> int:
+    """Validate one trigger's labels and insert them (ticket 29). Returns the row id.
+    Raises InvalidRecordError, writing nothing, if a label is outside the contracts."""
+    try:
+        record = Comp3TriggerRecord.model_validate(data)
+    except ValidationError as exc:
+        raise InvalidRecordError(f"Invalid Component 3 trigger: {exc}") from exc
+    fields = record.model_dump()
+    fields["timestamp"] = as_utc(fields["timestamp"])
+    fields["confidence_score"] = float(fields["confidence_score"])
+    with session_scope() as session:
+        row = Comp3Trigger(**fields)
+        session.add(row)
+        session.flush()
+        return row.id
+
+
+def get_triggers_for_child(child_id: str) -> list[dict]:
+    """Every trigger for one child, oldest first."""
+    with session_scope() as session:
+        rows = session.scalars(
+            select(Comp3Trigger).where(Comp3Trigger.child_id == child_id)
+            .order_by(Comp3Trigger.timestamp, Comp3Trigger.id)
+        )
+        return [row.to_dict() for row in rows]
+
+
+def had_finished_session_in_category(child_id: str, risk_category: str, since: datetime, until: datetime) -> bool:
+    """Whether the child had a finished session (a comp3_sessions record) in this risk
+    category, timestamped from `since` (inclusive) to `until` (exclusive): the repeat
+    check (ticket 29). A trigger whose session never finished does not count."""
+    query = select(exists().where(
+        Comp3Trigger.child_id == child_id,
+        Comp3Trigger.risk_category == risk_category,
+        Comp3Trigger.action.in_(_IN_A_SESSION),
+        Comp3Trigger.session_id == Comp3Session.session_id,
+        Comp3Session.timestamp >= as_utc(since),
+        Comp3Session.timestamp < as_utc(until),
+    ))
+    with session_scope() as session:
+        return bool(session.scalar(query))
 
 
 def get_session(session_id: str) -> dict | None:

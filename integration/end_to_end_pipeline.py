@@ -13,6 +13,11 @@ Run from the project root:
     python integration/end_to_end_pipeline.py --source component2 --text "nobody likes you, just leave the group" --age 10
     python integration/end_to_end_pipeline.py --offline     # no model: INTERCEPT uses its fallback line
 
+Every run keeps Component 3's session history (ticket 29) in the shared database
+(DATABASE_URL, default sqlite:///project.db; component3_socratic_educator/src/
+session_history.py): the trigger, and the finished session's record, labels only.
+A repeat session opens with the repeat line. --no-history skips both.
+
 As each component owner finishes their real implementation, they replace
 their stub import below with their real module -- nobody else's code
 needs to change, because everyone was built against the same schemas.
@@ -37,7 +42,9 @@ from component4_profiling_xai.src.component4 import generate_report as comp4_rep
 from component3_socratic_educator.src.fsm_controller import DialogueState, FSMController           # noqa: E402
 from component3_socratic_educator.src.grammar_decoder import GrammarConstrainedGenerator           # noqa: E402
 from component3_socratic_educator.src.schemas import RiskCategory, TriggerPayload                   # noqa: E402
+from component3_socratic_educator.src import session_history                                      # noqa: E402
 from integration.comp3_to_comp4 import DEVICE_CHILD_ID, to_emotional_pattern_row                   # noqa: E402
+import db                                                                                          # noqa: E402
 
 
 def cli_respond(prompt: str) -> str:
@@ -76,13 +83,24 @@ class RecordingGenerator(GrammarConstrainedGenerator):
         return line
 
 
-def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str = DEVICE_CHILD_ID) -> dict:
+def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str = DEVICE_CHILD_ID,
+                store_history: bool = False) -> dict:
     """One session through the whole chain: trigger -> FSM (constrained INTERCEPT,
     template INQUIRE) -> schema-validated record -> Component 4 input row and report.
-    model_call=None uses the live model; pass offline_model for a run without one."""
+    model_call=None uses the live model; pass offline_model for a run without one.
+    store_history (the live pipeline) reads and writes Component 3's session history
+    (src/session_history.py): a repeat opens with the repeat line, the trigger is stored
+    before the dialogue and the finished record after it. Off by default, so tests and
+    evidence runs never touch the database."""
+    repeat = False
+    if store_history:
+        repeat = session_history.is_repeat(trigger, child_id)
+        session_history.record_started(trigger, child_id)
     generator = RecordingGenerator(model_call=model_call)
-    evaluate_output, transcript = FSMController(generator=generator).run(trigger, respond)
+    evaluate_output, transcript = FSMController(generator=generator).run(trigger, respond, repeat=repeat)
     record = evaluate_output.to_dict()
+    if store_history:
+        session_history.record_finished(evaluate_output, child_id)
 
     lines = iter(generator.lines)   # one per INTERCEPT / INQUIRE turn, in order
     turns = []
@@ -96,7 +114,7 @@ def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str
                       "move": t.move, "easier": t.easier, "age_band": t.age_band,
                       "source": line.source if line else None, "reason": line.reason if line else None,
                       "model_output": line.model_output if line else None})
-    return {"trigger": trigger.to_dict(), "turns": turns, "record": record,
+    return {"trigger": trigger.to_dict(), "repeat": repeat, "turns": turns, "record": record,
             "component4_row": to_emotional_pattern_row(evaluate_output, child_id),
             "report": comp4_report(record)}
 
@@ -109,7 +127,11 @@ def main():
     parser.add_argument("--text", help="Component 2 only: a message to check with the real C2 engine "
                                        "(without it, C2's mock fixture is used)")
     parser.add_argument("--age", type=int, default=10, help="Component 2 only: the child's age, 8-15")
+    parser.add_argument("--no-history", action="store_true",
+                        help="Neither read nor write the session history in the shared database")
     args = parser.parse_args()
+    if not args.no_history:
+        db.init_db()
 
     print(f"--- Step 1/4: {args.source} detects a risk and emits a trigger ---")
     trigger = build_trigger_from(args.source, text=args.text, age=args.age)
@@ -119,7 +141,8 @@ def main():
     print(f"Trigger: risk_category={trigger.risk_category.value}, confidence={trigger.confidence_score}")
 
     print("\n--- Step 2/4: Component 3 runs the Socratic dialogue (FSM + grammar-constrained decoding) ---")
-    log = run_session(trigger, respond=cli_respond, model_call=offline_model if args.offline else None)
+    log = run_session(trigger, respond=cli_respond, model_call=offline_model if args.offline else None,
+                      store_history=not args.no_history)
     intercept = log["turns"][0]
     print(f"\n(INTERCEPT line source: {intercept['source']}"
           f"{', ' + intercept['reason'] if intercept['reason'] else ''})")

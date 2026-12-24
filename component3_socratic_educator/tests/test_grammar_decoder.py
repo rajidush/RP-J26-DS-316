@@ -87,6 +87,66 @@ def test_intercept_asks_the_model_with_the_json_schema_and_no_category():
     assert "violence" not in call["prompt"].lower()          # Q7: the category is never sent
 
 
+# --- Ticket 29: a repeat session opens with a fixed line ----------------------
+# A repeat (an earlier finished session of this child in the same risk category, decided by the
+# caller from the session history) changes only the allowed opener. The prompt stays the same, so
+# no history reaches the model (ADR 0004).
+REPEAT = gd.REPEAT_OPENER
+QUESTION = "What were you doing just now?"
+
+
+def _repeat_line(reply):
+    model = _fake_model(reply)
+    line = GrammarConstrainedGenerator(model_call=model).generate_with_source(
+        "INTERCEPT", RiskCategory.VIOLENCE, repeat=True)
+    return line, model
+
+
+def test_the_repeat_opener_is_the_agreed_line():
+    assert REPEAT == "We've talked about something like this before."
+
+
+def test_a_repeat_session_allows_only_the_repeat_opener_and_keeps_the_prompt():
+    line, model = _repeat_line({"opener": REPEAT, "question": QUESTION})
+    assert (line.text, line.source) == (f"{REPEAT} {QUESTION}", "model")
+    [call] = model.calls
+    assert call["response_format"]["json_schema"]["schema"]["properties"]["opener"]["enum"] == [REPEAT]
+    _, first = _line({"opener": OPENER, "question": QUESTION})
+    assert call["prompt"] == first.calls[0]["prompt"]
+
+
+def test_a_first_session_never_gets_the_repeat_opener():
+    _, model = _line({"opener": OPENER, "question": QUESTION})
+    assert REPEAT not in model.calls[0]["response_format"]["json_schema"]["schema"]["properties"]["opener"]["enum"]
+    line, _ = _line({"opener": REPEAT, "question": QUESTION})     # a server that ignored the schema
+    assert line.source == "fallback" and not line.text.startswith(REPEAT)
+
+
+@pytest.mark.parametrize("reply", [{"opener": OPENER, "question": QUESTION}, "not json"])
+def test_a_repeat_session_falls_back_to_the_repeat_opener_and_a_fallback_question(reply):
+    line, _ = _repeat_line(reply)
+    assert line.source == "fallback" and line.text.startswith(f"{REPEAT} ")
+    question = line.text[len(REPEAT) + 1:]
+    assert any(c.endswith(f" {question}") for c in GrammarConstrainedGenerator._CANDIDATES["INTERCEPT"])
+
+
+def test_an_unreachable_model_in_a_repeat_session_gives_the_repeat_fallback():
+    def down(*_args, **_kwargs):
+        raise ConnectionError("no model")
+    line = GrammarConstrainedGenerator(model_call=down).generate_with_source(
+        "INTERCEPT", RiskCategory.VIOLENCE, repeat=True)
+    assert (line.source, line.reason) == ("fallback", "model_unreachable") and line.text.startswith(REPEAT)
+
+
+@pytest.mark.parametrize("rc", list(RiskCategory))
+def test_every_repeat_fallback_line_passes_the_grammar_and_the_post_check(rc):
+    def down(*_args, **_kwargs):
+        raise ConnectionError("no model")
+    text = GrammarConstrainedGenerator(model_call=down).generate("INTERCEPT", rc, repeat=True)
+    assert gd.delivery_violation(text, repeat=True) is None
+    assert gd.delivery_violation(text) == "grammar"           # never accepted in a first session
+
+
 def test_intercept_samples_at_the_fixed_configured_temperature():
     _, model = _line({"opener": OPENER, "question": "What were you doing just now?"})
     assert model.calls[0]["temperature"] == config.INTERCEPT_TEMPERATURE

@@ -97,9 +97,11 @@ class FSMController:
         self.age_band = age_band
 
     def run(self, trigger: TriggerPayload, respond: ChildResponder,
-            age_band: Optional[str] = None) -> tuple[EvaluateOutput, SessionTranscript]:
+            age_band: Optional[str] = None, repeat: bool = False) -> tuple[EvaluateOutput, SessionTranscript]:
         """`age_band` (one of config.AGE_BANDS) overrides the controller's; a missing
-        or invalid band words every line for 8-10 (ADR 0007)."""
+        or invalid band words every line for 8-10 (ADR 0007). `repeat`: the caller found an
+        earlier session like this one in the session history (ticket 29), so INTERCEPT opens
+        with the repeat line; nothing else in the session changes."""
         trigger.validate()
         transcript = SessionTranscript(trigger=trigger)
         band = resolve_age_band(age_band if age_band is not None else self.age_band)
@@ -110,7 +112,7 @@ class FSMController:
 
         while state != DialogueState.DONE:
             if state == DialogueState.INTERCEPT:
-                line = self.generator.generate_with_source("INTERCEPT", trigger.risk_category)
+                line = self.generator.generate_with_source("INTERCEPT", trigger.risk_category, repeat=repeat)
                 child_text = respond(line.text)
                 transcript.add(Turn.of(state, line, child_text, band))
                 last_child_text = child_text

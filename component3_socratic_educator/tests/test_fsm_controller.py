@@ -37,6 +37,23 @@ def test_full_session_completes_and_validates():
     result.validate()
 
 
+@pytest.mark.parametrize("repeat", [False, True])
+def test_only_a_repeat_session_opens_with_the_repeat_line(repeat):
+    # Ticket 29: the caller decides from the session history whether this is a repeat; the controller
+    # only passes it to INTERCEPT, and every later line is the same.
+    from component3_socratic_educator.src.grammar_decoder import REPEAT_OPENER, GrammarConstrainedGenerator
+
+    def offline(*_args, **_kwargs):
+        raise ConnectionError("no model")
+    controller = FSMController(generator=GrammarConstrainedGenerator(model_call=offline))
+    replies = iter(["hmm", "idk", "not sure", "ok"])
+    _, transcript = controller.run(make_trigger(), respond=lambda _: next(replies), repeat=repeat)
+    assert transcript.turns[0].system_text.startswith(REPEAT_OPENER) is repeat
+    _, first = FSMController(generator=GrammarConstrainedGenerator(model_call=offline)).run(
+        make_trigger(), respond=lambda _, r=iter(["hmm", "idk", "not sure", "ok"]): next(r))
+    assert [t.system_text for t in transcript.turns[1:]] == [t.system_text for t in first.turns[1:]]
+
+
 def test_inquire_stops_at_max_attempts_even_with_short_answers():
     controller = FSMController()
     trigger = make_trigger()

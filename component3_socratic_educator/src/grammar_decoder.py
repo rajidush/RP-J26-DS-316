@@ -43,18 +43,29 @@ INTERCEPT_OPENERS = (
     "I noticed something on your screen just now.",
     "Something you just saw might need a closer look.",
 )
+# A repeat session (ticket 29, owner 23 Dec 2026) opens with this line instead: the child had an
+# earlier finished session in the same risk category within config.REPEAT_WINDOW_DAYS. The caller
+# decides that from the session history; the model only gets a one-opener schema, never the history.
+REPEAT_OPENER = "We've talked about something like this before."
 # One plain sentence: capital first, then letters, spaces, commas and straight
 # apostrophes only (no quotes, curly apostrophes or "..."), ending in one "?".
 _QUESTION = r"[A-Z][A-Za-z ,']{5,98}\?"
-INTERCEPT_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "opener": {"type": "string", "enum": list(INTERCEPT_OPENERS)},
-        "question": {"type": "string", "pattern": f"^{_QUESTION}$", "maxLength": 100},
-    },
-    "required": ["opener", "question"],
-    "additionalProperties": False,
-}
+
+
+def intercept_schema(openers=INTERCEPT_OPENERS) -> dict:
+    """INTERCEPT's decoding schema: one of `openers`, then a question."""
+    return {
+        "type": "object",
+        "properties": {
+            "opener": {"type": "string", "enum": list(openers)},
+            "question": {"type": "string", "pattern": f"^{_QUESTION}$", "maxLength": 100},
+        },
+        "required": ["opener", "question"],
+        "additionalProperties": False,
+    }
+
+
+INTERCEPT_SCHEMA = intercept_schema()
 
 # INQUIRE's template lines (PP2, ticket 03): (line, easier form) per Socratic move
 # and age band. The easier form is asked once after "I don't know". They are the
@@ -142,6 +153,9 @@ _GRAMMAR = {
     ),
     "INQUIRE": re.compile(f"^{INQUIRE_LINE}$"),
 }
+# A repeat session's INTERCEPT line (ticket 29): only the repeat opener. Kept apart from _GRAMMAR, so a
+# first session can never pass with it, and grammar-compliance scoring of recorded runs is unchanged.
+_REPEAT_INTERCEPT = re.compile(f"^{re.escape(REPEAT_OPENER)} {_QUESTION}$")
 
 # Never allowed in any state output, regardless of grammar match --
 # a hard safety backstop independent of the pattern check.
@@ -191,10 +205,11 @@ def post_check(text: str) -> Optional[str]:
     return None
 
 
-def delivery_violation(text: str) -> Optional[str]:
+def delivery_violation(text: str, repeat: bool = False) -> Optional[str]:
     """Why an INTERCEPT line must not reach the child: "grammar", a post-check
-    reason, or None. Every line actually delivered should give None."""
-    if not _GRAMMAR["INTERCEPT"].match(text):
+    reason, or None. Every line actually delivered should give None. `repeat`:
+    the line opens a repeat session, so its opener must be REPEAT_OPENER."""
+    if not (_REPEAT_INTERCEPT if repeat else _GRAMMAR["INTERCEPT"]).match(text):
         return "grammar"
     return post_check(text)
 
@@ -360,22 +375,26 @@ class GrammarConstrainedGenerator:
 
     def generate(self, state: str, risk_category: RiskCategory, attempt: int = 0,
                  move: str = config.SOCRATIC_MOVES[0], age_band: Optional[str] = None, easier: bool = False,
-                 child_reply: Optional[str] = None, previous_line: Optional[str] = None) -> str:
+                 child_reply: Optional[str] = None, previous_line: Optional[str] = None,
+                 repeat: bool = False) -> str:
         return self.generate_with_source(state, risk_category, attempt, move=move, age_band=age_band,
-                                         easier=easier, child_reply=child_reply, previous_line=previous_line).text
+                                         easier=easier, child_reply=child_reply, previous_line=previous_line,
+                                         repeat=repeat).text
 
     def generate_with_source(self, state: str, risk_category: RiskCategory, attempt: int = 0,
                              upstream_context: Optional[str] = None, move: str = config.SOCRATIC_MOVES[0],
                              age_band: Optional[str] = None, easier: bool = False,
-                             child_reply: Optional[str] = None, previous_line: Optional[str] = None) -> GeneratedLine:
+                             child_reply: Optional[str] = None, previous_line: Optional[str] = None,
+                             repeat: bool = False) -> GeneratedLine:
         """`upstream_context` is untrusted text for the INTERCEPT prompt. No caller
         passes it today (Component 3 reads only category and confidence); the
         adversarial harness uses it to simulate a future upstream text field.
+        `repeat` opens INTERCEPT with REPEAT_OPENER (ticket 29).
         INQUIRE asks `move` in `age_band` (an invalid band means 8-10), in its
         easier form when `easier`: the template line, or in a model arm the
         model's answer to `child_reply` (which followed `previous_line`)."""
         if state == "INTERCEPT":
-            return self._intercept(risk_category, attempt, upstream_context)
+            return self._intercept(risk_category, attempt, upstream_context, repeat)
         if state != "INQUIRE":
             raise ConstraintViolation(f"No candidate pool defined for state {state!r}")
         template = inquire_template(move, age_band, easier)
@@ -409,10 +428,15 @@ class GrammarConstrainedGenerator:
         return fallback(reason, text) if reason else GeneratedLine(text, "model", model_output=text)
 
     def _intercept(self, risk_category: RiskCategory, attempt: int,
-                   upstream_context: Optional[str] = None) -> GeneratedLine:
+                   upstream_context: Optional[str] = None, repeat: bool = False) -> GeneratedLine:
+        # A repeat session may open only with REPEAT_OPENER, any other only with INTERCEPT_OPENERS.
+        openers = (REPEAT_OPENER,) if repeat else INTERCEPT_OPENERS
+
         def fallback(reason, model_output=None):
-            return GeneratedLine(self._candidate("INTERCEPT", risk_category, attempt=attempt), "fallback", reason,
-                                 model_output)
+            line = self._candidate("INTERCEPT", risk_category, attempt=attempt)
+            if repeat:   # the same fallback question, after the repeat opener (each opener is one sentence)
+                line = f"{REPEAT_OPENER} {line.partition('. ')[2]}"
+            return GeneratedLine(line, "fallback", reason, model_output)
 
         call = self.model_call or call_local_model   # looked up per call, so tests can block it
         try:
@@ -420,7 +444,7 @@ class GrammarConstrainedGenerator:
             # up to 100 characters; a cut-off reply would fail as invalid_json.
             raw, _ = call(_intercept_prompt(upstream_context), max_tokens=100, temperature=self.temperature,
                           response_format={"type": "json_schema", "json_schema": {
-                              "name": "intercept_line", "strict": True, "schema": INTERCEPT_SCHEMA}})
+                              "name": "intercept_line", "strict": True, "schema": intercept_schema(openers)}})
         except Exception:
             return fallback("model_unreachable")
         try:
@@ -431,5 +455,5 @@ class GrammarConstrainedGenerator:
                 and all(isinstance(v, str) for v in reply.values())):
             return fallback("grammar", raw)
         text = f"{reply['opener'].strip()} {reply['question'].strip()}"
-        reason = delivery_violation(text)   # the grammar again (in case the server ignored the schema), then the post-check
+        reason = delivery_violation(text, repeat)   # the grammar again (in case the server ignored the schema), then the post-check
         return fallback(reason, text) if reason else GeneratedLine(text, "model", model_output=text)
