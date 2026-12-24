@@ -1,6 +1,6 @@
 import streamlit as st
 
-from ui import child_selection, emotional_evidence, services, theme
+from ui import child_selection, emotional_evidence, parent_guidance_view, services, theme
 
 MODEL_UNAVAILABLE = "The emotional wellbeing summary is temporarily unavailable."
 
@@ -73,5 +73,5 @@ with st.expander("View Emotional History", expanded=False, icon=":material/timel
 
 with st.expander("Why Did the AI Identify This Pattern?", expanded=False,
                  icon=":material/lightbulb:"):
-    st.write(view["observation"])
+    st.write(parent_guidance_view.emotional_explanation(view))
     st.caption("These observations describe recorded interactions and cannot diagnose your child.")

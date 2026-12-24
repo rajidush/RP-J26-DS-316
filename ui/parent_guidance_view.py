@@ -150,6 +150,25 @@ def parent_xai_view(report):
     return view
 
 
+def emotional_explanation(view):
+    """Format the evidence-gated emotional view without rechecking its evidence."""
+    reason = view.get("reason")
+    if view.get("specific_explanation"):
+        return view["observation"]
+    observation = view.get("observation") or "There is not enough clear supporting information to explain this pattern."
+    limitations = {
+        "limited_sample": "There are not enough observations in this period to explain the pattern with confidence.",
+        "limited_recent_evidence": "This explanation is based on an earlier period; there is not enough recent evidence to describe a current pattern.",
+        "tied_match": "The recorded information fit more than one pattern equally well, so no single observation is highlighted as support.",
+        "mixed_or_opposing": "The recorded emotional observations are mixed, so no single emotion clearly supports this pattern.",
+        "invalid_numerics": "The available model explanation could not be checked against the recorded information.",
+    }
+    if reason == "insufficient_observations":
+        return observation
+    limitation = limitations.get(reason)
+    return f"{observation} {limitation}" if limitation else observation
+
+
 def _reliable_windows(report):
     minimum = report.get("min_sessions", services.MIN_SESSIONS_FOR_PATTERN)
     for window in report.get("timeline") or ():

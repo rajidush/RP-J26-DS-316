@@ -22,6 +22,7 @@ def show_summary(summary, safety):
         language, unusual, urgent = st.columns(3)
         with language:
             st.metric("Recorded language flags", summary.language_flags)
+            st.caption("Flags are recorded monitoring results, not a count of conversations or proof of an incident.")
             if summary.average_flags is not None:
                 st.caption(f"{summary.average_flags:.2f} per day with a usable count ({summary.language_days} days).")
         with unusual:
@@ -60,7 +61,7 @@ def show_summary(summary, safety):
         if counts.complete_urgent_days < summary.days and safety.urgent_message != safety_summary.URGENT_FAILED:
             st.caption(f"Complete urgent safety inputs were available on {counts.complete_urgent_days} "
                        f"of {summary.days} days.")
-        st.caption("Language flags reflect recorded monitoring results. Total screen time and conversation totals are unavailable.")
+        st.caption("Language flags reflect recorded monitoring results. Total screen time and conversation totals are unavailable, so they are not estimated.")
 
 
 def demo_activity():

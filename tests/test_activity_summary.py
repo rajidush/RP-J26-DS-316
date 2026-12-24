@@ -43,6 +43,8 @@ def test_inclusive_calendar_windows_and_observed_average():
     assert list(chart.data[0].x) == [str(day) for day, _ in week.language_history]
     assert list(chart.data[0].y) == [2, None, 0, None, None, None, 10]
     assert list(chart.data[1].x) == ["2026-08-26"] and list(chart.data[1].y) == [0]
+    assert "recorded language flags" in chart.data[0].hovertemplate
+    assert chart.layout.xaxis.title.text == "Date (daily records)"
 
 
 @pytest.mark.parametrize("value", [None, pd.NA, "bad", -1, 1.5, float("inf")])

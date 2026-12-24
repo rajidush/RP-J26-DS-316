@@ -177,5 +177,5 @@ def test_selected_day_safety_survives_degraded_assessment(
     elif condition == "scoring":
         assert safety.BEHAVIOR_FAILED in main_text(at)
     else:
-        assert "The AI detected" in main_text(at)
+        assert "The AI assessment detected" in main_text(at)
         assert "An AI explanation is unavailable for this day." in main_text(at)

@@ -67,6 +67,94 @@ def source_for(daily):
     return {"source": "demo", "child_ids": ["demo-a", "demo-b"], "daily": daily}
 
 
+def parent_guidance_page(summary, daily, monkeypatch, navigate_dashboard):
+    monkeypatch.setattr(services, "behavioral_daily_source", lambda: source_for(daily))
+    monkeypatch.setattr(selection, "safety_demo_summary", lambda *args: summary)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.toggle(key=selection.DEMO_WIDGET).set_value(True).run()
+    navigate_dashboard(at, "Safety Notifications")
+    at.selectbox(key="safety-demo-child").set_value("demo-a").run()
+    assert not at.exception
+    return at
+
+
+def summary_with(*notifications, coverage=""):
+    has_urgent = any(item.category == safety.URGENT for item in notifications)
+    has_behavioral = any(item.category == safety.BEHAVIORAL for item in notifications)
+    return safety.SafetySummary(
+        start=FIRST, end=LAST, notifications=tuple(notifications),
+        urgent_message=("Most recent urgent safety concern: 2026-07-04." if has_urgent else
+                        "No urgent safety concerns were identified in the available records."),
+        behavioral_message=("The available assessment identified days with unusual activity." if has_behavioral else
+                            "No unusual activity was identified on the assessed days."),
+        coverage=coverage,
+    )
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_urgent_notifications_only(daily, monkeypatch, navigate_dashboard):
+    urgent = safety.Notification(LAST, safety.URGENT, "Urgent rules", "Recorded flag details.")
+    text = main_text(parent_guidance_page(summary_with(urgent), daily, monkeypatch, navigate_dashboard))
+    assert "**Review:** Review the recorded urgent safety information" in text
+    assert "**Check in:** Choose a calm moment" in text and "open-ended conversation" in text
+    assert "**Seek support:** Seek appropriate human support" in text
+    assert "Unusual activity observations are separate" not in text
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_behavioral_notifications_only(daily, monkeypatch, navigate_dashboard):
+    behavioral = safety.Notification(LAST, safety.BEHAVIORAL, "Activity assessment", "Activity differed from typical patterns.")
+    text = main_text(parent_guidance_page(summary_with(behavioral), daily, monkeypatch, navigate_dashboard))
+    assert "**Review:** Review the recorded unusual activity observations." in text
+    assert "**Check in:** At a calm moment" in text
+    assert "**Seek support:**" not in text
+    assert "Urgent Safety Concerns" not in text
+    assert "No urgent safety concerns were identified in the available records." in text
+    assert "Most recent urgent safety concern:" not in text
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_both_categories_prioritizes_urgent(daily, monkeypatch, navigate_dashboard):
+    urgent = safety.Notification(LAST, safety.URGENT, "Urgent rules", "Recorded flag details.")
+    behavioral = safety.Notification(MIDDLE, safety.BEHAVIORAL, "Activity assessment", "Activity differed from typical patterns.")
+    text = main_text(parent_guidance_page(summary_with(urgent, behavioral), daily, monkeypatch, navigate_dashboard))
+    assert "**Seek support:** Seek appropriate human support" in text
+    assert "Unusual activity observations are separate from urgent safety information." in text
+    assert "**Review:** Review the recorded unusual activity observations." not in text
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_no_notifications_keeps_card_hidden(daily, monkeypatch, navigate_dashboard):
+    text = main_text(parent_guidance_page(summary_with(), daily, monkeypatch, navigate_dashboard))
+    assert "Parent Guidance" not in text
+    assert "There are no supported notifications to show for this selection." in text
+    assert "No urgent safety concerns were identified in the available records." in text
+    assert "No unusual activity was identified on the assessed days." in text
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_incomplete_urgent_review_keeps_limitation(daily, monkeypatch, navigate_dashboard):
+    urgent = safety.Notification(
+        LAST, safety.URGENT, "Urgent rules", "Recorded flag details.",
+        "Some information used in the urgent safety review was missing that day.",
+    )
+    at = parent_guidance_page(
+        summary_with(urgent, coverage="Some days are missing information used in the urgent safety review."),
+        daily, monkeypatch, navigate_dashboard,
+    )
+    text = main_text(at)
+    assert "Some information used in the urgent safety review was missing that day." in text
+    assert any("Some days are missing information used in the urgent safety review." in item.value
+               for item in at.warning)
+
+
+@pytest.mark.usefixtures("isolated_app_database")
+def test_parent_guidance_no_records_keeps_no_records_message(daily, monkeypatch, navigate_dashboard):
+    text = main_text(parent_guidance_page(safety.SafetySummary(), daily, monkeypatch, navigate_dashboard))
+    assert safety.NO_RECORDS in text
+    assert "Parent Guidance" not in text
+
+
 def test_order_categories_and_independent_rules(daily, predictions):
     rows = safety.records_for(source_for(daily), "demo-a")
     result = summarize_rows(rows)

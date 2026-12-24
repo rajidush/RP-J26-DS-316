@@ -38,7 +38,8 @@ def prediction_message(source):
     )
     flag = result.history["flag"].iloc[-1]
     assert result.history["flag"].notna().iloc[-1]
-    return "The AI detected an unusual pattern" if flag else "The AI detected no unusual pattern"
+    return ("The AI assessment detected an unusual pattern" if flag else
+            "The AI assessment detected no unusual pattern")
 
 
 @pytest.mark.usefixtures("isolated_app_database")
