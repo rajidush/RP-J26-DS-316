@@ -53,6 +53,32 @@ at 8 of 26 steps; at step 0 it removed 98.4% of the probability ("Okay"). Loadin
 the masked line 29 s; an earlier trial the same evening took 80 minutes to load (cause not
 established), so show the recorded trace rather than depend on a live run.
 
+## The trigger gate (`src/trigger_gate.py`, ticket 28, ADR 0009)
+
+In the live pipeline every trigger reaches the gate before the controller. `TriggerGate().receive(trigger, child_id)` returns what it did: **started** (with the one `TriggerPayload` to hand the controller), **waited**, or **merged** into another session. The thresholds are named constants in `src/config.py` and are project choices, not published values.
+
+- **Screen detection (Component 1):** starts a conversation at once.
+- **Speech detection (Component 2):** starts one on the third within `SPEECH_COUNT_WINDOW_MINUTES` (10). `IMMEDIATE_SPEECH_CATEGORIES` (self-harm and grooming language) start one at once. The count restarts when any conversation starts.
+- **Detections within `MERGE_WINDOW_SECONDS` (30) of a session's start** are one conversation:
+  - one arriving later merges into the session;
+  - a waiting one from before the start joins it (owner, 24 Dec 2026);
+  - the confidences combine as 1 − (1 − c₁)(1 − c₂), so 0.7 and 0.6 give 0.88, which is high risk.
+- **The combined trigger takes its source from the most severe detection** (`CATEGORY_SEVERITY`, owner 24 Dec 2026): that detection's source, content type, category and context. So it validates against that detection's own contract.
+- **A merge during the dialogue raises the session before EVALUATE** (owner, 24 Dec 2026). The gate updates the same object the controller holds, and EVALUATE reads the confidence once the child has answered. The controller itself is unchanged.
+- **Finishing a session:** `gate.finish(session_id, record)` appends the combined detections to `dialogue_summary` (labels and confidences only) and stores the record in the session history.
+- **Measuring the effect:** `trigger_gate.escalation_rise()` reads the session history and counts, for the report:
+  - the combined sessions;
+  - the risk levels raised;
+  - the escalations at high risk that no single detection would have reached.
+
+  A detection that merged after its session's record was stored is left out.
+
+**Times:** the gate times each detection by its own clock at arrival (stored as `received_at`), not by the detectors' timestamps.
+
+**Limits:**
+- A running session lives only in the gate's memory. A merge from another process, or one arriving after the session finished, is recorded but cannot raise it.
+- `escalation_rise` cannot see an escalation for disengagement (ADR 0008), so its count of escalations made only by combining is an upper bound.
+
 ## Function 1: FSM Controller (`src/fsm_controller.py`)
 
 `FSMController().run(trigger, respond)` runs one whole session and returns

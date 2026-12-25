@@ -1,6 +1,7 @@
 """
 Ticket 29: the live pipeline keeps Component 3's session history (labels only) and opens a repeat
-session with the fixed repeat line. The model is always offline here, so every line is a fallback.
+session with the fixed repeat line. Ticket 28: the live pipeline hands every trigger to Component 3's
+gate, not to the controller. The model is always offline here, so every line is a fallback.
 """
 import sys
 from datetime import datetime, timedelta
@@ -18,7 +19,8 @@ from component3_socratic_educator.src import config                             
 from component3_socratic_educator.src.grammar_decoder import REPEAT_OPENER             # noqa: E402
 from component3_socratic_educator.src.schemas import RiskCategory, TriggerPayload      # noqa: E402
 from integration.comp3_to_comp4 import DEVICE_CHILD_ID                                 # noqa: E402
-from integration.end_to_end_pipeline import offline_model, run_session                 # noqa: E402
+from component3_socratic_educator.src.trigger_gate import TriggerGate                 # noqa: E402
+from integration.end_to_end_pipeline import handle_triggers, offline_model, run_session  # noqa: E402
 
 # Distinctive replies, so the text check below cannot pass by accident.
 REPLIES = ["I was watching a clip my cousin sent", "idk", "it made me feel weird inside", "zebra crossing"]
@@ -43,9 +45,16 @@ def trigger(category=RiskCategory.VIOLENCE, at=None, confidence=0.6):
 
 
 def session(t, child_id=DEVICE_CHILD_ID, store_history=True):
+    """One trigger through the live pipeline (the gate, then the session it starts); a screen trigger, so it
+    starts at once. The gate's clock reads the trigger's own time, so triggers hours apart do not merge."""
     replies = iter(REPLIES)
-    return run_session(t, lambda _p: next(replies, "ok"), model_call=offline_model, child_id=child_id,
-                       store_history=store_history)
+    respond = lambda _p: next(replies, "ok")                                       # noqa: E731
+    if not store_history:
+        return run_session(t, respond, model_call=offline_model, child_id=child_id)
+    gate = TriggerGate(clock=lambda: datetime.fromisoformat(t.timestamp))
+    [outcome] = handle_triggers([t], respond, gate, model_call=offline_model, child_id=child_id)
+    assert outcome["action"] == "started"
+    return outcome["session"]
 
 
 def opening(log):
@@ -80,7 +89,8 @@ def test_the_second_session_of_a_category_opens_with_the_repeat_line(history_db)
 def test_another_category_or_another_child_is_not_a_repeat(history_db):
     first = session(trigger())
     later = datetime.fromisoformat(first["record"]["timestamp"]) + timedelta(hours=1)
-    assert session(trigger(RiskCategory.HATE_SPEECH, at=later))["repeat"] is False
+    # Grooming language starts at once (ticket 28); a first hate-speech detection would wait.
+    assert session(trigger(RiskCategory.GROOMING_LANGUAGE, at=later))["repeat"] is False
     assert session(trigger(at=later), child_id="another-device-child")["repeat"] is False
 
 
@@ -103,6 +113,45 @@ def test_a_trigger_that_breaks_its_contract_is_not_recorded(history_db):
     with pytest.raises(Exception):
         session(t)
     assert get_triggers_for_child(DEVICE_CHILD_ID) == [] and get_sessions_for_child(DEVICE_CHILD_ID) == []
+
+
+def speech(category=RiskCategory.HATE_SPEECH, confidence=0.6):
+    return TriggerPayload.new(source_component="component2_hate_speech_detection", content_type="text_message",
+                              risk_category=category, confidence_score=confidence, platform="chat")
+
+
+def gated(triggers, gate=None):
+    replies = iter(REPLIES)
+    return handle_triggers(triggers, lambda _p: next(replies, "ok"), gate or TriggerGate(),
+                           model_call=offline_model)
+
+
+def test_a_first_speech_detection_waits_and_no_session_runs(history_db):
+    [outcome] = gated([speech()])
+    assert (outcome["action"], outcome["session"]) == ("waited", None)
+    assert [t["action"] for t in get_triggers_for_child(DEVICE_CHILD_ID)] == ["waited"]
+    assert get_sessions_for_child(DEVICE_CHILD_ID) == []
+
+
+def test_the_third_speech_detection_through_the_pipeline_starts_a_session(history_db):
+    gate = TriggerGate()
+    outcomes = [o for t in (speech(), speech(), speech()) for o in gated([t], gate)]
+    assert [o["action"] for o in outcomes] == ["waited", "waited", "started"]
+    assert get_sessions_for_child(DEVICE_CHILD_ID)[0]["session_id"] == outcomes[2]["session_id"]
+
+
+def test_the_screen_and_audio_of_one_video_give_one_high_risk_session_that_names_both(history_db):
+    screen_t, speech_t = trigger(confidence=0.7), speech(confidence=0.6)
+    first, second = gated([screen_t, speech_t])
+    assert (first["action"], second["action"], second["session_id"]) == ("started", "merged", screen_t.session_id)
+    record = first["session"]["record"]
+    assert (record["risk_level"], record["escalation_flag"]) == ("high", True)
+    assert "combined 2 detections: screen violence 0.70, speech hate_speech 0.60 -> confidence 0.88" in \
+        record["dialogue_summary"]
+    [stored] = get_sessions_for_child(DEVICE_CHILD_ID)
+    assert stored["dialogue_summary"] == record["dialogue_summary"]
+    assert [(t["action"], t["session_id"]) for t in get_triggers_for_child(DEVICE_CHILD_ID)] == [
+        ("started", screen_t.session_id), ("merged", screen_t.session_id)]
 
 
 def test_no_child_reply_or_educator_line_is_stored(history_db):

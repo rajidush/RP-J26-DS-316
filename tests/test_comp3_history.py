@@ -10,10 +10,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from sqlalchemy import inspect
+from sqlalchemy import create_engine, inspect, text
 
 from db import InvalidRecordError, configure, get_engine, init_db
-from db.comp3 import (RISK_CATEGORIES, SOURCE_COMPONENTS, Comp3Trigger, get_triggers_for_child, had_finished_session_in_category, save_comp3_trigger,
+from db.comp3 import (CONTENT_TYPES, RISK_CATEGORIES, SOURCE_COMPONENTS, Comp3Trigger, get_triggers_for_child, had_finished_session_in_category, save_comp3_trigger,
                       save_comp3_output)
 
 T0 = datetime(2026, 12, 20, 16, 0, tzinfo=timezone.utc)
@@ -70,7 +70,7 @@ def test_a_trigger_is_stored_with_its_labels_and_read_back_per_child_oldest_firs
     assert got[0] | {"id": None, "received_at": None} == {
         "id": None, "received_at": None, "child_id": "device-child-01", "session_id": "sess-001",
         "timestamp": "2026-12-20T16:00:00+00:00", "source_component": "component1_screen_monitoring",
-        "risk_category": "violence", "confidence_score": 0.72, "action": "started"}
+        "risk_category": "violence", "content_type": None, "confidence_score": 0.72, "action": "started"}
 
 
 def test_a_waiting_trigger_may_have_no_session_yet(temp_db):
@@ -84,6 +84,8 @@ def test_a_waiting_trigger_may_have_no_session_yet(temp_db):
     {"source_component": "component9"},
     {"confidence_score": 1.2},
     {"confidence_score": -0.1},
+    {"content_type": "hologram"},
+    {"received_at": "2026-12-20T16:00:00"},    # no offset
     {"child_id": ""},
     {"timestamp": "2026-12-20T16:00:00"},      # no offset
 ])
@@ -106,7 +108,33 @@ def test_the_allowed_sources_and_categories_are_the_two_inbound_contracts():
 def test_the_trigger_table_has_label_columns_only(temp_db):
     columns = {c["name"] for c in inspect(temp_db).get_columns(Comp3Trigger.__tablename__)}
     assert columns == {"id", "child_id", "session_id", "timestamp", "source_component", "risk_category",
-                       "confidence_score", "action", "received_at"}
+                       "content_type", "confidence_score", "action", "received_at"}
+
+
+def test_the_allowed_content_types_are_the_two_inbound_contracts():
+    contracts = Path(__file__).resolve().parents[1] / "docs" / "interface-contracts"
+    schemas = [json.loads((contracts / f"{name}.schema.json").read_text(encoding="utf-8"))
+               for name in ("comp1_to_comp3", "comp2_to_comp3")]
+    assert set(CONTENT_TYPES) == {c for s in schemas for c in s["properties"]["content_type"]["enum"]}
+
+
+def test_a_trigger_table_from_ticket_29_gains_content_type_and_keeps_its_rows(tmp_path):
+    url = f"sqlite:///{tmp_path / 'old.db'}"
+    engine = create_engine(url)
+    with engine.begin() as conn:       # comp3_triggers as ticket 29 created it
+        conn.execute(text(
+            "CREATE TABLE comp3_triggers (id INTEGER PRIMARY KEY, child_id VARCHAR(64), session_id VARCHAR(128), "
+            "timestamp DATETIME, source_component VARCHAR(64), risk_category VARCHAR(32), confidence_score FLOAT, "
+            "action VARCHAR(16), received_at DATETIME)"))
+        conn.execute(text(
+            "INSERT INTO comp3_triggers VALUES (1, 'device-child-01', 'sess-001', '2026-12-20 16:00:00', "
+            "'component1_screen_monitoring', 'violence', 0.72, 'started', '2026-12-20 16:00:01')"))
+    engine.dispose()
+    init_db(url)
+    save_comp3_trigger(trigger(session_id="sess-002", content_type="video_frame"))
+    got = get_triggers_for_child("device-child-01")
+    assert [(t["session_id"], t["content_type"]) for t in got] == [("sess-001", None), ("sess-002", "video_frame")]
+    get_engine().dispose()
 
 
 def test_text_in_a_trigger_is_dropped_not_stored(temp_db):

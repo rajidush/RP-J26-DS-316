@@ -33,17 +33,40 @@ Component 2 can trigger the session with its real engine on a message
 python integration/end_to_end_pipeline.py --source component2 --text "nobody likes you, just leave the group" --age 10
 ```
 
-Each run keeps Component 3's **session history** in the shared database
-(`DATABASE_URL`, default `sqlite:///project.db`; `db/comp3.py`): the
-trigger's labels before the dialogue, and the finished session's record
-after it (`component3_socratic_educator/src/session_history.py`). No line of
-the dialogue is stored. A second session for the same child in the same risk
-category within `config.REPEAT_WINDOW_DAYS` opens with
-`grammar_decoder.REPEAT_OPENER`. Add `--no-history` to neither read nor
-write it.
+The pipeline hands every trigger to **Component 3's trigger gate**
+(`handle_triggers()`; `component3_socratic_educator/src/trigger_gate.py`,
+ticket 28, ADR 0009), never straight to the controller. The gate decides
+whether the trigger starts a conversation now, waits, or merges into another
+one:
 
-`run_session()` stores nothing unless it is passed `store_history=True`, so
-tests and evidence runs never touch the database.
+- a screen detection (Component 1) starts one at once;
+- a speech detection (Component 2) starts one on the third within 10 minutes,
+  and self-harm and grooming language start one at once. The count restarts
+  when a conversation starts. So a single `--source component2` run usually
+  waits, and the third run within 10 minutes starts the conversation;
+- detections within 30 seconds of a session's start are one conversation. The
+  confidences combine as 1 − (1 − c₁)(1 − c₂), the session takes the more
+  severe category, and the record's `dialogue_summary` names the detections it
+  combined. `--source both` sends the screen and the audio of one video
+  together, so they give one session.
+
+The thresholds are named constants in `component3_socratic_educator/src/config.py`.
+The controller and the Component 3 → 4 contract are unchanged: the gate hands
+the controller one `TriggerPayload` per session.
+
+The gate keeps Component 3's **session history** in the shared database
+(`DATABASE_URL`, default `sqlite:///project.db`; `db/comp3.py`): every
+trigger's labels and what the gate did with it (started, waited, merged), and
+each finished session's record
+(`component3_socratic_educator/src/session_history.py`). No line of the
+dialogue is stored. A second session for the same child in the same risk
+category within `config.REPEAT_WINDOW_DAYS` opens with
+`grammar_decoder.REPEAT_OPENER`. Add `--no-history` to skip the gate and the
+history: the trigger then starts a session at once, and nothing is read or
+written.
+
+`run_session()` runs one session without the gate and stores nothing, so tests
+and evidence runs never touch the database.
 
 ## Run the automated (non-interactive) version
 

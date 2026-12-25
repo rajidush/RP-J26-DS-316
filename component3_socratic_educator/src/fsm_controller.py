@@ -82,6 +82,11 @@ def disengagement(turns: list[Turn]) -> Optional[str]:
     return None
 
 
+def risk_level_for(confidence: float) -> RiskLevel:
+    """EVALUATE's risk level: a bucket of the detector's confidence (CONTEXT.md), high >= 0.85, moderate >= 0.50."""
+    return RiskLevel.HIGH if confidence >= 0.85 else (RiskLevel.MODERATE if confidence >= 0.5 else RiskLevel.LOW)
+
+
 class FSMController:
     """
     Function 1. Owns the state machine. Call `run(trigger, respond)` to
@@ -217,12 +222,9 @@ class FSMController:
         """
         assessment = self.assessor.assess(transcript.turns)
         transcript.plan = assessment.plan
-        risk_level = RiskLevel.HIGH if trigger.confidence_score >= 0.85 else (
-            RiskLevel.MODERATE if trigger.confidence_score >= 0.5 else RiskLevel.LOW
-        )
         return EvaluateOutput(
             session_id=trigger.session_id,
-            risk_level=risk_level,
+            risk_level=risk_level_for(trigger.confidence_score),
             emotional_state=assessment.emotional_state,
             self_regulation_shown=assessment.constructed_plan,
             escalation_flag=False,  # set properly in CONTRACT state

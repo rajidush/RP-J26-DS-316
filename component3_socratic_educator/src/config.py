@@ -27,6 +27,24 @@ ESCALATION_EMOTIONAL_STATES = {"distressed"}
 # not a published value, like ADR 0009's thresholds.
 REPEAT_WINDOW_DAYS = 30
 
+# Trigger gate (ticket 28, ADR 0009): when a detection starts a conversation. Project choices, not published values;
+# tune them on the simulated sessions. Times are when Component 3 received the detection (one clock for both
+# detectors), not the detectors' own timestamps.
+# Detections within this many seconds of a session's start are one conversation: a later one merges into the
+# session, an earlier waiting one joins it. Their confidences combine as 1 - (1 - c1)(1 - c2).
+MERGE_WINDOW_SECONDS = 30
+# A speech detection (Component 2) starts a conversation on this detection within the window; the count restarts
+# when a conversation starts. Screen detections (Component 1) start one at once.
+SPEECH_DETECTIONS_TO_START = 3
+SPEECH_COUNT_WINDOW_MINUTES = 10
+# ...except these speech categories, which start one at once.
+IMMEDIATE_SPEECH_CATEGORIES = frozenset({"self_harm_language", "grooming_language"})
+# A combined session takes the more severe category: earlier in this tuple is more severe (owner, 24 Dec 2026).
+# The categories ADR 0009 starts at once come first, then the screen categories, then speech, then unknown.
+# Not the risk level, which is the detector's confidence (CONTEXT.md).
+CATEGORY_SEVERITY = ("self_harm_language", "self_harm_imagery", "grooming_language", "explicit_visual",
+                     "violence", "hate_speech", "cyberbullying", "unknown_flagged")
+
 # Local SLM: the model ID LM Studio serves (inference baseline,
 # gemma-3-1B-it-QAT-Q4_0.gguf). See src/model_client.py.
 LOCAL_MODEL_ID = "google/gemma-3-1b"

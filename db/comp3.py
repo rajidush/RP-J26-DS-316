@@ -14,7 +14,8 @@ without it are both accepted until the contract decides.
 Session history (ticket 29): comp3_triggers keeps every trigger the educator
 receives, per child, with what was done with it (started, waited or merged,
 the last two from ticket 28's gate) and the session it started or joined.
-Labels only: never the trigger's text or context_metadata, and never a line
+Labels only (source, category, content type, confidence, when it was
+received): never the trigger's text or context_metadata, and never a line
 of the dialogue. With comp3_sessions it is the history the gate counts from,
 the repeat check reads, and Component 4 can read.
 """
@@ -39,11 +40,13 @@ EMOTIONAL_STATES = get_args(EmotionalState)
 SourceComponent = Literal["component1_screen_monitoring", "component2_hate_speech_detection"]
 RiskCategory = Literal["explicit_visual", "violence", "self_harm_imagery", "unknown_flagged",
                        "hate_speech", "cyberbullying", "grooming_language", "self_harm_language"]
+ContentType = Literal["image", "video_frame", "on_screen_text", "text_message", "voice_transcript"]
 # What the educator did with a trigger: started a session, waited (ticket 28: a first or second speech
 # detection), or merged it into another trigger's session.
 TriggerAction = Literal["started", "waited", "merged"]
 SOURCE_COMPONENTS = get_args(SourceComponent)
 RISK_CATEGORIES = get_args(RiskCategory)
+CONTENT_TYPES = get_args(ContentType)
 TRIGGER_ACTIONS = get_args(TriggerAction)
 # Actions that put the trigger in a session.
 _IN_A_SESSION = ("started", "merged")
@@ -71,6 +74,8 @@ class Comp3Output(BaseModel):
     dialogue_summary: Optional[StrictStr] = None
     # Not in the contract; from Component 3's data harness (see module docstring).
     child_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=64)
+    # When the record was stored; the trigger gate passes its own clock (ticket 28), else now.
+    received_at: Optional[AwareDatetime] = None
 
 
 class Comp3TriggerRecord(BaseModel):
@@ -83,8 +88,12 @@ class Comp3TriggerRecord(BaseModel):
     timestamp: AwareDatetime
     source_component: SourceComponent
     risk_category: RiskCategory
+    # A label from the contracts' enum; the gate rebuilds a combined trigger from it (ticket 28).
+    content_type: Optional[ContentType] = None
     confidence_score: StrictFloat | StrictInt = Field(ge=0, le=1)
     action: TriggerAction
+    # When Component 3 received it (the gate's clock, ticket 28); now if not given.
+    received_at: Optional[AwareDatetime] = None
 
 
 # --- Table ---------------------------------------------------------------------
@@ -140,6 +149,7 @@ class Comp3Trigger(Base):
     __table_args__ = (
         CheckConstraint(_sql_in("source_component", SOURCE_COMPONENTS), name="ck_comp3_trigger_source"),
         CheckConstraint(_sql_in("risk_category", RISK_CATEGORIES), name="ck_comp3_trigger_category"),
+        CheckConstraint(_sql_in("content_type", CONTENT_TYPES), name="ck_comp3_trigger_content_type"),
         CheckConstraint(_sql_in("action", TRIGGER_ACTIONS), name="ck_comp3_trigger_action"),
         CheckConstraint("confidence_score >= 0 AND confidence_score <= 1", name="ck_comp3_trigger_confidence"),
     )
@@ -150,6 +160,8 @@ class Comp3Trigger(Base):
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     source_component: Mapped[str] = mapped_column(String(64))
     risk_category: Mapped[str] = mapped_column(String(32), index=True)
+    # Null for rows stored before ticket 28.
+    content_type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     confidence_score: Mapped[float] = mapped_column(Float)
     action: Mapped[str] = mapped_column(String(16))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -162,6 +174,7 @@ class Comp3Trigger(Base):
             "timestamp": as_utc(self.timestamp).isoformat(),
             "source_component": self.source_component,
             "risk_category": self.risk_category,
+            "content_type": self.content_type,
             "confidence_score": self.confidence_score,
             "action": self.action,
             "received_at": as_utc(self.received_at).isoformat(),
@@ -169,17 +182,21 @@ class Comp3Trigger(Base):
 
 
 def upgrade_schema(engine):
-    """Bring an existing comp3_sessions table up to date (create_all() only
-    creates missing tables, never missing columns). Idempotent; plain SQL
-    that works on SQLite and PostgreSQL."""
+    """Bring existing comp3_sessions and comp3_triggers tables up to date
+    (create_all() only creates missing tables, never missing columns).
+    Idempotent; plain SQL that works on SQLite and PostgreSQL."""
     columns = {c["name"] for c in inspect(engine).get_columns(Comp3Session.__tablename__)}
-    if "child_id" in columns:
-        return
-    with engine.begin() as conn:
-        conn.execute(text("ALTER TABLE comp3_sessions ADD COLUMN child_id VARCHAR(64)"))
-        index = next(i for i in Comp3Session.__table__.indexes
-                     if [c.name for c in i.columns] == ["child_id"])
-        index.create(conn, checkfirst=True)
+    if "child_id" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE comp3_sessions ADD COLUMN child_id VARCHAR(64)"))
+            index = next(i for i in Comp3Session.__table__.indexes
+                         if [c.name for c in i.columns] == ["child_id"])
+            index.create(conn, checkfirst=True)
+    # ticket 28: a comp3_triggers table made by ticket 29 has no content_type.
+    columns = {c["name"] for c in inspect(engine).get_columns(Comp3Trigger.__tablename__)}
+    if "content_type" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE comp3_triggers ADD COLUMN content_type VARCHAR(32)"))
 
 
 # --- Save / query ----------------------------------------------------------------
@@ -197,6 +214,7 @@ def save_comp3_output(data: dict) -> int:
 
     fields = record.model_dump()
     fields["timestamp"] = as_utc(fields["timestamp"])
+    fields["received_at"] = as_utc(fields["received_at"]) if fields["received_at"] else utcnow()
     try:
         with session_scope() as session:
             row = Comp3Session(**fields)
@@ -211,9 +229,11 @@ def save_comp3_output(data: dict) -> int:
         raise
 
 
-def save_comp3_trigger(data: dict) -> int:
+def save_comp3_trigger(data: dict, joining: tuple[int, ...] | list[int] = ()) -> int:
     """Validate one trigger's labels and insert them (ticket 29). Returns the row id.
-    Raises InvalidRecordError, writing nothing, if a label is outside the contracts."""
+    Raises InvalidRecordError, writing nothing, if a label is outside the contracts.
+    `joining` (ticket 28): ids of waiting triggers that join the session this trigger starts. In
+    the same transaction they become merged and take its session_id; only waiting rows change."""
     try:
         record = Comp3TriggerRecord.model_validate(data)
     except ValidationError as exc:
@@ -221,9 +241,14 @@ def save_comp3_trigger(data: dict) -> int:
     fields = record.model_dump()
     fields["timestamp"] = as_utc(fields["timestamp"])
     fields["confidence_score"] = float(fields["confidence_score"])
+    fields["received_at"] = as_utc(fields["received_at"]) if fields["received_at"] else utcnow()
     with session_scope() as session:
         row = Comp3Trigger(**fields)
         session.add(row)
+        if joining:
+            for waiting in session.scalars(select(Comp3Trigger).where(Comp3Trigger.id.in_(list(joining)),
+                                                                      Comp3Trigger.action == "waited")):
+                waiting.action, waiting.session_id = "merged", record.session_id
         session.flush()
         return row.id
 
@@ -235,6 +260,29 @@ def get_triggers_for_child(child_id: str) -> list[dict]:
             select(Comp3Trigger).where(Comp3Trigger.child_id == child_id)
             .order_by(Comp3Trigger.timestamp, Comp3Trigger.id)
         )
+        return [row.to_dict() for row in rows]
+
+
+def get_triggers_received_since(child_id: str, since: datetime) -> list[dict]:
+    """One child's triggers received at or after `since`, in the order they arrived: what the gate counts and
+    merges from (ticket 28)."""
+    with session_scope() as session:
+        rows = session.scalars(
+            select(Comp3Trigger).where(Comp3Trigger.child_id == child_id,
+                                       Comp3Trigger.received_at >= as_utc(since))
+            .order_by(Comp3Trigger.received_at, Comp3Trigger.id)
+        )
+        return [row.to_dict() for row in rows]
+
+
+def get_triggers_in_sessions(child_id: Optional[str] = None) -> list[dict]:
+    """Every trigger that started or joined a session (one child's, or every child's), in arrival order (ticket
+    28). A trigger received after its session's record was stored merged too late to change the session."""
+    query = select(Comp3Trigger).where(Comp3Trigger.action.in_(_IN_A_SESSION))
+    if child_id is not None:
+        query = query.where(Comp3Trigger.child_id == child_id)
+    with session_scope() as session:
+        rows = session.scalars(query.order_by(Comp3Trigger.received_at, Comp3Trigger.id))
         return [row.to_dict() for row in rows]
 
 

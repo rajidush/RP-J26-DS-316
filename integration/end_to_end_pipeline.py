@@ -11,12 +11,18 @@ Run from the project root:
     python integration/end_to_end_pipeline.py
     python integration/end_to_end_pipeline.py --source component2
     python integration/end_to_end_pipeline.py --source component2 --text "nobody likes you, just leave the group" --age 10
+    python integration/end_to_end_pipeline.py --source both # the screen and audio of one video: one session
     python integration/end_to_end_pipeline.py --offline     # no model: INTERCEPT uses its fallback line
 
-Every run keeps Component 3's session history (ticket 29) in the shared database
-(DATABASE_URL, default sqlite:///project.db; component3_socratic_educator/src/
-session_history.py): the trigger, and the finished session's record, labels only.
-A repeat session opens with the repeat line. --no-history skips both.
+Every trigger goes to Component 3's trigger gate (ticket 28, ADR 0009;
+component3_socratic_educator/src/trigger_gate.py), never straight to the
+controller: a screen detection starts a session at once, a speech detection on
+the third within 10 minutes (self-harm and grooming at once), and detections
+within 30 seconds are one session. The gate keeps Component 3's session history
+(ticket 29) in the shared database (DATABASE_URL, default sqlite:///project.db):
+every trigger and what the gate did with it, and every finished session's
+record, labels only. A repeat session opens with the repeat line. --no-history
+skips the gate and the history: the trigger starts a session at once.
 
 As each component owner finishes their real implementation, they replace
 their stub import below with their real module -- nobody else's code
@@ -42,7 +48,8 @@ from component4_profiling_xai.src.component4 import generate_report as comp4_rep
 from component3_socratic_educator.src.fsm_controller import DialogueState, FSMController           # noqa: E402
 from component3_socratic_educator.src.grammar_decoder import GrammarConstrainedGenerator           # noqa: E402
 from component3_socratic_educator.src.schemas import RiskCategory, TriggerPayload                   # noqa: E402
-from component3_socratic_educator.src import session_history                                      # noqa: E402
+from component3_socratic_educator.src import config, session_history                              # noqa: E402
+from component3_socratic_educator.src.trigger_gate import TriggerGate                             # noqa: E402
 from integration.comp3_to_comp4 import DEVICE_CHILD_ID, to_emotional_pattern_row                   # noqa: E402
 import db                                                                                          # noqa: E402
 
@@ -84,23 +91,19 @@ class RecordingGenerator(GrammarConstrainedGenerator):
 
 
 def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str = DEVICE_CHILD_ID,
-                store_history: bool = False) -> dict:
+                repeat: bool = False, gate: Optional[TriggerGate] = None) -> dict:
     """One session through the whole chain: trigger -> FSM (constrained INTERCEPT,
     template INQUIRE) -> schema-validated record -> Component 4 input row and report.
     model_call=None uses the live model; pass offline_model for a run without one.
-    store_history (the live pipeline) reads and writes Component 3's session history
-    (src/session_history.py): a repeat opens with the repeat line, the trigger is stored
-    before the dialogue and the finished record after it. Off by default, so tests and
-    evidence runs never touch the database."""
-    repeat = False
-    if store_history:
-        repeat = session_history.is_repeat(trigger, child_id)
-        session_history.record_started(trigger, child_id)
+    `repeat` opens with the repeat line. `gate`: the gate that started this session
+    (handle_triggers) adds the combined detections to the record and stores it in the
+    session history. Without one nothing is stored, so tests and evidence runs never
+    touch the database."""
     generator = RecordingGenerator(model_call=model_call)
     evaluate_output, transcript = FSMController(generator=generator).run(trigger, respond, repeat=repeat)
+    if gate is not None:
+        gate.finish(trigger.session_id, evaluate_output)
     record = evaluate_output.to_dict()
-    if store_history:
-        session_history.record_finished(evaluate_output, child_id)
 
     lines = iter(generator.lines)   # one per INTERCEPT / INQUIRE turn, in order
     turns = []
@@ -119,30 +122,74 @@ def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str
             "report": comp4_report(record)}
 
 
+def handle_triggers(triggers: list[TriggerPayload], respond, gate: TriggerGate, model_call=None,
+                    child_id: str = DEVICE_CHILD_ID) -> list[dict]:
+    """The live pipeline (ticket 28): every trigger goes to Component 3's gate, never straight to the
+    controller. The gate records each one in the session history and decides: start a session now,
+    wait (a first or second speech detection), or merge into another detection's session. Triggers
+    given together all reach the gate before any session runs, as when the screen and the audio of
+    one video are flagged together, so a merge reaches its session before EVALUATE. One outcome per
+    trigger, in order: its action, the session it started or joined, and for "started" the session's
+    log (run_session; a repeat opens with the repeat line)."""
+    decisions = [gate.receive(t, child_id) for t in triggers]
+    outcomes = []
+    for t, decision in zip(triggers, decisions):
+        log = None
+        if decision.action == "started":
+            log = run_session(decision.trigger, respond, model_call=model_call, child_id=child_id,
+                              repeat=session_history.is_repeat(decision.trigger, child_id), gate=gate)
+        outcomes.append({"trigger": t.to_dict(), "action": decision.action, "session_id": decision.session_id,
+                         "session": log})
+    return outcomes
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run the full 4-component pipeline once, end to end.")
-    parser.add_argument("--source", choices=["component1", "component2"], default="component1",
-                         help="Which upstream detector triggers this session")
+    parser.add_argument("--source", choices=["component1", "component2", "both"], default="component1",
+                         help="Which upstream detector triggers this run; both: the screen and the audio of one "
+                              "video, flagged together")
     parser.add_argument("--offline", action="store_true", help="Run without the model (fallback INTERCEPT line)")
     parser.add_argument("--text", help="Component 2 only: a message to check with the real C2 engine "
                                        "(without it, C2's mock fixture is used)")
     parser.add_argument("--age", type=int, default=10, help="Component 2 only: the child's age, 8-15")
     parser.add_argument("--no-history", action="store_true",
-                        help="Neither read nor write the session history in the shared database")
+                        help="Skip Component 3's gate and session history: the trigger starts a session at once "
+                             "and nothing is read or written in the shared database")
     args = parser.parse_args()
-    if not args.no_history:
-        db.init_db()
+    if args.no_history and args.source == "both":
+        parser.error("--source both needs the gate to combine the two triggers; drop --no-history")
+    model_call = offline_model if args.offline else None
 
     print(f"--- Step 1/4: {args.source} detects a risk and emits a trigger ---")
-    trigger = build_trigger_from(args.source, text=args.text, age=args.age)
-    if trigger is None:
+    sources = ["component1", "component2"] if args.source == "both" else [args.source]
+    triggers = [t for t in (build_trigger_from(s, text=args.text, age=args.age) for s in sources) if t]
+    if not triggers:
         print("Component 2 checked the text and found nothing that should start a conversation. No session.")
         return
-    print(f"Trigger: risk_category={trigger.risk_category.value}, confidence={trigger.confidence_score}")
+    for t in triggers:
+        print(f"Trigger: {t.source_component}, risk_category={t.risk_category.value}, "
+              f"confidence={t.confidence_score}")
 
-    print("\n--- Step 2/4: Component 3 runs the Socratic dialogue (FSM + grammar-constrained decoding) ---")
-    log = run_session(trigger, respond=cli_respond, model_call=offline_model if args.offline else None,
-                      store_history=not args.no_history)
+    if args.no_history:
+        print("\n--- Step 2/4: Component 3 runs the Socratic dialogue (no gate, no history) ---")
+        [trigger] = triggers
+        logs = [run_session(trigger, respond=cli_respond, model_call=model_call)]
+    else:
+        db.init_db()
+        print("\n--- Step 2/4: Component 3's gate decides; a started session runs the Socratic dialogue ---")
+        outcomes = handle_triggers(triggers, cli_respond, TriggerGate(), model_call=model_call)
+        print()
+        for o in outcomes:
+            print(f"Gate: {o['trigger']['source_component']} -> {o['action']}"
+                  f"{' (session ' + o['session_id'] + ')' if o['session_id'] else ''}")
+        if any(o["action"] == "waited" for o in outcomes):
+            print(f"(Speech detections start a conversation when {config.SPEECH_DETECTIONS_TO_START} arrive within "
+                  f"{config.SPEECH_COUNT_WINDOW_MINUTES} minutes; the gate counts from the session history.)")
+        logs = [o["session"] for o in outcomes if o["session"]]
+        if not logs:
+            print("No conversation now.")
+            return
+    log = logs[0]
     intercept = log["turns"][0]
     print(f"\n(INTERCEPT line source: {intercept['source']}"
           f"{', ' + intercept['reason'] if intercept['reason'] else ''})")
