@@ -336,7 +336,7 @@ def main() -> None:
             weapon_detector = WeaponDetector(threshold=args.weapon_threshold, device=detector.device)
         except Exception as exc:                          # missing weights, hash mismatch, no rfdetr
             sys.exit(f"ERROR: could not load the weapon model ({WEAPON_MODEL_SOURCE}): {exc}\n"
-                     "Download the weights (see src/weapon_detector.py), or run with --no-weapon.")
+                     "Run python component1_screen_monitoring/setup_models.py, or run with --no-weapon.")
         logging.getLogger(__name__).info("weapon model %s loaded on %s — blurs at gun >= %s "
                                          "(whole screen only)", weapon_detector.model_version,
                                          weapon_detector.device, weapon_detector.threshold)

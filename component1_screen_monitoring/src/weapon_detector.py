@@ -16,10 +16,9 @@ Safe loading
 The weights file (``config.WEAPON_MODEL_DIR / config.WEAPON_MODEL_FILE``, not in git) is
 checked against ``config.WEAPON_MODEL_SHA256`` BEFORE it is opened, then loaded with
 ``torch.load(weights_only=True)`` allowing ONLY ``argparse.Namespace`` (the saved training
-args). No pickle fallback. Download it once:
-
-    https://huggingface.co/Subh775/Threat-Detection-RFDETR/resolve/main/checkpoint_best_total.pth
-    → component1_screen_monitoring/models/weapon-threat-rfdetr/checkpoint_best_total.pth
+args). No pickle fallback. Download it once with ``python component1_screen_monitoring/setup_models.py``
+(pinned to config.WEAPON_MODEL_REVISION, SHA-256 checked) →
+component1_screen_monitoring/models/weapon-threat-rfdetr/checkpoint_best_total.pth
 
 CLI
 ---
@@ -70,8 +69,9 @@ def load_checkpoint(path: Path, expected_sha256: str = WEAPON_MODEL_SHA256) -> d
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(
-            f"weapon model weights not found: {path}\nDownload {WEAPON_MODEL_FILE} from "
-            f"https://huggingface.co/{WEAPON_MODEL_SOURCE} into {path.parent}, or run with --no-weapon.")
+            f"weapon model weights not found: {path}\nRun `python component1_screen_monitoring/setup_models.py` "
+            f"(downloads {WEAPON_MODEL_FILE} from https://huggingface.co/{WEAPON_MODEL_SOURCE}), "
+            "or run with --no-weapon.")
     digest = sha256_of(path)
     if digest != expected_sha256:
         raise ValueError(f"SHA-256 mismatch for {path.name}: {digest} != expected {expected_sha256} "
