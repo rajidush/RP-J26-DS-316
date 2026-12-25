@@ -433,6 +433,13 @@ def _rescore(a):
     Rewrites educator_sessions.*, seed_vs_output.csv and a de-duplicated
     scenario_seeds.csv; child_replies.jsonl is left untouched."""
     out = Path(a.out)
+    with open(out / "child_replies.jsonl", encoding="utf-8") as f:
+        saved = list(map(json.loads, f))
+    if any("turns" in r for r in saved):
+        # Ticket 15's set keeps whole dialogues; re-running the controller over scripted replies would rewrite them.
+        sys.exit(f"{out / 'child_replies.jsonl'} holds dialogues, not scripted replies: rescore it with "
+                 "`python component4_dataset.py rescore --arm <arm>`")
+    replies = {r["session_id"]: r["replies"] for r in saved}
     seeds, seen = [], set()
     with open(out / "scenario_seeds.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -440,8 +447,6 @@ def _rescore(a):
                 seen.add(row["session_id"])
                 row["confidence_score"] = float(row["confidence_score"])
                 seeds.append(row)
-    with open(out / "child_replies.jsonl", encoding="utf-8") as f:
-        replies = {r["session_id"]: r["replies"] for r in map(json.loads, f)}
     missing = [s["session_id"] for s in seeds if s["session_id"] not in replies]
     if missing:
         raise ValueError(f"{len(missing)} seeds have no saved replies, e.g. {missing[:3]}")

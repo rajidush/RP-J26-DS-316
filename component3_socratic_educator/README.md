@@ -221,7 +221,39 @@ pytest component3_socratic_educator/tests -v
 
 Every recorded run is a dated folder under `evidence/`, grouped as `intercept/`, `inquire/`, `evaluate/`, `system/` and `research/`. [`evidence/README.md`](evidence/README.md) lists every run, what it shows, and which script writes to which group.
 
-## Generating the Component 4 dataset
+## Generating the Component 4 dataset (ages 8–15, ticket 15)
+
+`component4_dataset.py` regenerates Component 4's session dataset with the PP2 simulated children (ticket 06), in the
+same contract and the same files. A model plays each child and answers every line of the real controller, as a child
+of its age band types. Run everything from `component3_socratic_educator/`.
+
+1. **Plan:** `python component4_dataset.py plan`.
+   - 48 children: 16 per age band, 4 per primary archetype in each band. That size is the owner's choice of 25 Dec 2026.
+   - Each child has 8–12 sessions and keeps one band, interest and generator in all of them.
+   - About 1 in 5 children per band is played by Gemma.
+   - A session follows its child's primary archetype with probability 0.7.
+   - The plan is written to `evidence/system/component4_dataset_<date>/plan.json` before any reply exists.
+2. **Simulate:** use `simulate_children.py run --plan <run folder>/plan.json --generator gemini|gemma ...`, the same command as ticket 06. The notebook `notebooks/simulate_children_colab.ipynb` runs it, in its "Ticket 15" section.
+   - Gemini goes through Colab; the Gemma slice goes through Hugging Face.
+   - A quota error stops a run cleanly, and the same command resumes it.
+3. **Finish:** `python component4_dataset.py finish --dir <run folder>`.
+   - It checks every planned session is there, each exactly once, each record passes the contract, and no record holds a child's reply.
+   - It then writes `out/`: `educator_sessions.jsonl` and `.csv`, `seed_vs_output.csv`, `scenario_seeds.csv`, `child_replies.jsonl` (the dialogues) and `dataset.json` (the scoring arm, the plan and the child models).
+   - It writes `out/DATASET_CARD.md` from those files. The card states the band coverage, the generator mix, the scoring arm and the limitations, and reruns the reference clustering check with Component 4's own loader.
+   - It also writes `manifest.json` (file hashes and the check) into the run folder.
+   - Nothing is written until the check and the card are made, so a failure leaves `out/` as it was.
+   - It refuses an `out/` that already holds a ticket 15 set (it has a `dataset.json`). Delete that file to replace the set on purpose.
+   - The IDs are new (`C2-…`, `S2-…`), so the set can be imported beside the 6 Oct set.
+4. **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf`. This is the one command ticket 19 runs once it has picked the winning arm.
+   - It scores the saved dialogues again, with no child-model calls.
+   - Only `emotional_state` and `self_regulation_shown` change (spec story 65).
+   - `escalation_flag` keeps the dialogue's value (owner, 25 Dec). The command reports how many records are now `distressed` without escalation, and the card says so.
+   - It rewrites the card and reruns the check. `dataset.json` lists each rescore. The run folder's `manifest.json` keeps the hashes of the files as `finish` wrote them.
+   - `--arm off_the_shelf` needs the GoEmotions ONNX model (`python -m src.off_the_shelf_assessor --download`) and the local model server for its Gemma judge.
+
+Tests: `pytest tests/test_component4_dataset.py`, with a fake child model.
+
+### The 6 Oct generator (40 children aged 9–12, scripted replies)
 
 `generate_educator_dataset.py` simulates child sessions, runs them through the
 real `FSMController`, validates every record against
@@ -257,7 +289,8 @@ python generate_educator_dataset.py --backend lmstudio --stub-generator --start-
 - `--rescore`: re-runs the FSM over the seeds and replies already saved in `--out`,
   with no model calls, and rewrites the session outputs (it also removes duplicate seed rows).
   Use it after changing FSM/evaluation logic instead of regenerating the LLM replies,
-  which would produce a different dataset. Example: `python generate_educator_dataset.py --rescore --out out`
+  which would produce a different dataset. Example: `python generate_educator_dataset.py --rescore --out out`.
+  It refuses a ticket 15 dataset (dialogues, not scripted replies) and names `component4_dataset.py rescore`.
 - `--offline` replaces only the child replies (canned templates, no distilabel).
   On its own it is **not** network-free, because the INTERCEPT state still calls LM Studio.
 - `--stub-generator` swaps only the INTERCEPT opening text: it uses the template

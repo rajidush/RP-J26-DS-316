@@ -164,3 +164,14 @@ def test_rescore_dedupes_seeds_and_reproduces_records(tmp_path):
     assert (out_dir / "educator_sessions.jsonl").read_text(encoding="utf-8") == sessions_before
     assert (out_dir / "child_replies.jsonl").read_text(encoding="utf-8") == replies_before
     assert len(seeds_csv.read_text(encoding="utf-8").splitlines()) - 1 == len(first["seeds"])
+
+
+def test_rescore_refuses_a_dataset_of_dialogues_and_names_its_own_command(tmp_path):
+    # Ticket 15's dataset keeps whole dialogues: re-running the controller over four scripted replies would rewrite it.
+    out_dir = tmp_path / "dialogues"
+    out_dir.mkdir()
+    (out_dir / "scenario_seeds.csv").write_text("child_id,session_id\nC2-001,S2-000001\n", encoding="utf-8")
+    (out_dir / "child_replies.jsonl").write_text(json.dumps({"session_id": "S2-000001", "replies": ["idk"],
+                                                             "turns": []}) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="component4_dataset.py rescore"):
+        g.run(rescore=True, out=str(out_dir))
