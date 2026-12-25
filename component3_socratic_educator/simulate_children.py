@@ -114,9 +114,10 @@ def _load_draw(path, command):
 
 
 # ---------------------------------------------------------------- plan
-def _spread_gemma(children, rng):
-    """About 1 in 5 children to Gemma, taken in turn from each archetype, so every archetype has its share."""
-    by_archetype = {a: [c for c in children if c["archetype"] == a] for a in ARCHETYPES}
+def _spread_gemma(children, rng, key="archetype"):
+    """About 1 in 5 children to Gemma, taken in turn from each archetype, so every archetype has its share.
+    `key`: the field holding each child's archetype (Component 4's dataset spreads by primary archetype)."""
+    by_archetype = {a: [c for c in children if c[key] == a] for a in ARCHETYPES}
     for group in by_archetype.values():
         rng.shuffle(group)
     order = list(ARCHETYPES)
@@ -127,9 +128,9 @@ def _spread_gemma(children, rng):
         if group:
             picked.append(group.pop())
         turn += 1
-    gemma = {c["session_id"] for c in picked}
+    gemma = {id(c) for c in picked}
     for c in children:
-        c["generator"] = "gemma" if c["session_id"] in gemma else "gemini"
+        c["generator"] = "gemma" if id(c) in gemma else "gemini"
 
 
 def plan_children(draw, rng):
@@ -259,8 +260,10 @@ def simulate_session(child, ask, controller, templates, model_id):
 
     out, transcript = controller.run(make_trigger(child, templates), respond, age_band=child["age_band"])
     turns = [{**dataclasses.asdict(t), "state": t.state.name} for t in transcript.turns]
+    # The planned session's labels, in a fixed order; ticket 06's pool and scenario are absent from Component 4's
+    # dataset (ticket 15). Its confidence and time are in the record.
     return {**{k: child[k] for k in ("session_id", "child_id", "pool", "scenario_id", "scenario_role", "age_band",
-                                     "archetype", "interest", "risk_category", "risk_level", "generator")},
+                                     "archetype", "interest", "risk_category", "risk_level", "generator") if k in child},
             "model_id": model_id, "child_prompt": child_prompt(child), "child_outputs": outputs, "turns": turns,
             "record": session_record(out, child["timestamp"])}
 
@@ -351,6 +354,32 @@ def _raw_reply_in(session):
                for t in session["turns"])
 
 
+def check_sessions(folder, plan):
+    """A run's finished sessions, refused while a planned one is missing, and the problems every run is checked
+    for: a session twice or not in the plan, a record for another session, that breaks the contract, or that holds
+    a raw child reply. Used by this finish and by Component 4's dataset (component4_dataset.py)."""
+    sessions = _finished_sessions(folder / "sessions.jsonl")
+    counts = Counter(s["session_id"] for s in sessions)
+    planned = {c["session_id"] for c in plan["children"]}
+    missing = [c["session_id"] for c in plan["children"] if c["session_id"] not in counts]
+    if missing:
+        _refuse(f"{len(missing)} planned sessions are not simulated yet",
+                [", ".join(missing[:12]) + (" ..." if len(missing) > 12 else ""),
+                 "run each generator until it has none left"], "finish")
+    problems = [f"{sid}: appears {n} times" for sid, n in sorted(counts.items()) if n > 1]
+    problems += [f"{sid}: not in the plan" for sid in counts if sid not in planned]
+    for s in sessions:
+        try:
+            _validate_against_schema(s["record"], SCHEMA_FILE)
+        except Exception as error:
+            problems.append(f"{s['session_id']}: record breaks the contract: {str(error)[:120]}")
+        if s["record"]["session_id"] != s["session_id"]:
+            problems.append(f"{s['session_id']}: the record is for {s['record']['session_id']}")
+    problems += [f"{s['session_id']}: the Component 4 record holds a raw child reply" for s in sessions
+                 if _raw_reply_in(s)]
+    return sessions, problems
+
+
 def cmd_finish(args):
     folder = Path(args.dir)
     plan = json.loads((folder / "children.json").read_text(encoding="utf-8"))
@@ -359,17 +388,8 @@ def cmd_finish(args):
     draw = _load_draw(args.draw, "finish")
     if _sha256(args.draw) != plan["draw"]["sha256"]:
         _refuse("this is not the draw the plan was made from", [f"{Path(args.draw).name}: hash differs"], "finish")
-    sessions = _finished_sessions(folder / "sessions.jsonl")
-    counts = Counter(s["session_id"] for s in sessions)
-    planned = {c["session_id"]: c for c in plan["children"]}
-    missing = [sid for sid in planned if sid not in counts]
-    if missing:
-        _refuse(f"{len(missing)} planned sessions are not simulated yet",
-                [", ".join(missing[:12]) + (" ..." if len(missing) > 12 else ""),
-                 "run each generator until it has none left"], "finish")
+    sessions, problems = check_sessions(folder, plan)
     roles = {s["scenario_id"]: s["role"] for s in draw["scenarios"]}
-    problems = [f"{sid}: appears {n} times" for sid, n in sorted(counts.items()) if n > 1]
-    problems += [f"{sid}: not in the plan" for sid in counts if sid not in planned]
     problems += [f"{s['session_id']}: scenario {s['scenario_id']} is {roles.get(s['scenario_id'])} in the draw, not "
                  f"a {s['pool']} scenario" for s in sessions if roles.get(s["scenario_id"]) not in POOLS[s["pool"]]]
     for key, label in (("child_id", "child"), ("scenario_id", "scenario")):
@@ -377,13 +397,6 @@ def cmd_finish(args):
         for s in sessions:
             pools.setdefault(s[key], set()).add(s["pool"])
         problems += [f"{label} {value} is in both pools" for value, p in sorted(pools.items()) if len(p) > 1]
-    for s in sessions:
-        try:
-            _validate_against_schema(s["record"], SCHEMA_FILE)
-        except Exception as error:
-            problems.append(f"{s['session_id']}: record breaks the contract: {str(error)[:120]}")
-    problems += [f"{s['session_id']}: the Component 4 record holds a raw child reply" for s in sessions
-                 if _raw_reply_in(s)]
     if problems:
         _refuse("the sessions do not pass the checks", problems, "finish")
 

@@ -78,7 +78,9 @@ def test_main_prints_counts(tmp_path, db_url, capsys):
 
 @pytest.mark.skipif(not C3_EXPORT.exists(), reason="Component 3 export not present")
 def test_real_component3_export_imports_cleanly(db_url):
+    # Every row of whichever set Component 3 exported (754 in the 6 Oct set; ticket 15 regenerates it).
+    exported = [json.loads(line) for line in C3_EXPORT.read_text(encoding="utf-8").splitlines() if line.strip()]
     counts = importer.import_jsonl(C3_EXPORT, db_url)
-    assert (counts["inserted"], counts["invalid"]) == (754, 0)
-    assert list_child_ids() == [f"C{i:03d}" for i in range(1, 41)]
-    assert session_stats()["total"] == 754
+    assert (counts["inserted"], counts["invalid"]) == (len(exported), 0)
+    assert list_child_ids() == sorted({r["child_id"] for r in exported})
+    assert session_stats()["total"] == len(exported)
