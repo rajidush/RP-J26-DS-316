@@ -244,7 +244,7 @@ of its age band types. Run everything from `component3_socratic_educator/`.
    - Nothing is written until the check and the card are made, so a failure leaves `out/` as it was.
    - It refuses an `out/` that already holds a ticket 15 set (it has a `dataset.json`). Delete that file to replace the set on purpose.
    - The IDs are new (`C2-…`, `S2-…`), so the set can be imported beside the 6 Oct set.
-4. **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf`. This is the one command ticket 19 runs once it has picked the winning arm.
+4. **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf|fine_tuned`. This is the one command ticket 19 runs once it has picked the winning arm.
    - It scores the saved dialogues again, with no child-model calls.
    - Only `emotional_state` and `self_regulation_shown` change (spec story 65).
    - `escalation_flag` keeps the dialogue's value (owner, 25 Dec). The command reports how many records are now `distressed` without escalation, and the card says so.
@@ -561,6 +561,40 @@ The latency script times every reply of 24 train/dev sessions (never the test po
 
 **Limits:** GoEmotions is adult Reddit text, not children's replies; RoBERTa has no self-harm class, so self-harm language rests on Gemma; a 1B model's zero-shot judgement is weak, which is why the cue floor and the rules fallback exist.
 
+## PP2 fine-tuned assessor arm (ticket 14)
+
+`src/finetuned_assessor.py` labels each child reply with one trained model behind the same assessor interface (it passes the contract suite in `tests/test_assessor.py`). Owner decisions, 26 Dec 2026:
+- **One encoder, three heads.** `distilbert/distilroberta-base` (Apache 2.0) with a linear head per codebook part: expressed emotion, distress severity and stance.
+- **Input:** the educator line the child answered, paired with the reply. The off-the-shelf judge sees the same pair.
+- **Each part** is its head's top label. The evidence is the head's top two labels with their probabilities.
+- The session label is the shared derivation (ADR 0006), and the plan the shared check (`plan_check.assess_plan`).
+
+Training data (`finetuned_arm.py build-data`):
+- **GoEmotions** (Demszky et al., ACL 2020; Apache 2.0) teaches the expressed emotion only. A row is kept when all its labels fall in one Ekman group (the off-the-shelf arm's grouping); its `train.tsv` goes to training and `dev.tsv` to validation, and `test.tsv` is never used.
+- **Your train/dev labels** (ticket 09's owner sheet) teach all three parts. A reply goes to training or validation by its scenario's role in the PP2 draw (145 and 82 replies). A skipped label is missing.
+- **Refused:** rater or calibration sheets (rater labels never train the arm, spec story 44), a sheet that differs from its blank copy, GoEmotions files that are empty or have another label order, and any session that shares a session, child or scenario with the classifier test pool.
+- The built rows hold your labels, which stay out of git: `build-data` refuses a folder inside the repository (except under `models/`). `data_manifest.json` records only hashes and counts.
+- GoEmotions rows have no educator line, so they are encoded as an empty line paired with the text: the same form the arm reads.
+
+Training (`finetuned_arm.py train`, in `notebooks/finetuned_arm_colab.ipynb` on a GPU):
+- Your training replies are repeated 20 times an epoch beside about 40k GoEmotions rows. The severity and stance losses are weighted by inverse class frequency in your replies, so the rare `current_acute` still counts.
+- The epoch is chosen by the mean macro-F1 of the three parts on your validation replies.
+- The model is exported as `model.onnx` (fp32) and `model_quantized.onnx` (dynamic int8, what the arm runs), with `tokenizer.json`, `labels.json` and `training.json`. `training.json` records the data manifest, the code's git commit, seed, settings, class weights, each epoch's validation result, the int8 model's validation result, the export check and the runtime. The GPU is not forced deterministic, so a rerun with the same seed gives close, not identical, results.
+- Everything is written into `<out>.partial` and renamed to `<out>` only after `training.json`, so a model folder is always a finished run. A rerun into an existing folder is refused. The latency script refuses a model folder that has no `training.json`.
+
+```bash
+# after the notebook: unzip its model folder into models/finetuned_arm/ (gitignored)
+python -m evidence.measure_assessor_latency --arm fine-tuned
+#   -> evidence/system/assessor_latency_<date>_fine-tuned/: replies.jsonl, sessions.jsonl, summary.json
+```
+
+Keep `training.json` and `data_manifest.json` (no weights, no replies) in `evidence/evaluate/finetuned_arm_<date>/`. Tests: `pytest tests/test_finetuned_arm.py`. They build the data from a sheet made by ticket 09's own command, and export a tiny random model to ONNX (needs `torch`, `transformers` and `onnx`; skipped without them). Two more tests run the trained model itself, the contract checks included, on train/dev sessions; they are skipped until `models/finetuned_arm/` holds it.
+
+**Limits:**
+- Your 145 training replies are few, with 15 `current_acute` and no `sustain_talk`, so the stance head never predicts `sustain_talk`.
+- The validation results are on your own labels: development numbers, never evidence. Ticket 19 measures the arm on the raters' labels.
+- GoEmotions is adult Reddit text.
+
 ## PP2 reply-label sheets (independent raters)
 
 Each child reply in the simulated sessions gets the codebook's three parts (`src/codebook.py`, ADR 0006) from human raters. The assessor arms are later scored against those labels (ticket 19).
@@ -750,7 +784,7 @@ Per arm, over all bands: the safety-gate totals the ship rule reads (failed, any
   (`selfreg_rate`), so the dataset it holds still has the keyword values until the
   simulated sessions are regenerated (ticket 15).
 - EVALUATE's labels come from phrase rules (the rules arm), not a trained
-  classifier; the off-the-shelf and fine-tuned arms are tickets 13 and 14. Its
+  classifier; the off-the-shelf and fine-tuned arms (tickets 13 and 14) compete with it in ticket 19. Its
   held-out agreement (60.8% on 29 Oct with the codebook rules; 84.7% and 90.9%
   with the PP1 rules) is measured on LLM-simulated children against the profile
   they were *generated* with, under the PP1 plan-outweighs-distress rule, not on

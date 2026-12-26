@@ -7,8 +7,10 @@ replies before ticket 19), after one warm-up call that loads the models and is r
 timed as its own assessor call (the plan's measure); each whole session is timed too, as EVALUATE calls it.
 For the off-the-shelf arm it needs onnxruntime, the downloaded GoEmotions model (python -m
 src.off_the_shelf_assessor --download) and LM Studio serving Gemma 3 1B; it refuses to record a run in which
-Gemma was unreachable at warm-up. Run from component3_socratic_educator/:
-    python -m evidence.measure_assessor_latency --arm off-the-shelf [--limit 24] [--tag x]
+Gemma was unreachable at warm-up. The fine-tuned arm (ticket 14) needs onnxruntime and its model folder
+(models/finetuned_arm/, from notebooks/finetuned_arm_colab.ipynb); it times train/dev replies the arm was trained on,
+which is fine for latency. Run from component3_socratic_educator/:
+    python -m evidence.measure_assessor_latency --arm off-the-shelf|fine-tuned [--limit 24] [--tag x]
 
 Writes evidence/system/assessor_latency_<date>_<arm>[_<tag>]/ with replies.jsonl, sessions.jsonl and
 summary.json; never overwrites a recorded run.
@@ -32,7 +34,8 @@ HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "system"   # latency runs live with the other latency runs (evidence/README.md)
 SESSIONS = HERE / "evaluate" / "simulated_children_2026-11-24" / "train_dev_sessions.jsonl"
 BUDGET_SECONDS = 1.0   # analysis plan, section 6: p95 latency per reply
-ARMS = ("rules", "off-the-shelf")
+ARMS = ("rules", "off-the-shelf", "fine-tuned")
+WARM_UP = ("What was going on just before?", "i was watching videos")
 
 
 def percentile(values, q):
@@ -83,6 +86,10 @@ def _version(package):
         return "not installed"
 
 
+def _sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def _write(path, text):
     """Recorded files are written once, byte for byte (evidence/README.md)."""
     with open(path, "x", encoding="utf-8", newline="\n") as f:
@@ -95,6 +102,7 @@ def main(argv=None):
     ap.add_argument("--sessions", default=str(SESSIONS))
     ap.add_argument("--limit", type=int, default=24, help="sessions to time (default 24, eight per age band)")
     ap.add_argument("--tag", help="suffix for a second run on the same day")
+    ap.add_argument("--model-dir", help="the fine-tuned arm's model folder (default models/finetuned_arm)")
     args = ap.parse_args(argv)
     out = OUT_DIR / f"assessor_latency_{date.today().isoformat()}_{args.arm}{'_' + args.tag if args.tag else ''}"
     if out.exists():
@@ -112,19 +120,33 @@ def main(argv=None):
     if args.arm == "rules":
         arm, models = RulesAssessor(), {"note": "the rules arm loads no model"}
         warm_up = {"note": "nothing to load"}
+    elif args.arm == "fine-tuned":
+        from src import finetuned_assessor as fta
+        folder = Path(args.model_dir) if args.model_dir else fta.MODEL_DIR
+        arm = fta.FineTunedAssessor(predict=fta.FineTunedOnnx(folder))
+        start = time.perf_counter()
+        try:
+            arm.predict(*WARM_UP)
+        except (FileNotFoundError, ValueError, ImportError) as error:
+            sys.exit(f"{error}. Nothing was recorded.")
+        warm_up = {"seconds": round(time.perf_counter() - start, 3)}
+        if not (folder / "training.json").exists():
+            sys.exit(f"{folder} has no training.json, so it is not a finished training run. Nothing was recorded.")
+        models = {"fine_tuned": {"folder": folder.name, "file": fta.MODEL_FILE, "sha256": _sha256(folder / fta.MODEL_FILE),
+                                 "training_sha256": _sha256(folder / "training.json")}}
     else:
         from src import off_the_shelf_assessor as ots
         arm = ots.OffTheShelfAssessor()
         start = time.perf_counter()
         try:
-            arm.judge("What was going on just before?", "i was watching videos")
+            arm.judge(*WARM_UP)
         except Exception as error:
             sys.exit(f"Gemma unreachable at warm-up ({error.__class__.__name__}): start LM Studio with "
                      f"{ots.JUDGE_MODEL_ID} loaded. Nothing was recorded.")
-        arm.emotions("i was watching videos")
+        arm.emotions(WARM_UP[1])
         warm_up = {"seconds": round(time.perf_counter() - start, 3)}
         models = {"goemotions": {"repo": ots.MODEL_REPO, "file": ots.MODEL_FILE,
-                                 "sha256": hashlib.sha256((ots.MODEL_DIR / ots.MODEL_FILE).read_bytes()).hexdigest()},
+                                 "sha256": _sha256(ots.MODEL_DIR / ots.MODEL_FILE)},
                   "judge": {"model": ots.JUDGE_MODEL_ID, "temperature": 0, "max_tokens": ots.JUDGE_MAX_TOKENS,
                             "prompt_sha256": hashlib.sha256(ots.judge_prompt("{educator}", "{child}").encode()).hexdigest(),
                             "seed": "not recorded (the server takes no seed)"},

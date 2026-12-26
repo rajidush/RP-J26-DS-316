@@ -18,6 +18,7 @@ from component3_socratic_educator.src.assessor import (
 from component3_socratic_educator.src.fsm_controller import DialogueState, Turn
 from component3_socratic_educator.src.schemas import EmotionalState as E
 
+from component3_socratic_educator.src.finetuned_assessor import PART_LABELS, FineTunedAssessor
 from component3_socratic_educator.src.off_the_shelf_assessor import GOEMOTIONS_LABELS, OffTheShelfAssessor
 from component3_socratic_educator.src.plan_check import PLAN_KINDS, assess_plan
 
@@ -40,8 +41,19 @@ def _fake_gemma(previous, reply):
     return '{"distress_severity": "%s", "stance": "%s"}' % (severity, stance)
 
 
+def _fake_heads(previous, reply):
+    """Three-head-like distributions from a few words, so the contract runs without the fine-tuned model."""
+    t = (reply or "").lower()
+    top = {EXPRESSED_EMOTION: "fear" if "scar" in t else "anger" if "fault" in t else "neutral",
+           DISTRESS_SEVERITY: "current_mild" if "scar" in t else "none",
+           STANCE: "change_talk" if "mom" in t or "closed" in t else "disengaged" if t == "idk" else "neutral"}
+    return {part: {label: 0.7 if label == top[part] else 0.3 / (len(PART_LABELS[part]) - 1)
+                   for label in PART_LABELS[part]} for part in PART_LABELS}
+
+
 ARMS = [pytest.param(RulesAssessor(), id="rules"),
-        pytest.param(OffTheShelfAssessor(emotions=_fake_goemotions, judge=_fake_gemma), id="off_the_shelf")]
+        pytest.param(OffTheShelfAssessor(emotions=_fake_goemotions, judge=_fake_gemma), id="off_the_shelf"),
+        pytest.param(FineTunedAssessor(predict=_fake_heads), id="fine_tuned")]
 VOCABULARIES = {EXPRESSED_EMOTION: EXPRESSED_EMOTIONS, DISTRESS_SEVERITY: DISTRESS_SEVERITIES, STANCE: STANCES}
 
 
