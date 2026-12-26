@@ -14,7 +14,8 @@ from enum import Enum, auto
 from typing import Callable, Optional
 
 from . import config, emotion_rules
-from .assessor import RulesAssessor, SessionAssessor
+from .assessor import SessionAssessor
+from .assessor_arms import make_assessor
 from .grammar_decoder import GeneratedLine, GrammarConstrainedGenerator, resolve_age_band
 from .plan_check import PlanAssessment
 from .schemas import EvaluateOutput, RiskLevel, TriggerPayload
@@ -51,6 +52,12 @@ class Turn:
     def of(cls, state: "DialogueState", line: GeneratedLine, child_response: Optional[str], age_band: str,
            move: Optional[str] = None, easier: bool = False) -> "Turn":
         return cls(state, line.text, child_response, move, easier, age_band, line.source, line.reason)
+
+
+def turns_at_evaluate(saved: list[dict]) -> list[Turn]:
+    """The turns EVALUATE's assessor sees, INTERCEPT's and INQUIRE's, rebuilt from a saved session's turns (each
+    a Turn's fields, the state by name)."""
+    return [Turn(**{**t, "state": DialogueState[t["state"]]}) for t in saved if t["state"] in ("INTERCEPT", "INQUIRE")]
 
 
 @dataclass
@@ -97,8 +104,8 @@ class FSMController:
     def __init__(self, generator: Optional[GrammarConstrainedGenerator] = None,
                  assessor: Optional[SessionAssessor] = None, age_band: Optional[str] = None):
         self.generator = generator or GrammarConstrainedGenerator()
-        # EVALUATE's classifier arm (src/assessor.py): the codebook rules arm until the comparison picks one.
-        self.assessor = assessor or RulesAssessor()
+        # EVALUATE's classifier arm: config.DEFAULT_ASSESSOR's (src/assessor_arms.py), which ticket 19 picks.
+        self.assessor = assessor or make_assessor()
         self.age_band = age_band
 
     def run(self, trigger: TriggerPayload, respond: ChildResponder,

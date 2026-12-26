@@ -37,3 +37,16 @@ def lm_studio_version() -> str:
                 f"(last recorded app version in {LM_STUDIO_VERSION_FILE.name}, not read from the server)")
     except (OSError, ValueError, KeyError, StopIteration):
         return "not recorded"
+
+
+def code_state(folder) -> dict:
+    """The git commit the code ran from, and whether tracked files differed from it ("not recorded" without git)."""
+    def git(*args):
+        try:
+            done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+    commit, status = git("rev-parse", "HEAD"), git("status", "--porcelain", "--untracked-files=no")
+    return {"code_commit": commit or "not recorded",
+            "uncommitted_changes": "not recorded" if status is None else bool(status)}

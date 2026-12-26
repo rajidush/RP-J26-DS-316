@@ -29,6 +29,7 @@ evidence/
 | `component4_dataset.py plan` / `finish` (one folder up; the sessions by `simulate_children run`) | `system/component4_dataset_<date>/` (the plan, the sessions and the manifest); Component 4's files go to `out/` |
 | `inquire_finetune.py label-sheets` / `label-score` (one folder up) | `evaluate/` (scores into the sheets' run folder) |
 | `finetuned_arm.py build-data` / `train` (one folder up; run from `notebooks/finetuned_arm_colab.ipynb`) | Drive, never here: the built rows hold the owner's labels (`build-data` refuses a folder inside the repository) and the model folder holds weights (it goes to `models/finetuned_arm/`). Copy only `training.json` and `data_manifest.json` into `evaluate/finetuned_arm_<date>/` by hand |
+| `classifier_comparison.py predict` / `compare` (one folder up) | `evaluate/classifier_predictions_<date>/` (one `<arm>.jsonl` and `<arm>.json` per arm, recorded before the reference labels are read) and `evaluate/classifier_comparison_<date>/` (the result, with the plan's SHA-256) |
 | `run_end_to_end`, `measure_latency`, `measure_assessor_latency`, `check_in_process`, `validate_schemas`, `readability_check` | `system/` |
 | `score_human_review --run intercept/<run>` | into the reviewed run's own folder |
 
