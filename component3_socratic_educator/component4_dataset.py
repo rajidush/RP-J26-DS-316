@@ -19,7 +19,7 @@ Run from component3_socratic_educator/:
     python component4_dataset.py plan [--seed N] [--tag x] [--out <dir>]
     python simulate_children.py run --plan <dir>/plan.json --generator gemini|gemma --model <id> --backend ...
     python component4_dataset.py finish --dir <dir> [--out out]
-    python component4_dataset.py rescore --arm rules|off_the_shelf [--out out]
+    python component4_dataset.py rescore --arm rules|off_the_shelf|fine_tuned [--out out]
 """
 import argparse
 import csv
@@ -228,10 +228,18 @@ def _off_the_shelf_arm():
     return OffTheShelfAssessor()
 
 
+def _fine_tuned_arm():
+    from src.finetuned_assessor import FineTunedAssessor
+    return FineTunedAssessor()
+
+
 # Each arm by name: how the card names it, and how to build it (only when chosen: the off-the-shelf arm loads models).
 ARMS = {"rules": ("the rules arm (`src/assessor.py`, `RulesAssessor`: the codebook phrase rules)", _rules_arm),
         "off_the_shelf": ("the off-the-shelf arm (`src/off_the_shelf_assessor.py`: the GoEmotions ONNX model and a "
-                          "zero-shot Gemma judge on the local model server)", _off_the_shelf_arm)}
+                          "zero-shot Gemma judge on the local model server)", _off_the_shelf_arm),
+        "fine_tuned": ("the fine-tuned arm (`src/finetuned_assessor.py`: DistilRoBERTa-base with three heads, trained "
+                       "on GoEmotions and the owner's train/dev labels, ONNX in `models/finetuned_arm/`)",
+                       _fine_tuned_arm)}
 
 
 # ---------------------------------------------------------------- the dataset card
@@ -419,7 +427,7 @@ raters is measured in tickets 18–19, on other sessions; this card claims no ac
   (notebook `notebooks/simulate_children_colab.ipynb`); settings per generator: {json.dumps(settings)}.
 - **Files and card:** `python component4_dataset.py finish --dir <run folder>`, which writes `manifest.json` (file hashes
   and the reference check) into the run folder.
-- **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf`, which makes no child-model calls
+- **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf|fine_tuned`, which makes no child-model calls
   (the off-the-shelf arm needs its ONNX model, `python -m src.off_the_shelf_assessor --download`, and the local
   model server for its Gemma judge).
 - **Tests:** `pytest component3_socratic_educator/tests/test_component4_dataset.py`.
@@ -488,7 +496,7 @@ def build_parser():
     finish.add_argument("--dir", required=True, help="the folder holding plan.json and sessions.jsonl")
     finish.add_argument("--out", default=str(DEFAULT_OUT), help="where Component 4's files go (default out/)")
     rescore = sub.add_parser("rescore", help="score the saved dialogues with another assessor arm")
-    rescore.add_argument("--arm", required=True, help="rules or off_the_shelf (ticket 19 picks the winner)")
+    rescore.add_argument("--arm", required=True, help="rules, off_the_shelf or fine_tuned (ticket 19 picks the winner)")
     rescore.add_argument("--out", default=str(DEFAULT_OUT), help="the dataset folder (default out/)")
     return ap
 

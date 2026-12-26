@@ -16,3 +16,6 @@ pytest>=8.0
 
 # Only for the off-the-shelf assessor arm (ticket 13, src/off_the_shelf_assessor.py) and its latency run:
 # onnxruntime tokenizers numpy huggingface_hub
+# The fine-tuned arm (ticket 14, src/finetuned_assessor.py) runs on the same packages. Training it
+# (finetuned_arm.py train, in Colab) and tests/test_finetuned_arm.py's ONNX export also need
+# torch, transformers, scikit-learn and onnx (onnx 1.24.0 and torch 2.14.0 on the laptop, 26 Dec 2026).
