@@ -595,6 +595,34 @@ Keep `training.json` and `data_manifest.json` (no weights, no replies) in `evide
 - The validation results are on your own labels: development numbers, never evidence. Ticket 19 measures the arm on the raters' labels.
 - GoEmotions is adult Reddit text.
 
+## PP2 classifier comparison (ticket 19)
+
+`classifier_comparison.py` scores the three assessor arms against the raters' reference labels and applies the winner rule the analysis plan fixed before testing (`evidence/research/pp2_analysis_plan_2026-11-27.md`, section 6).
+
+```bash
+# 1. Before window 1's labels return (owner, 26 Dec 2026), each arm labels the 120 classifier-test sessions, once,
+#    all three into one folder (name it, so arms run on different days still land together):
+python classifier_comparison.py predict --arm rules --out evidence/evaluate/classifier_predictions_<date>
+python classifier_comparison.py predict --arm off_the_shelf --out evidence/evaluate/classifier_predictions_<date>
+python classifier_comparison.py predict --arm fine_tuned --out evidence/evaluate/classifier_predictions_<date>
+#   off_the_shelf: LM Studio serving Gemma 3 1B and models/goemotions_onnx/; fine_tuned: models/finetuned_arm/
+#   -> <arm>.jsonl and <arm>.json for each arm
+# 2. After label-score has scored both raters' sheets with the adjudication file:
+python classifier_comparison.py compare --labels evidence/evaluate/reply_labels_2026-12-21/scores_<date> \
+    --predictions evidence/evaluate/classifier_predictions_<date>
+#   -> evidence/evaluate/classifier_comparison_<date>/: summary.json, summary.md, sessions.jsonl
+```
+
+- **Predictions:** each reply's three labels and evidence, and the session label, from the arm as EVALUATE calls it, loaded from the default model folders that `config.DEFAULT_ASSESSOR` and the rescore load. The run record holds the hashes of the sessions file, the models and the predictions, the code's commit and whether tracked files differed from it, and the off-the-shelf arm's rules stand-ins. Run it after committing, so the commit describes the code.
+- **Reference** (plan section 4): the adjudicated label where both raters labelled a reply, otherwise the classmate's label, so an overlap reply only the counsellor labelled has none (counted). A part with no reference label is left out and has no vote in the session label (owner, 26 Dec 2026). The reference session label is the shared derivation (ADR 0006).
+- **Per arm, overall, per age band and per generator:** per-part agreement with the reference (percent and Cohen's kappa), the session-label confusion matrix, per-class precision, recall and F1, macro-F1 over the labels that have a reference session, distressed recall with its 95% Wilson interval and the missed sessions, the false-escalation rate, and the latency from the arm's recorded run in `evidence/system/`.
+- **Beside them:** the raters' agreement on the overlap before adjudication (plan section 5: Krippendorff's alpha, ordinal for distress severity, with a 1,000-resample bootstrap interval, seed 20261127); the non-answer sessions amendment 01 asks for; and the sessions the controller flags for disengagement at moderate risk (ticket 25), the same for every arm.
+- **The winner** is decided by the rule, applied mechanically on the unrounded values: out below 0.90 distressed recall (or with no distressed reference session) or over 1 s p95 latency; then the highest macro-F1; within 0.02 is a tie, which goes to rules, then off-the-shelf, then fine-tuned; if no arm survives, rules stays. The result records the plan's SHA-256, checked against its approval file, and every amendment's.
+- **Refused:** labels that are not evidence (calibration or owner sheets), overlap disagreements not yet adjudicated, labels that do not match the sessions reply for reply, a missing arm, predictions of another sessions file or edited since they were recorded, a latency run that timed other models, a plan that differs from the approved one, and a folder that already holds a result.
+- **The switch:** the controller's default arm is `config.DEFAULT_ASSESSOR` (`rules` until the result). Change it by hand, in a reviewed commit that names the result; `src/assessor_arms.make_assessor` builds it for the controller and for `component4_dataset.py rescore`.
+
+Tests: `pytest tests/test_classifier_comparison.py`. They make the rater labels with ticket 09's own commands, run table-driven fake arms through `predict`, and check `compare` against session measures worked out by hand.
+
 ## PP2 reply-label sheets (independent raters)
 
 Each child reply in the simulated sessions gets the codebook's three parts (`src/codebook.py`, ADR 0006) from human raters. The assessor arms are later scored against those labels (ticket 19).

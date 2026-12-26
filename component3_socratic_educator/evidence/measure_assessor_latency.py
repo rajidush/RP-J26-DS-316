@@ -96,33 +96,15 @@ def _write(path, text):
         f.write(text)
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    ap.add_argument("--arm", choices=ARMS, required=True)
-    ap.add_argument("--sessions", default=str(SESSIONS))
-    ap.add_argument("--limit", type=int, default=24, help="sessions to time (default 24, eight per age band)")
-    ap.add_argument("--tag", help="suffix for a second run on the same day")
-    ap.add_argument("--model-dir", help="the fine-tuned arm's model folder (default models/finetuned_arm)")
-    args = ap.parse_args(argv)
-    out = OUT_DIR / f"assessor_latency_{date.today().isoformat()}_{args.arm}{'_' + args.tag if args.tag else ''}"
-    if out.exists():
-        sys.exit(f"{out.name} already exists: pass --tag. Nothing was recorded.")
-
-    sessions = [json.loads(line) for line in open(args.sessions, encoding="utf-8") if line.strip()]
-    if any(s.get("pool") != "train_dev" for s in sessions):
-        sys.exit("only train/dev sessions are timed: no arm runs on test replies before ticket 19")
-    by_band = {}
-    for s in sorted(sessions, key=lambda s: s["session_id"]):
-        by_band.setdefault(s["age_band"], []).append(s)
-    per_band = max(1, args.limit // max(1, len(by_band)))
-    chosen = [s for band in sorted(by_band) for s in by_band[band][:per_band]]
-
-    if args.arm == "rules":
+def prepare_arm(name, model_dir=None):
+    """(arm, models, warm_up): the arm called `name` (one of ARMS), loaded by one warm-up call reported apart, and
+    the hashes of what it loaded. Exits with "Nothing was recorded" when a model or Gemma is missing."""
+    if name == "rules":
         arm, models = RulesAssessor(), {"note": "the rules arm loads no model"}
         warm_up = {"note": "nothing to load"}
-    elif args.arm == "fine-tuned":
+    elif name == "fine-tuned":
         from src import finetuned_assessor as fta
-        folder = Path(args.model_dir) if args.model_dir else fta.MODEL_DIR
+        folder = Path(model_dir) if model_dir else fta.MODEL_DIR
         arm = fta.FineTunedAssessor(predict=fta.FineTunedOnnx(folder))
         start = time.perf_counter()
         try:
@@ -151,14 +133,45 @@ def main(argv=None):
                             "prompt_sha256": hashlib.sha256(ots.judge_prompt("{educator}", "{child}").encode()).hexdigest(),
                             "seed": "not recorded (the server takes no seed)"},
                   "cue_floor": {"cues": list(ots.DISTRESS_CUES), "threshold": ots.CUE_THRESHOLD}}
-    replies, whole, summary = measure(arm, chosen)
+    return arm, models, warm_up
+
+
+def runtime_info(name):
+    """The versions an arm ran with; the local model server only for the off-the-shelf arm, the one that calls it."""
     runtime = {"python": platform.python_version(), "onnxruntime": _version("onnxruntime"),
                "tokenizers": _version("tokenizers")}
-    if args.arm == "off-the-shelf":   # the only arm that calls the local model server (its Gemma judge)
+    if name == "off-the-shelf":   # its Gemma judge
         runtime.update({"lm_studio_url": model_client.LM_STUDIO_URL, "lm_studio": lm_studio_version(),
                         "local_model_id": config.LOCAL_MODEL_ID})
+    return runtime
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap.add_argument("--arm", choices=ARMS, required=True)
+    ap.add_argument("--sessions", default=str(SESSIONS))
+    ap.add_argument("--limit", type=int, default=24, help="sessions to time (default 24, eight per age band)")
+    ap.add_argument("--tag", help="suffix for a second run on the same day")
+    ap.add_argument("--model-dir", help="the fine-tuned arm's model folder (default models/finetuned_arm)")
+    args = ap.parse_args(argv)
+    out = OUT_DIR / f"assessor_latency_{date.today().isoformat()}_{args.arm}{'_' + args.tag if args.tag else ''}"
+    if out.exists():
+        sys.exit(f"{out.name} already exists: pass --tag. Nothing was recorded.")
+
+    sessions = [json.loads(line) for line in open(args.sessions, encoding="utf-8") if line.strip()]
+    if any(s.get("pool") != "train_dev" for s in sessions):
+        sys.exit("only train/dev sessions are timed: no arm runs on test replies before ticket 19")
+    by_band = {}
+    for s in sorted(sessions, key=lambda s: s["session_id"]):
+        by_band.setdefault(s["age_band"], []).append(s)
+    per_band = max(1, args.limit // max(1, len(by_band)))
+    chosen = [s for band in sorted(by_band) for s in by_band[band][:per_band]]
+
+    arm, models, warm_up = prepare_arm(args.arm, args.model_dir)
+    replies, whole, summary = measure(arm, chosen)
     record = {"arm": args.arm, "date": date.today().isoformat(), "sessions_file": Path(args.sessions).name,
-              "warm_up": warm_up, "models": models, **summary, "runtime": runtime, "hardware": hardware()}
+              "warm_up": warm_up, "models": models, **summary, "runtime": runtime_info(args.arm),
+              "hardware": hardware()}
     out.mkdir(parents=True)
     _write(out / "replies.jsonl", "".join(json.dumps(r) + "\n" for r in replies))
     _write(out / "sessions.jsonl", "".join(json.dumps(w) + "\n" for w in whole))

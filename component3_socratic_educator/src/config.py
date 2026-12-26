@@ -13,6 +13,11 @@ MAX_INQUIRE_MOVES = 3
 AGE_BANDS = ("8-10", "11-13", "14-15")
 DEFAULT_AGE_BAND = "8-10"
 
+# EVALUATE's assessor arm when the controller is given none (src/assessor_arms.py): rules, off_the_shelf or
+# fine_tuned. The classifier comparison (ticket 19, analysis plan section 6) picks it; the owner changes it here, by
+# hand, in a reviewed commit that names the comparison's result. Rules until that result.
+DEFAULT_ASSESSOR = "rules"
+
 # CONTRACT state: escalation_flag=True when the risk level is one of these...
 ESCALATION_RISK_LEVELS = {"high"}
 # ADR 0008 (ticket 25, the counsellor's advice of 2 Nov, owner 4 Nov): at these risk levels a child who refuses

@@ -29,11 +29,14 @@ import random
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
 
 from generate_educator_dataset import ARCH_WEIGHTS, ARCHETYPES, RISK_BANDS, RISK_WEIGHTS, SCHEMA_FILE, pick
 from simulate_children import EDUCATOR_SETUP, INTERESTS, _refuse, _sha256, _spread_gemma, _write, check_sessions
 from src import config
+from src.assessor_arms import make_assessor
+from src.fsm_controller import turns_at_evaluate
 from src.schemas import RiskCategory, _validate_against_schema
 
 HERE = Path(__file__).resolve().parent
@@ -218,28 +221,12 @@ def cmd_finish(args):
 
 
 # ---------------------------------------------------------------- the assessor arms
-def _rules_arm():
-    from src.assessor import RulesAssessor
-    return RulesAssessor()
-
-
-def _off_the_shelf_arm():
-    from src.off_the_shelf_assessor import OffTheShelfAssessor
-    return OffTheShelfAssessor()
-
-
-def _fine_tuned_arm():
-    from src.finetuned_assessor import FineTunedAssessor
-    return FineTunedAssessor()
-
-
-# Each arm by name: how the card names it, and how to build it (only when chosen: the off-the-shelf arm loads models).
-ARMS = {"rules": ("the rules arm (`src/assessor.py`, `RulesAssessor`: the codebook phrase rules)", _rules_arm),
+# How the card names each arm; src/assessor_arms.py builds it, only when chosen (the model arms load models).
+ARMS = {"rules": "the rules arm (`src/assessor.py`, `RulesAssessor`: the codebook phrase rules)",
         "off_the_shelf": ("the off-the-shelf arm (`src/off_the_shelf_assessor.py`: the GoEmotions ONNX model and a "
-                          "zero-shot Gemma judge on the local model server)", _off_the_shelf_arm),
+                          "zero-shot Gemma judge on the local model server)"),
         "fine_tuned": ("the fine-tuned arm (`src/finetuned_assessor.py`: DistilRoBERTa-base with three heads, trained "
-                       "on GoEmotions and the owner's train/dev labels, ONNX in `models/finetuned_arm/`)",
-                       _fine_tuned_arm)}
+                       "on GoEmotions and the owner's train/dev labels, ONNX in `models/finetuned_arm/`)")}
 
 
 # ---------------------------------------------------------------- the dataset card
@@ -301,7 +288,7 @@ def render_card(meta, ordered, export, clustering):
     best = max(clustering, key=lambda r: r["silhouette"]) if clustering else None
     check_rows = "\n".join(f"| {r['k']} | {r['silhouette']:.3f} | {r['ari']:.3f} |" for r in clustering)
     settings = {g: r["settings"] for g, r in runs.items()}
-    arm = ARMS.get(meta["assessor_arm"], (f"the {meta['assessor_arm']} arm",))[0]
+    arm = ARMS.get(meta["assessor_arm"], f"the {meta['assessor_arm']} arm")
     n_disagree = meta["distressed_without_escalation"]
     disagree = (f" {n_disagree} records are `distressed` without escalation: the rescore keeps the flag the dialogue "
                 "set (limitation 7)." if n_disagree else "")
@@ -435,18 +422,11 @@ raters is measured in tickets 18–19, on other sessions; this card claims no ac
 
 
 # ---------------------------------------------------------------- rescore
-def _dialogue_turns(saved):
-    """The turns the assessor saw at EVALUATE: INTERCEPT's and INQUIRE's, rebuilt from child_replies.jsonl."""
-    from src.fsm_controller import DialogueState, Turn
-    return [Turn(**{**t, "state": DialogueState[t["state"]]})
-            for t in saved if t["state"] in ("INTERCEPT", "INQUIRE")]
-
-
 def cmd_rescore(args, arms=None):
     """Score the saved dialogues with another assessor arm (spec story 65). Only RESCORED_FIELDS are rewritten;
     every other field, the order and the format stay as they are."""
     out = Path(args.out)
-    builders = {name: build for name, (_, build) in ARMS.items()} | (arms or {})
+    builders = {name: partial(make_assessor, name) for name in ARMS} | (arms or {})
     if args.arm not in builders:
         _refuse(f"no assessor arm {args.arm!r}", [f"choose one of {', '.join(sorted(builders))}"], "rescore")
     assessor = builders[args.arm]()
@@ -456,7 +436,7 @@ def cmd_rescore(args, arms=None):
     before = _parse_jsonl(held[SESSIONS_JSONL])
     after = []
     for record in before:
-        assessment = assessor.assess(_dialogue_turns(dialogues[record["session_id"]]))
+        assessment = assessor.assess(turns_at_evaluate(dialogues[record["session_id"]]))
         scored = {"emotional_state": assessment.emotional_state.value,
                   "self_regulation_shown": bool(assessment.constructed_plan)}
         new = {**record, **{k: scored[k] for k in RESCORED_FIELDS}}
