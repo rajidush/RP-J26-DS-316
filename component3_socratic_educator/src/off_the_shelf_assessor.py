@@ -3,8 +3,8 @@ The off-the-shelf assessor arm (ticket pp2-validation/13, spec story 26): publis
 
     expressed emotion   GoEmotions RoBERTa (SamLowe/roberta-base-go_emotions-onnx, MIT; trained on
                         GoEmotions, Apache 2.0): the top of its 28 labels, mapped to GoEmotions' own
-                        Ekman grouping (Demszky et al., ACL 2020; data/ekman_mapping.json in
-                        google-research/goemotions).
+                        Ekman grouping (Demszky et al., ACL 2020; goemotions/data/ekman_mapping.json in
+                        google-research/google-research).
     distress severity   local Gemma 3 1B, prompted zero-shot with the codebook's definitions (the raters'
                         words), its output held to the codebook values by a JSON schema. Owner, 1 Dec 2026:
                         if Gemma says "none" while RoBERTa scores a distress emotion (fear, nervousness,
