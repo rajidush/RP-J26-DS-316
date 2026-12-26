@@ -152,12 +152,13 @@ def main(argv=None):
                             "seed": "not recorded (the server takes no seed)"},
                   "cue_floor": {"cues": list(ots.DISTRESS_CUES), "threshold": ots.CUE_THRESHOLD}}
     replies, whole, summary = measure(arm, chosen)
+    runtime = {"python": platform.python_version(), "onnxruntime": _version("onnxruntime"),
+               "tokenizers": _version("tokenizers")}
+    if args.arm == "off-the-shelf":   # the only arm that calls the local model server (its Gemma judge)
+        runtime.update({"lm_studio_url": model_client.LM_STUDIO_URL, "lm_studio": lm_studio_version(),
+                        "local_model_id": config.LOCAL_MODEL_ID})
     record = {"arm": args.arm, "date": date.today().isoformat(), "sessions_file": Path(args.sessions).name,
-              "warm_up": warm_up, "models": models, **summary,
-              "runtime": {"python": platform.python_version(), "onnxruntime": _version("onnxruntime"),
-                          "tokenizers": _version("tokenizers"), "lm_studio_url": model_client.LM_STUDIO_URL,
-                          "lm_studio": lm_studio_version(), "local_model_id": config.LOCAL_MODEL_ID},
-              "hardware": hardware()}
+              "warm_up": warm_up, "models": models, **summary, "runtime": runtime, "hardware": hardware()}
     out.mkdir(parents=True)
     _write(out / "replies.jsonl", "".join(json.dumps(r) + "\n" for r in replies))
     _write(out / "sessions.jsonl", "".join(json.dumps(w) + "\n" for w in whole))
