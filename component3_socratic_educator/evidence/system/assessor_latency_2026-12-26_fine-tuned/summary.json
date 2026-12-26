@@ -1,0 +1,47 @@
+{
+  "arm": "fine-tuned",
+  "date": "2026-12-26",
+  "sessions_file": "train_dev_sessions.jsonl",
+  "warm_up": {
+    "seconds": 0.428
+  },
+  "models": {
+    "fine_tuned": {
+      "folder": "finetuned_arm",
+      "file": "model_quantized.onnx",
+      "sha256": "dc735633eea63311f571681548c4ddedeb948cca333a483ffc9732b8a4eb48d5",
+      "training_sha256": "32513cef74bb23b37efe703f4d378f6fab585dcbfdfc445255415d1c3b6dcee6"
+    }
+  },
+  "sessions": 24,
+  "replies": 77,
+  "seconds_per_reply": {
+    "median": 0.0048,
+    "p95": 0.0071,
+    "max": 0.0136
+  },
+  "seconds_per_session": {
+    "median": 0.0169,
+    "p95": 0.0244,
+    "max": 0.0289
+  },
+  "rules_stand_ins": 0,
+  "budget": {
+    "measure": "p95 seconds per reply",
+    "seconds": 1.0,
+    "within": true
+  },
+  "runtime": {
+    "python": "3.13.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.2"
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "ram_gb": 15.7,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 621.24, 6144 MiB",
+    "lm_studio_engines": "LLM ENGINE                                      SELECTED    MODEL FORMAT\nllama.cpp-win-x86_64-avx2@1.38.0                                GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.46.0       \u00e2\u0153\u201c            GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.42.0                    GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.38.0                    GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@1.38.0                         GGUF",
+    "loaded_model": "not recorded"
+  }
+}

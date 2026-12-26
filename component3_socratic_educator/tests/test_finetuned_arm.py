@@ -286,6 +286,7 @@ def test_the_latency_script_times_the_fine_tuned_arm_against_the_budget(tmp_path
     model = summary["models"]["fine_tuned"]
     assert model["sha256"] == inq._sha256(tmp_path / "model" / "model_quantized.onnx")
     assert model["training_sha256"] == inq._sha256(tmp_path / "model" / "training.json")
+    assert not any(key.startswith(("lm_studio", "local_model")) for key in summary["runtime"])   # no Gemma here
 
 
 def test_the_latency_script_records_nothing_without_the_model(tmp_path, monkeypatch):

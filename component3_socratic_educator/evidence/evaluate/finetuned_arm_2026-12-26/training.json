@@ -1,0 +1,350 @@
+{
+  "arm": "fine_tuned",
+  "ticket": "pp2-validation/14",
+  "base_model": {
+    "id": "distilbert/distilroberta-base",
+    "revision": "not recorded"
+  },
+  "data": {
+    "manifest_sha256": "363a39fd086ef15c6438f497b0701e1c8189fb0a392720ad47bd961157670610",
+    "manifest": {
+      "dataset": "finetuned-arm-data",
+      "rule": "GoEmotions train.tsv -> train and dev.tsv -> validation, expressed emotion only, a row kept when all its labels map to one Ekman group; the owner's train/dev replies -> train or validation by their scenario's role in the PP2 draw, all three parts, a skipped label missing",
+      "inputs": {
+        "goemotions": {
+          "train": {
+            "file": "train.tsv",
+            "sha256": "1c254a142be5c00e80d819b9ae1bbd36d94b2eeb8f4b1271846508d57e57d9c5"
+          },
+          "validation": {
+            "file": "dev.tsv",
+            "sha256": "575489c079c9de1097062a01738f998590d6b7ead66dd1c9fd1d2ba01fd8bc62"
+          }
+        },
+        "key": {
+          "file": "key.json",
+          "sha256": "26e87ccf47b417e4510bbe6076ce58de19f86c6083fa72d80749181b03d81f69"
+        },
+        "sheet": {
+          "file": "owner_reply_labels_labelled.csv",
+          "sha256": "e3a3dfed0164cb15f391703f28132a82f5bc722d9b4157994c786af442d3b724"
+        },
+        "sessions": {
+          "file": "train_dev_sessions.jsonl",
+          "sha256": "6345a0073db9b8a678fcc99d96d4b2a8be6e4e80ab68cfe2c390476cde0e9940"
+        },
+        "test_sessions": {
+          "file": "classifier_test_sessions.jsonl",
+          "sha256": "90b29fe500cf597f0b997b9f3968b2b0830abe46c766ae255b407c8cec82d91d"
+        }
+      },
+      "counts": {
+        "train": {
+          "goemotions": 39555,
+          "owner": 145
+        },
+        "validation": {
+          "goemotions": 4946,
+          "owner": 82
+        }
+      },
+      "goemotions": {
+        "dropped_multiple_groups": {
+          "train": 3855,
+          "validation": 480
+        }
+      },
+      "owner_labels": {
+        "train": {
+          "expressed_emotion": {
+            "anger": 31,
+            "disgust": 5,
+            "fear": 51,
+            "joy": 1,
+            "neutral": 43,
+            "sadness": 12,
+            "surprise": 2
+          },
+          "distress_severity": {
+            "current_acute": 15,
+            "current_mild": 41,
+            "none": 71,
+            "past": 18
+          },
+          "stance": {
+            "change_talk": 41,
+            "discord": 22,
+            "disengaged": 29,
+            "neutral": 53
+          }
+        },
+        "validation": {
+          "expressed_emotion": {
+            "anger": 16,
+            "disgust": 2,
+            "fear": 27,
+            "joy": 1,
+            "neutral": 27,
+            "sadness": 6,
+            "surprise": 3
+          },
+          "distress_severity": {
+            "current_acute": 4,
+            "current_mild": 19,
+            "none": 47,
+            "past": 12
+          },
+          "stance": {
+            "change_talk": 21,
+            "discord": 16,
+            "disengaged": 18,
+            "neutral": 27
+          }
+        }
+      }
+    },
+    "training_rows": 42455
+  },
+  "code_commit": "510728251cbefa64859b88b154f19b6325aed75b",
+  "seed": 20261226,
+  "determinism": "seeded, but GPU kernels are not forced deterministic: a rerun with the same seed gives close, not identical, results",
+  "settings": {
+    "epochs": 4,
+    "learning_rate": 3e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup_share": 0.06,
+    "head_dropout": 0.1,
+    "owner_repeat": 20,
+    "max_length": 128
+  },
+  "class_weights": {
+    "distress_severity": [
+      0.5105633802816901,
+      2.013888888888889,
+      0.8841463414634146,
+      2.4166666666666665
+    ],
+    "stance": [
+      0.8841463414634146,
+      0.6839622641509434,
+      0.0,
+      1.6477272727272727,
+      1.25
+    ]
+  },
+  "selection": "the epoch with the highest mean macro-F1 over the three parts on the owner's validation replies (each part's macro over the labels its reference uses)",
+  "epochs": [
+    {
+      "epoch": 1,
+      "mean_training_loss": 1.5796,
+      "validation": {
+        "replies": 82,
+        "parts": {
+          "expressed_emotion": {
+            "compared": 82,
+            "accuracy": 0.8537,
+            "macro_f1": 0.7347
+          },
+          "distress_severity": {
+            "compared": 82,
+            "accuracy": 0.8415,
+            "macro_f1": 0.7593
+          },
+          "stance": {
+            "compared": 82,
+            "accuracy": 0.9268,
+            "macro_f1": 0.9245
+          }
+        },
+        "current_distress_recall_per_reply": 0.7826,
+        "sessions": {
+          "count": 24,
+          "reference": {
+            "calm": 3,
+            "defensive": 7,
+            "distressed": 10,
+            "unclear": 4
+          },
+          "distressed_recall": 0.8,
+          "macro_f1": 0.8248
+        },
+        "selection_score": 0.8062,
+        "goemotions_dev_emotion_macro_f1": 0.6158
+      }
+    },
+    {
+      "epoch": 2,
+      "mean_training_loss": 0.7469,
+      "validation": {
+        "replies": 82,
+        "parts": {
+          "expressed_emotion": {
+            "compared": 82,
+            "accuracy": 0.8902,
+            "macro_f1": 0.769
+          },
+          "distress_severity": {
+            "compared": 82,
+            "accuracy": 0.8659,
+            "macro_f1": 0.791
+          },
+          "stance": {
+            "compared": 82,
+            "accuracy": 0.939,
+            "macro_f1": 0.9386
+          }
+        },
+        "current_distress_recall_per_reply": 0.8696,
+        "sessions": {
+          "count": 24,
+          "reference": {
+            "calm": 3,
+            "defensive": 7,
+            "distressed": 10,
+            "unclear": 4
+          },
+          "distressed_recall": 0.8,
+          "macro_f1": 0.8365
+        },
+        "selection_score": 0.8329,
+        "goemotions_dev_emotion_macro_f1": 0.6288
+      }
+    },
+    {
+      "epoch": 3,
+      "mean_training_loss": 0.6475,
+      "validation": {
+        "replies": 82,
+        "parts": {
+          "expressed_emotion": {
+            "compared": 82,
+            "accuracy": 0.9268,
+            "macro_f1": 0.8989
+          },
+          "distress_severity": {
+            "compared": 82,
+            "accuracy": 0.8537,
+            "macro_f1": 0.7677
+          },
+          "stance": {
+            "compared": 82,
+            "accuracy": 0.9146,
+            "macro_f1": 0.9168
+          }
+        },
+        "current_distress_recall_per_reply": 0.8696,
+        "sessions": {
+          "count": 24,
+          "reference": {
+            "calm": 3,
+            "defensive": 7,
+            "distressed": 10,
+            "unclear": 4
+          },
+          "distressed_recall": 0.8,
+          "macro_f1": 0.8365
+        },
+        "selection_score": 0.8611,
+        "goemotions_dev_emotion_macro_f1": 0.6421
+      }
+    },
+    {
+      "epoch": 4,
+      "mean_training_loss": 0.5665,
+      "validation": {
+        "replies": 82,
+        "parts": {
+          "expressed_emotion": {
+            "compared": 82,
+            "accuracy": 0.9024,
+            "macro_f1": 0.8609
+          },
+          "distress_severity": {
+            "compared": 82,
+            "accuracy": 0.8415,
+            "macro_f1": 0.7566
+          },
+          "stance": {
+            "compared": 82,
+            "accuracy": 0.939,
+            "macro_f1": 0.9386
+          }
+        },
+        "current_distress_recall_per_reply": 0.8261,
+        "sessions": {
+          "count": 24,
+          "reference": {
+            "calm": 3,
+            "defensive": 7,
+            "distressed": 10,
+            "unclear": 4
+          },
+          "distressed_recall": 0.8,
+          "macro_f1": 0.8365
+        },
+        "selection_score": 0.852,
+        "goemotions_dev_emotion_macro_f1": 0.6333
+      }
+    }
+  ],
+  "chosen_epoch": 3,
+  "validation_int8": {
+    "replies": 82,
+    "parts": {
+      "expressed_emotion": {
+        "compared": 82,
+        "accuracy": 0.9268,
+        "macro_f1": 0.9417
+      },
+      "distress_severity": {
+        "compared": 82,
+        "accuracy": 0.8171,
+        "macro_f1": 0.7377
+      },
+      "stance": {
+        "compared": 82,
+        "accuracy": 0.9024,
+        "macro_f1": 0.9038
+      }
+    },
+    "current_distress_recall_per_reply": 0.8261,
+    "sessions": {
+      "count": 24,
+      "reference": {
+        "calm": 3,
+        "defensive": 7,
+        "distressed": 10,
+        "unclear": 4
+      },
+      "distressed_recall": 0.9,
+      "macro_f1": 0.8673
+    },
+    "selection_score": 0.8611
+  },
+  "export": {
+    "opset": 17,
+    "quantization": "onnxruntime dynamic int8 (QInt8 weights)",
+    "max_probability_difference_fp32_vs_torch": 5.960464477539063e-08
+  },
+  "runtime": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "tokenizers": "0.23.3",
+    "onnxruntime": "1.32.0",
+    "onnx": "1.24.0",
+    "scikit-learn": "1.6.1",
+    "device": "Tesla T4"
+  },
+  "started": "2026-12-26T15:01:06+00:00",
+  "finished": "2026-12-26T15:14:16+00:00",
+  "files": {
+    "model.onnx": "db68a46affb41f8efb74f7cb0adcb6c6d4ec5c135404f74b0fe2d1329052725f",
+    "model_quantized.onnx": "dc735633eea63311f571681548c4ddedeb948cca333a483ffc9732b8a4eb48d5",
+    "tokenizer.json": "93f8057d63d5c9940810b86a78ea0560ee6c1222ad855f1eddb2b8ea4a28334f",
+    "labels.json": "3d94911ac1139bcbd3364fb010248934f6cf112f66d567e3f85d94e33aff7d5c"
+  },
+  "note": "validation replies are the owner's train/dev labels: development results, never evidence"
+}

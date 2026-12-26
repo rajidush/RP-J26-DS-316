@@ -1,0 +1,96 @@
+{
+  "dataset": "finetuned-arm-data",
+  "rule": "GoEmotions train.tsv -> train and dev.tsv -> validation, expressed emotion only, a row kept when all its labels map to one Ekman group; the owner's train/dev replies -> train or validation by their scenario's role in the PP2 draw, all three parts, a skipped label missing",
+  "inputs": {
+    "goemotions": {
+      "train": {
+        "file": "train.tsv",
+        "sha256": "1c254a142be5c00e80d819b9ae1bbd36d94b2eeb8f4b1271846508d57e57d9c5"
+      },
+      "validation": {
+        "file": "dev.tsv",
+        "sha256": "575489c079c9de1097062a01738f998590d6b7ead66dd1c9fd1d2ba01fd8bc62"
+      }
+    },
+    "key": {
+      "file": "key.json",
+      "sha256": "26e87ccf47b417e4510bbe6076ce58de19f86c6083fa72d80749181b03d81f69"
+    },
+    "sheet": {
+      "file": "owner_reply_labels_labelled.csv",
+      "sha256": "e3a3dfed0164cb15f391703f28132a82f5bc722d9b4157994c786af442d3b724"
+    },
+    "sessions": {
+      "file": "train_dev_sessions.jsonl",
+      "sha256": "6345a0073db9b8a678fcc99d96d4b2a8be6e4e80ab68cfe2c390476cde0e9940"
+    },
+    "test_sessions": {
+      "file": "classifier_test_sessions.jsonl",
+      "sha256": "90b29fe500cf597f0b997b9f3968b2b0830abe46c766ae255b407c8cec82d91d"
+    }
+  },
+  "counts": {
+    "train": {
+      "goemotions": 39555,
+      "owner": 145
+    },
+    "validation": {
+      "goemotions": 4946,
+      "owner": 82
+    }
+  },
+  "goemotions": {
+    "dropped_multiple_groups": {
+      "train": 3855,
+      "validation": 480
+    }
+  },
+  "owner_labels": {
+    "train": {
+      "expressed_emotion": {
+        "anger": 31,
+        "disgust": 5,
+        "fear": 51,
+        "joy": 1,
+        "neutral": 43,
+        "sadness": 12,
+        "surprise": 2
+      },
+      "distress_severity": {
+        "current_acute": 15,
+        "current_mild": 41,
+        "none": 71,
+        "past": 18
+      },
+      "stance": {
+        "change_talk": 41,
+        "discord": 22,
+        "disengaged": 29,
+        "neutral": 53
+      }
+    },
+    "validation": {
+      "expressed_emotion": {
+        "anger": 16,
+        "disgust": 2,
+        "fear": 27,
+        "joy": 1,
+        "neutral": 27,
+        "sadness": 6,
+        "surprise": 3
+      },
+      "distress_severity": {
+        "current_acute": 4,
+        "current_mild": 19,
+        "none": 47,
+        "past": 12
+      },
+      "stance": {
+        "change_talk": 21,
+        "discord": 16,
+        "disengaged": 18,
+        "neutral": 27
+      }
+    }
+  }
+}
