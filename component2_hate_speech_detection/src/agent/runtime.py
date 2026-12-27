@@ -253,7 +253,8 @@ class Agent:
         if not read.transcript.text:
             self.stats.inc("silent_after_vad")
             return None
-        obs = Observation([TextSpan(read.transcript.text, "asr")], source="audio", app=self.context(),
+        obs = Observation([TextSpan(read.transcript.text, "asr", read_confidence=read.transcript.confidence)],
+                          source="audio", app=self.context(),
                           read_ms={"asr_ms": read.transcript.asr_ms})
         verdict = self.analyzer.analyze(obs, self.config.age)
         self.stats.timings["audio_verdict_ms"].add((time.perf_counter() - t) * 1000)

@@ -59,8 +59,11 @@ class ScoreDetail:
     category: str
     hits: List[str] = field(default_factory=list)
     lexicon_score: float = 0.0
+    lexicon_category: str = "none"
+    gaming: bool = False
     model_score: Optional[float] = None
     head_scores: Dict[str, float] = field(default_factory=dict)
+    head_labels: Dict[str, Dict[str, float]] = field(default_factory=dict)  # every label of every head
     model_category: Optional[str] = None
     model_labels: Dict[str, float] = field(default_factory=dict)
     corroboration: str = ""  # solo_trusted | corroborated | damped | single_head | ""
@@ -73,6 +76,7 @@ class ScoreDetail:
     self_harm_counted: bool = False
     grooming_score: Optional[float] = None
     grooming_tactic: str = ""
+    grooming_tactics: Dict[str, float] = field(default_factory=dict)  # every tactic's probability
     grooming_model: str = ""
     grooming_gate: str = ""         # why the reading was not counted, "" if it was
     grooming_counted: bool = False
@@ -183,8 +187,10 @@ class TextScorer:
         # are not run: explicit abuse is the *cheapest* path through Stage 1.
         if lex.score >= self.lexicon_decides_alone or not words:
             model_score, model_category, labels, head_scores, corr = None, None, {}, {}, ""
+            head_labels: Dict[str, Dict[str, float]] = {}
         else:
-            model_score, model_category, labels, head_scores, corr = self._model_reading(text)
+            head_labels = {}
+            model_score, model_category, labels, head_scores, corr = self._model_reading(text, head_labels)
 
         gaming_capped = False
         if (self.use_gaming_cap and lex.gaming and model_score is not None
@@ -211,9 +217,10 @@ class TextScorer:
                     combined, category, self_harm_counted = self_harm_score, "self_harm", True
 
         grooming_score, grooming_tactic, grooming_gate, grooming_counted = None, "", "", False
+        grooming_tactics: Dict[str, float] = {}
         if grooming_future is not None:
             try:
-                grooming_score, tactic, _ = grooming_future.result()
+                grooming_score, tactic, grooming_tactics = grooming_future.result()
             except Exception:
                 grooming_score, tactic = None, None
             if grooming_score is not None:
@@ -227,8 +234,11 @@ class TextScorer:
             category=category,
             hits=list(lex.hits),
             lexicon_score=round(lex.score, 4),
+            lexicon_category=lex.category,
+            gaming=lex.gaming,
             model_score=model_score,
             head_scores=head_scores,
+            head_labels=head_labels,
             model_category=model_category,
             model_labels=labels,
             corroboration=corr,
@@ -239,6 +249,7 @@ class TextScorer:
             self_harm_counted=self_harm_counted,
             grooming_score=None if grooming_score is None else round(grooming_score, 4),
             grooming_tactic=grooming_tactic,
+            grooming_tactics=dict(grooming_tactics or {}),
             grooming_model=self.grooming_head.name if grooming_score is not None else "",
             grooming_gate=grooming_gate,
             grooming_counted=grooming_counted,
@@ -257,7 +268,8 @@ class TextScorer:
                 detail.framing_reason = mark.reason
         return detail
 
-    def _model_reading(self, text: str):
+    def _model_reading(self, text: str, head_labels: Optional[Dict[str, Dict[str, float]]] = None):
+        """`head_labels`, when given, is filled with every head's labels, not only the winner's."""
         if not (text or "").strip():
             return None, None, {}, {}, ""
         if self._model_fn is not None:
@@ -279,6 +291,8 @@ class TextScorer:
             if score is not None:
                 readings.append((float(score), category, labels))
                 head_scores[head.name] = round(float(score), 4)
+                if head_labels is not None:
+                    head_labels[head.name] = dict(labels)
         if not readings:
             return None, None, {}, {}, ""
 

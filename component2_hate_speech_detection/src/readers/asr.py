@@ -20,6 +20,7 @@ running app. `_whisper_model_class` hides them for that one import.
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 import threading
@@ -58,6 +59,15 @@ class Transcript:
     text: str
     audio_s: float
     asr_ms: float
+    confidence: Optional[float] = None  # 0..1; None when the recogniser gave none
+
+
+def confidence_from_segments(segments) -> Optional[float]:
+    """exp(mean log-probability per token), weighted by how long each segment lasts."""
+    rows = [(max(float(s.end) - float(s.start), 0.01), float(s.avg_logprob)) for s in segments
+            if getattr(s, "avg_logprob", None) is not None]
+    total = sum(d for d, _ in rows)
+    return round(min(1.0, math.exp(sum(d * lp for d, lp in rows) / total)), 4) if total else None
 
 
 class AsrEngine:
@@ -88,6 +98,7 @@ class AsrEngine:
         """float32 mono 16 kHz in RAM -> text. Returns empty text rather than raising."""
         t = time.perf_counter()
         audio_s = round(len(audio) / SAMPLE_RATE, 2)
+        confidence = None
         try:
             if self._override is not None:
                 text = (self._override(audio) or "").strip()
@@ -97,11 +108,12 @@ class AsrEngine:
                         audio.astype(np.float32, copy=False), beam_size=1, vad_filter=True,
                         language="en", condition_on_previous_text=False,
                     )
-                    kept = [s.text.strip() for s in segments
+                    kept = [s for s in segments
                             if getattr(s, "no_speech_prob", 0.0) <= NO_SPEECH_MAX
                             and getattr(s, "avg_logprob", 0.0) >= AVG_LOGPROB_MIN and s.text.strip()]
-                text = " ".join(kept)
+                text = " ".join(s.text.strip() for s in kept)
+                confidence = confidence_from_segments(kept)
         except Exception as exc:
             self.last_error = f"{type(exc).__name__}: {exc}"[:200]
-            text = ""
-        return Transcript(text, audio_s, round((time.perf_counter() - t) * 1000, 1))
+            text, confidence = "", None
+        return Transcript(text, audio_s, round((time.perf_counter() - t) * 1000, 1), confidence)

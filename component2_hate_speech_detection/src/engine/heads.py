@@ -174,7 +174,7 @@ class TextHead:
             return False
 
     def read(self, text: str) -> Tuple[Optional[float], Optional[str], Dict[str, float]]:
-        """(hate score, category, top labels) from one batched pass over all windows.
+        """(hate score, category, every label) from one batched pass over all windows.
 
         Labels ride along from the same inference that produced the score, so
         the evidence shown to a parent is what actually drove the decision.
@@ -190,7 +190,7 @@ class TextHead:
             return None, None, {}
         rows = max(per_window, key=lambda r: hate_score_from_labels(r) or 0.0)
         ranked = sorted(rows, key=lambda r: float(r.get("score") or 0.0), reverse=True)
-        labels = {normalize_label(r.get("label")): round(float(r.get("score") or 0.0), 4) for r in ranked[:3]}
+        labels = {normalize_label(r.get("label")): round(float(r.get("score") or 0.0), 4) for r in ranked}
         return hate_score_from_labels(rows), category_from_labels(rows), labels
 
 
