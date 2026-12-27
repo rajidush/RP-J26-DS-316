@@ -184,6 +184,7 @@ component2_hate_speech_detection/
 ├── meme_model/              meme classifier: embed, heads, train, calibrate (see its README)
 ├── annotation/              meme labels and the human-validation tools (codebook, datasheet)
 ├── evaluation/              text test sets, step 9 tables (step9.py, resources.py), screen evaluations, results/
+├── evidence/                what was built, why, how it was tested, what failed (start at evidence/README.md)
 ├── tools/                   ONNX export + parity gates, policy manifest builder
 ├── mock_inputs/             schema-shaped fixture for the mock path
 └── tests/                   pytest suite (offline; models faked where needed)
