@@ -26,6 +26,7 @@ from typing import Dict, List, Optional
 from .decide import decide, persona_for_age
 from .fusion import FullTextReread, Signal, fuse
 from .policy import Policy, default_policy
+from .signals import read_signals
 from .text_scorer import ScoreDetail, TextScorer
 from .verdict import CHILD_SAFE_SUMMARIES, CategoryScore, Evidence, Verdict, redact
 
@@ -36,6 +37,9 @@ class TextSpan:
     source: str = "typed"                 # typed | ocr | asr
     box: Optional[List[float]] = None     # normalised x0, y0, x1, y1 (screen spans)
     conversation_id: str = ""
+    # How clearly the reader read this text, 0..1. None: typed, or the reader gave no confidence.
+    # Carried for the learned fusion; today's decision does not use it.
+    read_confidence: Optional[float] = None
 
 
 @dataclass
@@ -107,6 +111,24 @@ class Analyzer:
             self.model_calls += 1
         self.cache.put(text, detail)
         return detail
+
+    def signals(self, obs: Observation, ask_model: bool = False) -> List[Dict[str, Optional[float]]]:
+        """Every signal C2 has for each span, for the learned fusion. Changes no decision.
+
+        Who would be hurt is read from the words. `ask_model` asks the zero-shot model too, only to compare the two:
+        it is too slow for the fusion (rule R5 allows 5 ms per message).
+        """
+        target = self.scorer.target
+        with self._lock:
+            records = []
+            for s in obs.spans:
+                if not (s.text or "").strip():
+                    continue
+                detail = self._score(s.text)
+                records.append(read_signals(detail, s.source, s.read_confidence, obs.vision,
+                                            target.model(s.text, detail) if ask_model else None,
+                                            target.words(s.text)))
+            return records
 
     def analyze_text(self, text: str, age: int, *, source: str = "typed", app: Optional[dict] = None) -> Verdict:
         span_source = {"typed": "typed", "screen": "ocr", "audio": "asr"}.get(source, source)

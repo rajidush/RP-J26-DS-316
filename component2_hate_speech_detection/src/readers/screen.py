@@ -152,6 +152,11 @@ def _same_row(a: Sequence[float], b: Sequence[float]) -> bool:
 
 def message_text(block: List[Region]) -> str:
     """The block's text without the chat app's sender / time header or bubble time."""
+    return " ".join(text for text, _ in _message_lines(block))
+
+
+def _message_lines(block: List[Region]) -> List[Tuple[str, Region]]:
+    """The lines `message_text` keeps, each with the OCR region it came from."""
     header = set()
     top_row = {j for j, other in enumerate(block) if _same_row(other["box"], block[0]["box"])}
     # A name is dropped only from a header: the block's top row, with message text below it.
@@ -176,8 +181,19 @@ def message_text(block: List[Region]) -> str:
         m = TRAILING_TIME.match(text)
         if m and len(m.group("text").split()) >= 2 and m.group("last").lower() not in TIME_PREPOSITIONS:
             text = m.group("text")
-        parts.append(text)
-    return " ".join(parts)
+        parts.append((text, line))
+    return parts
+
+
+def read_confidence(lines: List[Tuple[str, Region]]) -> Optional[float]:
+    """OCR confidence of the message, weighted by line length. None if OCR gave none.
+
+    `_regions` writes 0.0 when OCR returned no confidence, so 0.0 means "not measured".
+    """
+    known = [(len(text), float(region.get("conf") or 0.0)) for text, region in lines]
+    known = [(n, c) for n, c in known if n and c > 0.0]
+    total = sum(n for n, _ in known)
+    return round(sum(n * c for n, c in known) / total, 4) if total else None
 
 
 def group_blocks(regions: List[Region]) -> List[TextSpan]:
@@ -213,12 +229,13 @@ def group_blocks(regions: List[Region]) -> List[TextSpan]:
             blocks.append([line])
     spans = []
     for block in blocks:
-        text = message_text(block)
+        lines_kept = _message_lines(block)
+        text = " ".join(t for t, _ in lines_kept)
         if not text:
             continue
         box = [round(min(r["box"][0] for r in block), 4), round(min(r["box"][1] for r in block), 4),
                round(max(r["box"][2] for r in block), 4), round(max(r["box"][3] for r in block), 4)]
-        spans.append(TextSpan(text, "ocr", box))
+        spans.append(TextSpan(text, "ocr", box, read_confidence=read_confidence(lines_kept)))
     return spans
 
 
