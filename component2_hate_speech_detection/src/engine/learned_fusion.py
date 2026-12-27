@@ -10,6 +10,8 @@ copied, so the app and the test cannot drift apart. No model runs again: every s
                     together, so on a full screen the two can differ for that reason alone
     a picture       the meme score joins in a second step (fusion_model/memes.py). It can add an alert, never cancel one
     age             the alert levels were chosen for age 12. The rules use the age that is set in the app
+    version 2       the same answer, and one more score for threats to a person (fusion_model/threat.py). It is a candidate that
+                    is not locked, was tried on typed text only, and did not pass all of its rules
     reasons         what each source adds to the score, compared with an ordinary message (fusion_model/ordinary.py)
 
 An answer holds numbers and a hash, never the message.
@@ -27,14 +29,28 @@ from ...fusion_model.data import HARMS
 from ...fusion_model.memes import MEME_RESULTS, log_odds, words_model
 from ...fusion_model.methods import matrix
 from ...fusion_model.ordinary import ORDINARY
+from ...fusion_model.threat import FUSION_2, add_threat, inputs, threat_score
 from .analyzer import Analyzer, Observation, fingerprint
+from .lexicon import Lexicon
 from .target import TARGET_WORDS
+from .threat_words import read_threat_words
 from .verdict import Verdict
 
 SOURCES = {"hate_model": "hate model", "toxic_model": "toxicity model", "self_harm_model": "self-harm model",
            "grooming_model": "grooming model", "keywords": "keywords", "context": "context",
            "target_words": "who would be hurt"}
 OUTCOMES = ("same", "other_kind", "only_rules", "only_fusion")  # how an alert of either side compares with the other
+
+
+@dataclass(frozen=True)
+class SecondAnswer:
+    """What version 2 says. It takes over every alert of version 1 and can only add one."""
+    alert: bool
+    kind: str
+    by: str                   # version_1 | threat_score
+    score: Optional[float]    # the highest threat score of all lines; None when the language models read none of them
+    level: float
+    clues: Tuple[str, ...]    # the word clues found in that line (threat_words.py)
 
 
 @dataclass(frozen=True)
@@ -49,7 +65,8 @@ class Answer:
     reasons: Tuple[Tuple[str, float], ...]  # what each source adds to the log-odds of that kind, the strongest first
     picture: Optional[Dict[str, float]]     # the second step, when there is a picture
     compared: str                           # one of OUTCOMES, or "both_quiet"
-    fingerprint: str                        # of the lines with an alert, as in Verdict
+    fingerprint: str                        # of the lines with an alert of either version, as in Verdict
+    second: SecondAnswer
 
     def to_dict(self) -> dict:
         view = asdict(self)
@@ -63,6 +80,7 @@ class LearnedFusion:
         saved = json.loads(MEME_RESULTS.read_text(encoding="utf-8"))
         self.picture_weights, self.picture_level = saved["weights"], saved["levels"]["words + meme model"]
         self.ordinary = np.array(json.loads(ORDINARY.read_text(encoding="utf-8"))["average"])
+        self.version_2, self.lexicon = json.loads(FUSION_2.read_text(encoding="utf-8")), Lexicon()
         self.lookups = 0  # reads of the analyzer's cache made here, so that the app's own hit rate stays honest
 
     def answer(self, analyzer: Analyzer, obs: Observation, verdict: Verdict, age: int) -> Optional[Answer]:
@@ -91,7 +109,8 @@ class LearnedFusion:
         judged = by in ("learned", "safety_rule", "picture") and top is not None and models_ran(rows[top])
         rules = _rules_kind(verdict)
         explains = rules if rules in HARMS else kind
-        flagged = [s.text for s, line in zip(spans, lines) if line[0]] or [f"picture {picture}"]
+        second, threats = self._second(rows, [s.text for s in spans], (alert, kind))
+        flagged = [s.text for s, line in zip(spans, lines) if line[0]] or threats or [f"picture {picture}"]
         return Answer(
             alert=alert, kind=kind, by=by,
             scores={k: round(float(v), 4) for k, v in zip(HARMS, p[top])} if judged else {},
@@ -99,8 +118,22 @@ class LearnedFusion:
             who=tuple(w for w in TARGET_WORDS if rows[top]["signals"][f"target_words.{w}"]) if top is not None else (),
             explains=explains, reasons=self.reasons(rows[top]["signals"], explains) if judged and by != "picture" else (),
             picture=picture, compared=_against(alert, kind, verdict),
-            fingerprint=fingerprint(kind, flagged) if alert else "",
+            fingerprint=fingerprint(second.kind, flagged) if second.alert else "", second=second,
         )
+
+    def _second(self, rows: List[dict], texts: List[str], first: Tuple[bool, str]) -> Tuple[SecondAnswer, List[str]]:
+        """Version 2, and the lines whose threat score reaches the level."""
+        level = self.version_2["level"]
+        read = [i for i, r in enumerate(rows) if models_ran(r)]
+        if not read:
+            return SecondAnswer(*first, "version_1", None, level, ()), []
+        words = [read_threat_words(self.lexicon.normalize(texts[i])) for i in read]
+        scores = threat_score(inputs([rows[i]["signals"] for i in read], words), self.version_2)
+        top = int(scores.argmax())
+        said = add_threat(first, True, float(scores[top]), level)
+        return (SecondAnswer(*said, "version_1" if said == first else "threat_score", round(float(scores[top]), 4), level,
+                             tuple(name for name, found in words[top].items() if found)),
+                [texts[i] for i, s in zip(read, scores) if s >= level])
 
     def _rows(self, analyzer: Analyzer, obs: Observation, spans: list, verdict: Verdict, age: int) -> List[dict]:
         """For each line, the scores and what today's rules say about that line alone, as in the training records."""

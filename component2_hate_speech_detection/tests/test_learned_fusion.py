@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from component2_hate_speech_detection.fusion_model import frozen
+from component2_hate_speech_detection.fusion_model import frozen, threat
 from component2_hate_speech_detection.src.agent.runtime import Agent, AgentConfig
 from component2_hate_speech_detection.src.app.main import Api
 from component2_hate_speech_detection.src.engine.analyzer import Analyzer, Observation, TextSpan
@@ -245,6 +245,50 @@ def test_a_message_that_stays_on_the_screen_counts_once():
     for _ in range(3):
         agent.screen_tick()
     assert sum(agent.fusion_counts.values()) == before + 1
+
+
+def test_the_app_gives_the_same_answer_as_version_2():
+    agent, rows, answers = agent_with(scorer=models(loud=True)), [], []
+    for text in [f"{m}{ending}" for m in MESSAGES for ending in ("", " ok", " tomorrow", " after school")]:
+        v = agent.check_text(text)
+        rows.append({"text": text, "today": {"alert": v.rung != "L0", "category": v.top_category, "p": v.p},
+                     "signals": agent.analyzer.signals(Observation([TextSpan(text, "typed")], source="typed"))[0]})
+        answers.append(agent.fusion_answers[v.id])
+    expected = threat.readings(rows)
+    assert [(a["alert"], a["kind"]) for a in answers] == [(bool(x), kind) for x, kind in expected["version 1"]]
+    assert [(a["second"]["alert"], a["second"]["kind"]) for a in answers] == [(bool(x), kind) for x, kind in expected["version 2"]]
+
+
+def test_version_2_can_only_add_an_alert_and_every_line_counts():
+    agent, quiet = agent_with(), agent_with()
+    him = agent.fusion_answers[agent.check_text("I am going to kill him").id]
+    assert him["second"]["clues"] == ("person", "writer") and him["second"]["score"] > 0
+    agent.fusion.version_2["level"], quiet.fusion.version_2["level"] = 0.0, 2.0  # always reached, never reached
+    for text in MESSAGES:
+        low, high = (a.fusion_answers[a.check_text(text).id] for a in (agent, quiet))
+        assert (high["second"]["alert"], high["second"]["kind"], high["second"]["by"]) == (high["alert"], high["kind"], "version_1")
+        if low["alert"] or not low["scores"]:
+            assert (low["second"]["alert"], low["second"]["kind"]) == (low["alert"], low["kind"])
+        else:
+            assert (low["second"]["alert"], low["second"]["kind"], low["second"]["by"]) == (True, "bullying_threat", "threat_score")
+    assert agent.snapshot()["fusion"]["added_by_version_2"] > 0 == quiet.snapshot()["fusion"]["added_by_version_2"]
+
+
+def test_version_2_takes_the_line_with_the_highest_threat_score():
+    analyzer, fusion = Analyzer(scorer=models()), LearnedFusion()
+
+    def ask(*texts):
+        obs = Observation([TextSpan(t, "ocr", read_confidence=0.97) for t in texts], source="screen")
+        return fusion.answer(analyzer, obs, analyzer.analyze(obs, 12), 12).second
+
+    him, both = ask("I am going to kill him"), ask("see you at practice", "I am going to kill him", "nice goal")
+    assert (both.score, both.clues) == (him.score, him.clues) and him.score > ask("see you at practice").score
+
+
+def test_without_language_models_version_2_has_no_score():
+    agent = agent_with(scorer=TextScorer(use_heads=False))
+    second = agent.fusion_answers[agent.check_text("you should kys").id]["second"]
+    assert (second["alert"], second["by"], second["score"], second["clues"]) == (True, "version_1", None, ())
 
 
 def test_the_window_gets_the_answer_only_in_compare_mode():

@@ -123,7 +123,7 @@ class Agent:
         self.fusion, self.fusion_counts = None, {}
         if self.config.show_fusion:
             from ..engine.learned_fusion import OUTCOMES, LearnedFusion  # only in this mode: it loads the test code too
-            self.fusion, self.fusion_counts = LearnedFusion(), dict.fromkeys((*OUTCOMES, "failed"), 0)
+            self.fusion, self.fusion_counts = LearnedFusion(), dict.fromkeys((*OUTCOMES, "added_by_version_2", "failed"), 0)
         self.fusion_answers: "OrderedDict[str, dict]" = OrderedDict()  # by verdict id, numbers only
         self._fusion_recent: Dict[str, float] = {}
         self.warm = False
@@ -330,7 +330,8 @@ class Agent:
         self.fusion_answers[verdict.id] = answer.to_dict()
         while len(self.fusion_answers) > 200:
             self.fusion_answers.popitem(last=False)
-        if answer.compared not in self.fusion_counts:  # both quiet
+        added = answer.second.alert and not answer.alert
+        if answer.compared not in self.fusion_counts and not added:  # nobody gives an alert
             return
         # A message that stays on the screen counts once, as with the alerts.
         key, now = f"{verdict.fingerprint}|{answer.fingerprint}", time.time()
@@ -338,7 +339,9 @@ class Agent:
         if not force and last is not None and now - last < self.config.alert_cooldown_s:
             return
         self._fusion_recent[key] = now
-        self.fusion_counts[answer.compared] += 1
+        if answer.compared in self.fusion_counts:
+            self.fusion_counts[answer.compared] += 1
+        self.fusion_counts["added_by_version_2"] += added
 
     # -- alerts ---------------------------------------------------------------------------
 

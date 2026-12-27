@@ -257,7 +257,7 @@ def main() -> None:
     parser.add_argument("--show-transcripts", action="store_true",
                         help="demo only: show the last 20 speech transcripts, safe ones too (memory only, never saved)")
     parser.add_argument("--show-fusion", action="store_true",
-                        help="compare mode: also show what the trained fusion would say. The rules still decide every alert")
+                        help="compare mode: also show what versions 1 and 2 of the trained fusion would say. The rules still decide every alert")
     args = parser.parse_args()
     run(age=args.age, audio=not args.no_audio, start_paused=args.paused, show_transcripts=args.show_transcripts,
         show_fusion=args.show_fusion)
