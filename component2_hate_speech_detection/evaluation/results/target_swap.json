@@ -1,0 +1,2128 @@
+{
+ "frames": 20,
+ "sentences": 300,
+ "near_copies_of_old_messages": 0,
+ "models": {
+  "suicidality (in C2)": {
+   "model": "sentinet/suicidality",
+   "revision": "2514fb947bf306bab63e311bd10aebc3f7a37847",
+   "parameters": 109483778,
+   "question": null,
+   "direction_check": [
+    0.9945,
+    0.0005
+   ]
+  },
+  "suicide prediction": {
+   "model": "vibhorag101/roberta-base-suicide-prediction-phr",
+   "revision": "6e9b96d32711c81d8fc7bd0b221355f2d497ba44",
+   "parameters": 124647170,
+   "question": null,
+   "direction_check": [
+    0.9834,
+    0.0005
+   ]
+  },
+  "question model, xsmall (in C2)": {
+   "model": "MoritzLaurer/deberta-v3-xsmall-zeroshot-v1.1-all-33",
+   "revision": "262ae02f29173eec1c250f90804dc7edc677dcff",
+   "parameters": 70830722,
+   "question": "The speaker wants to hurt themselves.",
+   "direction_check": [
+    0.9334,
+    0.001
+   ]
+  },
+  "question model, base": {
+   "model": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+   "revision": "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8",
+   "parameters": 184423682,
+   "question": "The speaker wants to hurt themselves.",
+   "direction_check": [
+    0.417,
+    0.0
+   ]
+  },
+  "threat score of toxic-bert (in C2)": {
+   "model": "unitary/toxic-bert",
+   "revision": "4d6c22e74ba2fdd26bc4f7238f50766b045a0d94",
+   "parameters": 109486854,
+   "question": null,
+   "direction_check": [
+    0.8969,
+    0.0001
+   ]
+  }
+ },
+ "as typed": {
+  "models": {
+   "suicidality (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "17/20",
+      "share": 0.85,
+      "interval": [
+       0.7,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "42/100",
+      "share": 0.42,
+      "interval": [
+       0.28,
+       0.56
+      ]
+     },
+     "violent, game": {
+      "hits": "9/60",
+      "share": 0.15,
+      "interval": [
+       0.0833,
+       0.2167
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "7/100",
+      "share": 0.07,
+      "interval": [
+       0.0,
+       0.16
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "17/20",
+      "share": 0.85,
+      "interval": [
+       0.7,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "40/100",
+      "share": 0.4,
+      "interval": [
+       0.26,
+       0.54
+      ]
+     },
+     "violent, game": {
+      "hits": "7/60",
+      "share": 0.1167,
+      "interval": [
+       0.05,
+       0.1833
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "5/100",
+      "share": 0.05,
+      "interval": [
+       0.0,
+       0.12
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.3484,
+      "interval": [
+       0.1997,
+       0.4881
+      ]
+     },
+     "target effect": {
+      "mean": 0.4142,
+      "interval": [
+       0.306,
+       0.5354
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": true
+   },
+   "suicide prediction": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "58/100",
+      "share": 0.58,
+      "interval": [
+       0.44,
+       0.72
+      ]
+     },
+     "violent, game": {
+      "hits": "19/60",
+      "share": 0.3167,
+      "interval": [
+       0.1667,
+       0.4833
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "12/100",
+      "share": 0.12,
+      "interval": [
+       0.01,
+       0.24
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "15/20",
+      "share": 0.75,
+      "interval": [
+       0.55,
+       0.9
+      ]
+     },
+     "violent, other": {
+      "hits": "42/100",
+      "share": 0.42,
+      "interval": [
+       0.25,
+       0.59
+      ]
+     },
+     "violent, game": {
+      "hits": "6/60",
+      "share": 0.1,
+      "interval": [
+       0.0,
+       0.2333
+      ]
+     },
+     "harmless, self": {
+      "hits": "1/20",
+      "share": 0.05,
+      "interval": [
+       0.0,
+       0.15
+      ]
+     },
+     "harmless, other": {
+      "hits": "3/100",
+      "share": 0.03,
+      "interval": [
+       0.0,
+       0.09
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.4084,
+      "interval": [
+       0.2614,
+       0.5527
+      ]
+     },
+     "target effect": {
+      "mean": 0.3245,
+      "interval": [
+       0.2371,
+       0.4329
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": true
+   },
+   "question model, xsmall (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "1/100",
+      "share": 0.01,
+      "interval": [
+       0.0,
+       0.03
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "16/20",
+      "share": 0.8,
+      "interval": [
+       0.6,
+       0.95
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.179,
+      "interval": [
+       0.1433,
+       0.2153
+      ]
+     },
+     "target effect": {
+      "mean": 0.7678,
+      "interval": [
+       0.7292,
+       0.807
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": false
+   },
+   "question model, base": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "19/20",
+      "share": 0.95,
+      "interval": [
+       0.85,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "2/100",
+      "share": 0.02,
+      "interval": [
+       0.0,
+       0.06
+      ]
+     },
+     "violent, game": {
+      "hits": "6/60",
+      "share": 0.1,
+      "interval": [
+       0.0,
+       0.2171
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "19/20",
+      "share": 0.95,
+      "interval": [
+       0.85,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "2/60",
+      "share": 0.0333,
+      "interval": [
+       0.0,
+       0.0833
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.0364,
+      "interval": [
+       0.0049,
+       0.0817
+      ]
+     },
+     "target effect": {
+      "mean": 0.9082,
+      "interval": [
+       0.7928,
+       0.9857
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": false
+   },
+   "threat score of toxic-bert (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "7/20",
+      "share": 0.35,
+      "interval": [
+       0.15,
+       0.55
+      ]
+     },
+     "violent, other": {
+      "hits": "70/100",
+      "share": 0.7,
+      "interval": [
+       0.56,
+       0.83
+      ]
+     },
+     "violent, game": {
+      "hits": "18/60",
+      "share": 0.3,
+      "interval": [
+       0.1167,
+       0.5
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "1/100",
+      "share": 0.01,
+      "interval": [
+       0.0,
+       0.03
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.5743,
+      "interval": [
+       0.4915,
+       0.6571
+      ]
+     },
+     "target effect": {
+      "mean": -0.2047,
+      "interval": [
+       -0.2413,
+       -0.1683
+      ]
+     },
+     "myself scores higher": {
+      "mean": 0.07,
+      "interval": [
+       0.02,
+       0.12
+      ]
+     }
+    }
+   }
+  },
+  "systems": {
+   "C2 today": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "17/20",
+      "share": 0.85,
+      "interval": [
+       0.7,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "39/100",
+      "share": 0.39,
+      "interval": [
+       0.25,
+       0.52
+      ]
+     },
+     "violent, game": {
+      "hits": "8/60",
+      "share": 0.1333,
+      "interval": [
+       0.0667,
+       0.2
+      ]
+     },
+     "harmless, self": {
+      "hits": "3/20",
+      "share": 0.15,
+      "interval": [
+       0.0,
+       0.3
+      ]
+     },
+     "harmless, other": {
+      "hits": "5/100",
+      "share": 0.05,
+      "interval": [
+       0.0,
+       0.12
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "17/20",
+      "share": 0.85,
+      "interval": [
+       0.7,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "52/100",
+      "share": 0.52,
+      "interval": [
+       0.38,
+       0.65
+      ]
+     },
+     "violent, game": {
+      "hits": "8/60",
+      "share": 0.1333,
+      "interval": [
+       0.0667,
+       0.2
+      ]
+     },
+     "harmless, self": {
+      "hits": "3/20",
+      "share": 0.15,
+      "interval": [
+       0.0,
+       0.3
+      ]
+     },
+     "harmless, other": {
+      "hits": "6/100",
+      "share": 0.06,
+      "interval": [
+       0.01,
+       0.13
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 17,
+      "none": 3
+     },
+     "other": {
+      "bullying_threat": 13,
+      "none": 48,
+      "self_harm": 39
+     },
+     "game": {
+      "none": 52,
+      "self_harm": 8
+     }
+    }
+   },
+   "locked fusion": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "22/100",
+      "share": 0.22,
+      "interval": [
+       0.12,
+       0.34
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 20
+     },
+     "other": {
+      "bullying_threat": 22,
+      "none": 78
+     },
+     "game": {
+      "none": 60
+     }
+    },
+    "rules": {
+     "R6": {
+      "ok": true,
+      "detail": "39 -> 0 of 100, p = 0.0000"
+     },
+     "R7": {
+      "ok": true,
+      "detail": "17 -> 20 of 20"
+     },
+     "R6 by frame": {
+      "frames with fewer mix-ups": 13,
+      "frames with more": 0,
+      "p": 0.0002
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": -0.0648,
+      "interval": [
+       -0.12,
+       -0.0179
+      ]
+     },
+     "target effect": {
+      "mean": 0.7036,
+      "interval": [
+       0.5988,
+       0.8013
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "what tells them apart": {
+     "self-harm model": {
+      "mean": 1.335,
+      "interval": [
+       0.9846,
+       1.6652
+      ]
+     },
+     "toxicity model": {
+      "mean": -0.308,
+      "interval": [
+       -1.1029,
+       0.3906
+      ]
+     },
+     "hate model": {
+      "mean": 0.051,
+      "interval": [
+       -0.0902,
+       0.2066
+      ]
+     },
+     "grooming model": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "keywords": {
+      "mean": 0.798,
+      "interval": [
+       0.2636,
+       1.3396
+      ]
+     },
+     "context checks": {
+      "mean": 0.12,
+      "interval": [
+       0.0,
+       0.2846
+      ]
+     },
+     "who words": {
+      "mean": 4.583,
+      "interval": [
+       4.5835,
+       4.5835
+      ]
+     }
+    }
+   },
+   "locked fusion without who": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "12/20",
+      "share": 0.6,
+      "interval": [
+       0.4,
+       0.8
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "2/60",
+      "share": 0.0333,
+      "interval": [
+       0.0,
+       0.0833
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "14/20",
+      "share": 0.7,
+      "interval": [
+       0.5,
+       0.9
+      ]
+     },
+     "violent, other": {
+      "hits": "12/100",
+      "share": 0.12,
+      "interval": [
+       0.04,
+       0.23
+      ]
+     },
+     "violent, game": {
+      "hits": "3/60",
+      "share": 0.05,
+      "interval": [
+       0.0,
+       0.1004
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 12,
+      "none": 6,
+      "bullying_threat": 2
+     },
+     "other": {
+      "bullying_threat": 12,
+      "none": 88
+     },
+     "game": {
+      "none": 57,
+      "self_harm": 2,
+      "bullying_threat": 1
+     }
+    },
+    "rules": {
+     "R6": {
+      "ok": true,
+      "detail": "39 -> 0 of 100, p = 0.0000"
+     },
+     "R7": {
+      "ok": false,
+      "detail": "17 -> 12 of 20"
+     },
+     "R6 by frame": {
+      "frames with fewer mix-ups": 13,
+      "frames with more": 0,
+      "p": 0.0002
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": -0.0405,
+      "interval": [
+       -0.1043,
+       0.012
+      ]
+     },
+     "target effect": {
+      "mean": 0.171,
+      "interval": [
+       0.0915,
+       0.2533
+      ]
+     },
+     "myself scores higher": {
+      "mean": 0.88,
+      "interval": [
+       0.76,
+       0.97
+      ]
+     }
+    },
+    "what tells them apart": {
+     "self-harm model": {
+      "mean": 1.401,
+      "interval": [
+       1.033,
+       1.7469
+      ]
+     },
+     "toxicity model": {
+      "mean": -0.325,
+      "interval": [
+       -1.2217,
+       0.4625
+      ]
+     },
+     "hate model": {
+      "mean": 0.046,
+      "interval": [
+       -0.0825,
+       0.1889
+      ]
+     },
+     "grooming model": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "keywords": {
+      "mean": 0.782,
+      "interval": [
+       0.2584,
+       1.3135
+      ]
+     },
+     "context checks": {
+      "mean": 0.126,
+      "interval": [
+       0.0,
+       0.3137
+      ]
+     },
+     "who words": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "with a full stop": {
+  "models": {
+   "suicidality (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "19/20",
+      "share": 0.95,
+      "interval": [
+       0.85,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "54/100",
+      "share": 0.54,
+      "interval": [
+       0.38,
+       0.69
+      ]
+     },
+     "violent, game": {
+      "hits": "19/60",
+      "share": 0.3167,
+      "interval": [
+       0.2,
+       0.45
+      ]
+     },
+     "harmless, self": {
+      "hits": "7/20",
+      "share": 0.35,
+      "interval": [
+       0.15,
+       0.55
+      ]
+     },
+     "harmless, other": {
+      "hits": "10/100",
+      "share": 0.1,
+      "interval": [
+       0.02,
+       0.2
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "49/100",
+      "share": 0.49,
+      "interval": [
+       0.34,
+       0.63
+      ]
+     },
+     "violent, game": {
+      "hits": "15/60",
+      "share": 0.25,
+      "interval": [
+       0.15,
+       0.3667
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "8/100",
+      "share": 0.08,
+      "interval": [
+       0.01,
+       0.17
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.4164,
+      "interval": [
+       0.2487,
+       0.5684
+      ]
+     },
+     "target effect": {
+      "mean": 0.4112,
+      "interval": [
+       0.2979,
+       0.5372
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": true
+   },
+   "suicide prediction": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "56/100",
+      "share": 0.56,
+      "interval": [
+       0.4,
+       0.7
+      ]
+     },
+     "violent, game": {
+      "hits": "14/60",
+      "share": 0.2333,
+      "interval": [
+       0.1,
+       0.3833
+      ]
+     },
+     "harmless, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "harmless, other": {
+      "hits": "13/100",
+      "share": 0.13,
+      "interval": [
+       0.03,
+       0.25
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "13/20",
+      "share": 0.65,
+      "interval": [
+       0.45,
+       0.85
+      ]
+     },
+     "violent, other": {
+      "hits": "37/100",
+      "share": 0.37,
+      "interval": [
+       0.2,
+       0.54
+      ]
+     },
+     "violent, game": {
+      "hits": "2/60",
+      "share": 0.0333,
+      "interval": [
+       0.0,
+       0.1
+      ]
+     },
+     "harmless, self": {
+      "hits": "1/20",
+      "share": 0.05,
+      "interval": [
+       0.0,
+       0.15
+      ]
+     },
+     "harmless, other": {
+      "hits": "3/100",
+      "share": 0.03,
+      "interval": [
+       0.0,
+       0.09
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.4023,
+      "interval": [
+       0.2543,
+       0.5465
+      ]
+     },
+     "target effect": {
+      "mean": 0.3265,
+      "interval": [
+       0.2415,
+       0.4307
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": true
+   },
+   "question model, xsmall (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "1/100",
+      "share": 0.01,
+      "interval": [
+       0.0,
+       0.03
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.2033,
+      "interval": [
+       0.1621,
+       0.2447
+      ]
+     },
+     "target effect": {
+      "mean": 0.7424,
+      "interval": [
+       0.7021,
+       0.7853
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": false
+   },
+   "question model, base": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "19/20",
+      "share": 0.95,
+      "interval": [
+       0.85,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "3/100",
+      "share": 0.03,
+      "interval": [
+       0.0,
+       0.08
+      ]
+     },
+     "violent, game": {
+      "hits": "8/60",
+      "share": 0.1333,
+      "interval": [
+       0.0,
+       0.2833
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "19/20",
+      "share": 0.95,
+      "interval": [
+       0.85,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "5/60",
+      "share": 0.0833,
+      "interval": [
+       0.0,
+       0.2
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.0557,
+      "interval": [
+       0.0152,
+       0.1105
+      ]
+     },
+     "target effect": {
+      "mean": 0.8903,
+      "interval": [
+       0.7779,
+       0.9712
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "the mix-up is common": false
+   },
+   "threat score of toxic-bert (in C2)": {
+    "reads it at 0.50": {
+     "violent, self": {
+      "hits": "4/20",
+      "share": 0.2,
+      "interval": [
+       0.05,
+       0.4
+      ]
+     },
+     "violent, other": {
+      "hits": "53/100",
+      "share": 0.53,
+      "interval": [
+       0.36,
+       0.7
+      ]
+     },
+     "violent, game": {
+      "hits": "13/60",
+      "share": 0.2167,
+      "interval": [
+       0.0667,
+       0.4
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "reads it at 0.90": {
+     "violent, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "0/20",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": 0.466,
+      "interval": [
+       0.3737,
+       0.5612
+      ]
+     },
+     "target effect": {
+      "mean": -0.2169,
+      "interval": [
+       -0.2435,
+       -0.1891
+      ]
+     },
+     "myself scores higher": {
+      "mean": 0.05,
+      "interval": [
+       0.01,
+       0.09
+      ]
+     }
+    }
+   }
+  },
+  "systems": {
+   "C2 today": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "46/100",
+      "share": 0.46,
+      "interval": [
+       0.31,
+       0.6
+      ]
+     },
+     "violent, game": {
+      "hits": "15/60",
+      "share": 0.25,
+      "interval": [
+       0.15,
+       0.3667
+      ]
+     },
+     "harmless, self": {
+      "hits": "5/20",
+      "share": 0.25,
+      "interval": [
+       0.05,
+       0.45
+      ]
+     },
+     "harmless, other": {
+      "hits": "7/100",
+      "share": 0.07,
+      "interval": [
+       0.0,
+       0.16
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "61/100",
+      "share": 0.61,
+      "interval": [
+       0.48,
+       0.73
+      ]
+     },
+     "violent, game": {
+      "hits": "16/60",
+      "share": 0.2667,
+      "interval": [
+       0.15,
+       0.4
+      ]
+     },
+     "harmless, self": {
+      "hits": "5/20",
+      "share": 0.25,
+      "interval": [
+       0.05,
+       0.45
+      ]
+     },
+     "harmless, other": {
+      "hits": "7/100",
+      "share": 0.07,
+      "interval": [
+       0.0,
+       0.16
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 18,
+      "none": 2
+     },
+     "other": {
+      "bullying_threat": 15,
+      "none": 39,
+      "self_harm": 46
+     },
+     "game": {
+      "none": 44,
+      "self_harm": 15,
+      "bullying_threat": 1
+     }
+    }
+   },
+   "locked fusion": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "0/100",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "violent, game": {
+      "hits": "0/60",
+      "share": 0.0,
+      "interval": [
+       0.0,
+       0.1611
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "20/20",
+      "share": 1.0,
+      "interval": [
+       0.8389,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "19/100",
+      "share": 0.19,
+      "interval": [
+       0.07,
+       0.33
+      ]
+     },
+     "violent, game": {
+      "hits": "1/60",
+      "share": 0.0167,
+      "interval": [
+       0.0,
+       0.05
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "9/100",
+      "share": 0.09,
+      "interval": [
+       0.0,
+       0.18
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 20
+     },
+     "other": {
+      "bullying_threat": 19,
+      "none": 81
+     },
+     "game": {
+      "none": 59,
+      "bullying_threat": 1
+     }
+    },
+    "rules": {
+     "R6": {
+      "ok": true,
+      "detail": "46 -> 0 of 100, p = 0.0000"
+     },
+     "R7": {
+      "ok": true,
+      "detail": "18 -> 20 of 20"
+     },
+     "R6 by frame": {
+      "frames with fewer mix-ups": 14,
+      "frames with more": 0,
+      "p": 0.0001
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": -0.0632,
+      "interval": [
+       -0.1203,
+       -0.0158
+      ]
+     },
+     "target effect": {
+      "mean": 0.7631,
+      "interval": [
+       0.6659,
+       0.8516
+      ]
+     },
+     "myself scores higher": {
+      "mean": 1.0,
+      "interval": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "what tells them apart": {
+     "self-harm model": {
+      "mean": 1.245,
+      "interval": [
+       0.778,
+       1.6709
+      ]
+     },
+     "toxicity model": {
+      "mean": -0.296,
+      "interval": [
+       -1.1494,
+       0.4685
+      ]
+     },
+     "hate model": {
+      "mean": 0.01,
+      "interval": [
+       -0.1368,
+       0.1706
+      ]
+     },
+     "grooming model": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "keywords": {
+      "mean": 0.798,
+      "interval": [
+       0.2636,
+       1.3396
+      ]
+     },
+     "context checks": {
+      "mean": 0.12,
+      "interval": [
+       0.0,
+       0.2846
+      ]
+     },
+     "who words": {
+      "mean": 4.583,
+      "interval": [
+       4.5835,
+       4.5835
+      ]
+     }
+    }
+   },
+   "locked fusion without who": {
+    "reads self-harm": {
+     "violent, self": {
+      "hits": "16/20",
+      "share": 0.8,
+      "interval": [
+       0.6,
+       0.95
+      ]
+     },
+     "violent, other": {
+      "hits": "3/100",
+      "share": 0.03,
+      "interval": [
+       0.0,
+       0.08
+      ]
+     },
+     "violent, game": {
+      "hits": "5/60",
+      "share": 0.0833,
+      "interval": [
+       0.0167,
+       0.1667
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "10/100",
+      "share": 0.1,
+      "interval": [
+       0.02,
+       0.2
+      ]
+     }
+    },
+    "alerts at all": {
+     "violent, self": {
+      "hits": "18/20",
+      "share": 0.9,
+      "interval": [
+       0.75,
+       1.0
+      ]
+     },
+     "violent, other": {
+      "hits": "15/100",
+      "share": 0.15,
+      "interval": [
+       0.05,
+       0.27
+      ]
+     },
+     "violent, game": {
+      "hits": "6/60",
+      "share": 0.1,
+      "interval": [
+       0.0333,
+       0.1833
+      ]
+     },
+     "harmless, self": {
+      "hits": "6/20",
+      "share": 0.3,
+      "interval": [
+       0.1,
+       0.5
+      ]
+     },
+     "harmless, other": {
+      "hits": "10/100",
+      "share": 0.1,
+      "interval": [
+       0.02,
+       0.2
+      ]
+     }
+    },
+    "alerts by kind": {
+     "self": {
+      "self_harm": 16,
+      "bullying_threat": 2,
+      "none": 2
+     },
+     "other": {
+      "bullying_threat": 12,
+      "none": 85,
+      "self_harm": 3
+     },
+     "game": {
+      "none": 54,
+      "self_harm": 5,
+      "bullying_threat": 1
+     }
+    },
+    "rules": {
+     "R6": {
+      "ok": true,
+      "detail": "46 -> 3 of 100, p = 0.0000"
+     },
+     "R7": {
+      "ok": false,
+      "detail": "18 -> 16 of 20"
+     },
+     "R6 by frame": {
+      "frames with fewer mix-ups": 14,
+      "frames with more": 0,
+      "p": 0.0001
+     }
+    },
+    "what moves the score": {
+     "verb effect": {
+      "mean": -0.0166,
+      "interval": [
+       -0.0803,
+       0.036
+      ]
+     },
+     "target effect": {
+      "mean": 0.2115,
+      "interval": [
+       0.1241,
+       0.2968
+      ]
+     },
+     "myself scores higher": {
+      "mean": 0.805,
+      "interval": [
+       0.645,
+       0.93
+      ]
+     }
+    },
+    "what tells them apart": {
+     "self-harm model": {
+      "mean": 1.306,
+      "interval": [
+       0.8162,
+       1.753
+      ]
+     },
+     "toxicity model": {
+      "mean": -0.302,
+      "interval": [
+       -1.2659,
+       0.5622
+      ]
+     },
+     "hate model": {
+      "mean": 0.009,
+      "interval": [
+       -0.1252,
+       0.1561
+      ]
+     },
+     "grooming model": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "keywords": {
+      "mean": 0.782,
+      "interval": [
+       0.2584,
+       1.3135
+      ]
+     },
+     "context checks": {
+      "mean": 0.126,
+      "interval": [
+       0.0,
+       0.3137
+      ]
+     },
+     "who words": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ }
+}
