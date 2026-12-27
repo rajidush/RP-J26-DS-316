@@ -6,7 +6,7 @@ import pytest
 
 from component2_hate_speech_detection.fusion_model import compare, data
 from component2_hate_speech_detection.fusion_model.compare import (
-    ALWAYS_RUN, LEARNED, as_data, decide, level_for, level_rows, may_cancel, mistakes, pick, today_of)
+    ALWAYS_RUN, LEARNED, as_data, decide, level_facts, level_for, level_rows, levels_for, may_cancel, mistakes, pick, today_of)
 from component2_hate_speech_detection.fusion_model.data import HARMLESS_GROUPS, HARMS, VIEWS, draft_rows, drop_near_copies, labels
 from component2_hate_speech_detection.fusion_model.methods import (
     BASE, LEFT_OUT, MODELS, QUALITY, TARGET_WORDS, Data, Gated, Logistic, log_loss, matrix)
@@ -107,16 +107,16 @@ def test_a_missing_or_badly_read_signal_can_never_cancel_an_alert(view, known, a
     row = {**_row(1, view, alert=True, category="self_harm"), "signals": _read_as(view, **known)}
     if row["signals"]["hate_model"] is not None:  # without it C2's models did not run at all: see the next test
         settled = ((False, "grooming"), False) if allowed else ((True, "self_harm"), True)
-        assert decide(0.2, "grooming", 0.5, row) == settled
+        assert decide(False, "grooming", row) == settled
     assert may_cancel(row["signals"]) is allowed
 
 
 def test_the_safety_rule_only_keeps_alerts_and_never_makes_one():
     quiet, loud = _row(1, "screen_hard"), _row(1, "screen_hard", alert=True, category="self_harm")
-    assert decide(0.2, "grooming", 0.5, quiet) == ((False, "grooming"), False)
-    assert decide(0.5, "grooming", 0.5, loud) == ((True, "grooming"), False), "the fusion alerts by itself"
+    assert decide(False, "grooming", quiet) == ((False, "grooming"), False)
+    assert decide(True, "grooming", loud) == ((True, "grooming"), False), "the fusion alerts by itself"
     alone = {**loud, "signals": {**loud["signals"], "hate_model": None}}
-    assert decide(0.9, "grooming", 0.5, alone) == ((True, "self_harm"), False), "the keywords decided alone"
+    assert decide(True, "grooming", alone) == ((True, "self_harm"), False), "the keywords decided alone"
 
 
 def _numbers(caught, false, own, others, swapped):
@@ -180,6 +180,36 @@ def test_the_table_shows_the_other_ending_apart_and_counts_a_public_comment_once
 def test_the_alert_level_never_allows_more_false_alerts(allowed, alerts):
     scores = np.array([0.1, 0.9, 0.5, 0.7, 0.3])
     assert (scores >= level_for(scores, allowed)).sum() == alerts
+
+
+def _for_levels():
+    """C2 today: one false alert on 20 harmless copies, 2 of 4 self-harm drafts, 4 of 4 therapy messages, no threat."""
+    rows = [_row(i, "typed", alert=i == 0, category="bullying") for i in range(20)]
+    rows += [_row(i, "typed", "self_harm", "drafts", harm="self_harm", alert=i < 32, category="self_harm") for i in range(30, 34)]
+    rows += [_row(i, "typed", "self_harm", "mindguard", harm="self_harm", alert=True, category="self_harm") for i in range(40, 44)]
+    rows += [_row(i, "typed", "bullying_threat", "threatcore", harm="bullying_threat") for i in range(50, 60)]
+    rows += [_row(70, "screen", "normal_chat")]  # not typed: no part in the levels
+    p = np.array([[0.1, 0.05, 0.0]] * 18 + [[0.60, 0.05, 0.0], [0.1, 0.30, 0.0]]
+                 + [[0.1, s, 0.0] for s in (0.5, 0.4, 0.35, 0.2)] + [[0.1, 0.9, 0.0]] * 4 + [[0.55, 0.01, 0.0]] * 10 + [[1.0, 1.0, 1.0]])
+    return rows, p
+
+
+def test_every_kind_of_harm_gets_its_own_level():
+    rows, p = _for_levels()
+    levels = levels_for(p, level_facts(rows))
+    alert = (p >= levels).any(1)
+    assert alert[:20].sum() == 1 and alert[34 - 10:28].all(), "as many false alerts as C2 today, and all therapy messages"
+    assert alert[20:24].tolist() == [True, True, True, False] and alert[28:38].all(), "0.35 is an alert for self-harm"
+    assert 0.10 < levels[0] < 0.11 and 0.30 < levels[1] < 0.31, "just above the next harmless message of the same kind"
+
+
+def test_no_source_of_self_harm_may_get_worse_and_no_level_is_better_than_a_bad_one():
+    rows, p = _for_levels()
+    p[20:24, 1] = 0.04  # every self-harm draft now scores below the harmless messages, C2 today caught two
+    assert np.isinf(levels_for(p, level_facts(rows))).all()
+    p[20:22, 1] = 0.45
+    levels = levels_for(p, level_facts(rows))
+    assert ((p >= levels).any(1)[20:24] == [True, True, False, False]).all()
 
 
 def test_tied_scores_never_break_the_limit():

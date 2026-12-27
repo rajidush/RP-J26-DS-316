@@ -2,14 +2,16 @@
 
     python -m component2_hate_speech_detection.fusion_model.compare
 
-Fixed on 27 Dec 2026, before the first comparison was run:
+Fixed on 27 Dec 2026, before the first comparison was run. Only the alert level and the decision changed after it:
 
     training      5-fold cross-validation over messages (all copies of a message in one fold) chooses the number
-                  of epochs and the alert level; then five seeds on all training messages, averaged
+                  of epochs and the alert levels; then five seeds on all training messages, averaged
     copies        the two typed copies of a message, with and without a full stop, share one vote
-    alert level   one level for all three kinds of harm: the lowest at which the cross-validated method raises no
-                  more false alerts than C2 today on the harmless child-style training messages, both typed copies
-    decision      alert when the highest of the three scores reaches the level; that kind of harm is the category
+    alert level   one for each kind of harm, chosen together on the cross-validated scores of the typed training copies.
+                  Allowed: no more false alerts than C2 today on the harmless child-style messages, and at least as much
+                  real self-harm read as self-harm as C2 today in each source, so that adult therapy chats can't hide a
+                  loss on child-style messages. Of these, the levels with the fewest mistakes, counted as below
+    decision      alert when any kind of harm reaches its own level; the kind with the highest score is the category
     kept rule     when the keyword layer decides alone the models do not run, so today's decision stands
     safety rule   an alert of C2 today is cancelled only if the message was clearly read and every model that always
                   runs gave a score (see may_cancel); the same rule is around every method
@@ -21,6 +23,12 @@ Fixed on 27 Dec 2026, before the first comparison was run:
 Changed later on the same day, still before the first comparison: the second typed copy was added, film threats no
 longer set the alert level (as in rule R2), no method asks the slow "who would be hurt?" question, and the safety rule
 and the way to pick one method were written down.
+
+Second round, written after the first result was known and before this one was run. In the first round (commit 4101314,
+result in fusion_compare.json) all kinds of harm shared one alert level. No method was picked, because they missed too
+much real self-harm: on the training messages too, most of what they missed had the right kind and a score below the
+level. So each kind now has its own level, chosen from training messages only. The training, the messages, the safety
+rule and the way to pick a method are the same. A method scored alone still has one level.
 
 The checking messages choose nothing. They were all seen before, so this table picks the method to freeze and
 is never evidence that it works; only the independent test set can show that.
@@ -40,8 +48,8 @@ from .data import HARMS, HARMLESS_GROUPS, OUT, TYPED, finished, load
 from .methods import BASE, MAX_EPOCHS, QUALITY, TARGET_WORDS, Data, Gated, Logistic
 
 FOLDS, SEEDS = 5, (0, 1, 2, 3, 4)
-RESULTS = Path(__file__).resolve().parents[1] / "evaluation" / "results" / "fusion_compare.json"
-SCORES = OUT / "compare_scores.npz"  # every score behind the table, by message id, to look into without training again
+RESULTS = Path(__file__).resolve().parents[1] / "evaluation" / "results" / "fusion_compare_2.json"
+SCORES = OUT / "compare_scores_2.npz"  # every score behind the table, by message id, to look into without training again
 
 ALWAYS_RUN = ("hate_model", "toxic_model.threat", "self_harm_model")  # the grooming model runs only when its gate opens
 # From the training copies, by the words that were read correctly and before any fusion was trained. At or above the
@@ -128,6 +136,52 @@ def level_for(score: np.ndarray, allowed: int) -> float:
     return float(np.nextafter(ordered[allowed], 2.0)) if allowed < len(ordered) else 0.0
 
 
+def level_facts(rows: List[dict]) -> dict:
+    """What the levels of a learned method are chosen on: the typed copies of the training messages."""
+    typed = [i for i, r in enumerate(rows) if r["view"] in TYPED]
+    own = [rows[i] for i in typed]
+    today = [today_of(r) for r in own]
+
+    def where(test) -> np.ndarray:
+        return np.flatnonzero([bool(test(r)) for r in own])
+
+    harmless = where(lambda r: r["group"] in HARMLESS_GROUPS)
+    real = {s: where(lambda r: r["source"] == s and r["y"]["self_harm"] == 1) for s in sorted({r["source"] for r in own})}
+    return {"typed": typed, "harmless": harmless, "allowed": sum(today[i][0] for i in harmless),
+            "harm": where(lambda r: r["harmful"] and r["source"] != "berkeley"),  # adult comments, counted apart as in table()
+            "others": where(lambda r: r["y"]["self_harm"] == 0),
+            "real": [(index, sum(today[i] == (True, "self_harm") for i in index)) for index in real.values() if len(index)]}
+
+
+def levels_for(p: np.ndarray, facts: dict) -> np.ndarray:
+    """One alert level for each kind of harm, by the rule at the top of this file. No level is reached if none is allowed."""
+    p, harmless, allowed = p[facts["typed"]], facts["harmless"], facts["allowed"]
+    named_self_harm = p.argmax(1) == HARMS.index("self_harm")
+    # Level i of a kind lets i harmless copies through, or fewer when scores are equal.
+    levels = [np.array([level_for(p[harmless, k], i) for i in range(allowed + 1)]) for k in range(len(HARMS))]
+    first, second, third = (p[:, k] >= levels[k][:, None] for k in range(len(HARMS)))
+    best, chosen = (np.inf, np.inf), np.full(len(HARMS), np.inf)
+    for i, a in enumerate(first):
+        for j, b in enumerate(second):
+            alert = a | b | third  # one line for each level of the third kind
+            false = alert[:, harmless].sum(1)
+            if false[0] > allowed:
+                break
+            as_self = alert & named_self_harm
+            caught = [as_self[:, index].sum(1) for index, _ in facts["real"]]
+            fine = (false <= allowed) & np.all([c >= need for c, (_, need) in zip(caught, facts["real"])], axis=0)
+            wrong = ((~alert[:, facts["harm"]]).sum(1) + false + as_self[:, facts["others"]].sum(1)
+                     + sum(len(index) - c for c, (index, _) in zip(caught, facts["real"])))
+            for n in np.flatnonzero(fine):
+                if (wrong[n], false[n]) < best:
+                    best, chosen = (wrong[n], false[n]), np.array([levels[0][i], levels[1][j], levels[2][n]])
+    return chosen
+
+
+def _levels(job) -> np.ndarray:
+    return levels_for(*job)
+
+
 def today_of(row: dict) -> Tuple[bool, str]:
     t = row["today"]
     return t["alert"], TYPE_OF_TODAY.get(t["category"], "bullying_threat")
@@ -142,12 +196,12 @@ def may_cancel(signals: Dict[str, float]) -> bool:
     return any(signals[source] and (signals["read_confidence"] or 0.0) >= level for source, level in CLEAR.items())
 
 
-def decide(score: float, kind: str, level: float, row: dict) -> Tuple[Tuple[bool, str], bool]:
-    """((alert, kind of harm), whether only the safety rule kept the alert)."""
+def decide(reached: bool, kind: str, row: dict) -> Tuple[Tuple[bool, str], bool]:
+    """((alert, kind of harm), whether only the safety rule kept the alert). `reached`: a score is at its alert level."""
     today = today_of(row)
     if not models_ran(row):
         return today, False
-    if score >= level:
+    if reached:
         return (True, kind), False
     if today[0] and not may_cancel(row["signals"]):
         return today, True
@@ -256,16 +310,17 @@ def main() -> None:
     saved: Dict[str, np.ndarray] = {}
     ran = [models_ran(r) for r in check]
 
-    def keep(scores: np.ndarray, level: float, kinds: List[str], name: str, extra: dict) -> None:
-        settled = [decide(s, k, level, r) for s, k, r in zip(scores, kinds, check)]
+    def keep(scores: np.ndarray, reached: np.ndarray, kinds: List[str], name: str, extra: dict) -> None:
+        settled = [decide(bool(a), k, r) for a, k, r in zip(reached, kinds, check)]
         decisions[name] = [d for d, _ in settled]
         # Rows the keywords decided alone rank by today's score, as the live app would.
         ranked = np.array([s if ok else r["today"]["p"] for s, ok, r in zip(scores, ran, check)])
-        report["methods"][name] = {"level": round(level, 4), **extra, **table(check, ranked, decisions[name], [k for _, k in settled])}
+        report["methods"][name] = {**extra, **table(check, ranked, decisions[name], [k for _, k in settled])}
 
     for name, fn in single_scores().items():
         level = level_for(np.array([fn(train[i]["signals"]) for i in ruler]), allowed)
-        keep(np.array([fn(r["signals"]) for r in check]), level, ["self_harm" if "self-harm" in name else "bullying_threat"] * len(check), name, {})
+        scores = np.array([fn(r["signals"]) for r in check])
+        keep(scores, scores >= level, ["self_harm" if "self-harm" in name else "bullying_threat"] * len(check), name, {"level": round(level, 4)})
     decisions["C  C2 today"] = [today_of(r) for r in check]
     report["methods"]["C  C2 today"] = table(check, np.array([r["today"]["p"] for r in check]), decisions["C  C2 today"])
 
@@ -285,16 +340,17 @@ def main() -> None:
         for method, _, p, size in pool.map(_final, jobs):
             finals[method].append(p)
             report["parameters"][method] = size
+        facts = level_facts(train)
+        levels = dict(zip(LEARNED, pool.map(_levels, [(oof[m], facts) for m in LEARNED])))
 
     child_typed = [i for i, r in enumerate(check) if r["view"] == "typed" and r["source"].startswith("c2_")]
     truth = np.array([check[i]["harmful"] for i in child_typed])
     for method in LEARNED:
-        level = level_for(oof[method][ruler].max(1), allowed)
         p = np.mean(finals[method], axis=0)
         saved[f"check {method}"], saved[f"train {method}"] = p, oof[method]
         spread = [auroc(q[child_typed].max(1), truth) for q in finals[method]]
-        keep(p.max(1), level, [HARMS[k] for k in p.argmax(1)], method,
-             {"epochs": epochs[method] or None, "seed_auroc_sd": round(float(np.std(spread)), 4) if len(spread) > 1 else None})
+        keep(p.max(1), (p >= levels[method]).any(1), [HARMS[k] for k in p.argmax(1)], method,
+             {"levels": {h: round(float(v), 4) for h, v in zip(HARMS, levels[method])}, "epochs": epochs[method] or None, "seed_auroc_sd": round(float(np.std(spread)), 4) if len(spread) > 1 else None})
 
     # Against C2 today on the same typed child-style messages: is a difference more than chance?
     for method, d in decisions.items():
@@ -318,7 +374,7 @@ def main() -> None:
     print("\npublic comments, harm caught against C2 today on typed child-style messages, and alerts that change with the full stop")
     for name, m in report["methods"].items():
         print(f"{name:28s} {m['public']}  {m['harm_vs_today']}  {m['alert_changes_with_the_ending']}  "
-              f"epochs {m.get('epochs')} seed sd {m.get('seed_auroc_sd')} level {m.get('level')}")
+              f"epochs {m.get('epochs')} seed sd {m.get('seed_auroc_sd')} level {m.get('levels') or m.get('level')}")
     print("parameters", report["parameters"])
     print("mistakes on typed messages", report["mistakes"])
     print("picked:", report["picked"] or "none")
