@@ -1,0 +1,26 @@
+{
+  "arm": "rules",
+  "ticket": "pp2-validation/19",
+  "date": "2026-12-27",
+  "sessions_file": {
+    "file": "classifier_test_sessions.jsonl",
+    "sha256": "90b29fe500cf597f0b997b9f3968b2b0830abe46c766ae255b407c8cec82d91d"
+  },
+  "sessions": 120,
+  "replies": 385,
+  "rules_stand_ins": 0,
+  "models": {
+    "note": "the rules arm loads no model"
+  },
+  "warm_up": {
+    "note": "nothing to load"
+  },
+  "code_commit": "67ece20f09db77c4e3eb858f907f7e1dfaa490fe",
+  "uncommitted_changes": false,
+  "runtime": {
+    "python": "3.13.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.2"
+  },
+  "predictions_sha256": "820cfb4e65c933215d272afbc465c30ae8e1a619f8e14937fb119df56eade671"
+}
