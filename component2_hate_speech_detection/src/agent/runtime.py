@@ -22,7 +22,7 @@ from __future__ import annotations
 import queue
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Callable, Deque, Dict, List, Optional
 
@@ -54,6 +54,9 @@ class AgentConfig:
     # Demo only: keep the last few speech transcripts (safe ones too) in memory for
     # the panel. Off by default, so nothing a child hears is kept; never saved.
     show_transcripts: bool = False
+    # Compare mode: also show what the learned fusion would say (engine/learned_fusion.py).
+    # The rules still decide every alert. Off by default.
+    show_fusion: bool = False
 
 
 class Rolling:
@@ -82,7 +85,7 @@ class AgentStats:
     })
     timings: Dict[str, Rolling] = field(default_factory=lambda: {
         k: Rolling() for k in ("screen_check_ms", "diff_ms", "ocr_ms", "meme_ms", "score_ms", "asr_ms",
-                               "audio_verdict_ms")
+                               "audio_verdict_ms", "fusion_ms")
     })
 
     def inc(self, key: str, n: int = 1) -> None:
@@ -117,6 +120,12 @@ class Agent:
         self.stats = AgentStats()
         self.alerts: Deque[dict] = deque(maxlen=200)
         self.heard: Deque[dict] = deque(maxlen=20)  # only with config.show_transcripts
+        self.fusion, self.fusion_counts = None, {}
+        if self.config.show_fusion:
+            from ..engine.learned_fusion import OUTCOMES, LearnedFusion  # only in this mode: it loads the test code too
+            self.fusion, self.fusion_counts = LearnedFusion(), dict.fromkeys((*OUTCOMES, "failed"), 0)
+        self.fusion_answers: "OrderedDict[str, dict]" = OrderedDict()  # by verdict id, numbers only
+        self._fusion_recent: Dict[str, float] = {}
         self.warm = False
         self.state = "stopped"
         self._recent: Dict[str, float] = {}
@@ -220,6 +229,7 @@ class Agent:
                           read_ms={"diff_ms": read.diff_ms, "ocr_ms": read.ocr_ms, "meme_ms": meme_ms})
         verdict = self.analyzer.analyze(obs, self.config.age)
         self.stats.timings["screen_check_ms"].add((time.perf_counter() - t) * 1000)
+        self._compare(obs, verdict)
         self._handle(verdict)
         return verdict
 
@@ -258,6 +268,7 @@ class Agent:
                           read_ms={"asr_ms": read.transcript.asr_ms})
         verdict = self.analyzer.analyze(obs, self.config.age)
         self.stats.timings["audio_verdict_ms"].add((time.perf_counter() - t) * 1000)
+        self._compare(obs, verdict)
         if self.config.show_transcripts:
             self.heard.appendleft({"ts": time.time(), "text": read.transcript.text, "rung": verdict.rung,
                                    "category": verdict.top_category, "p": round(verdict.p, 2)})
@@ -266,8 +277,13 @@ class Agent:
 
     # -- one-off checks from the panel ("try it", dropped files) ------------------------
 
+    def _check(self, obs: Observation) -> Verdict:
+        verdict = self.analyzer.analyze(obs, self.config.age)
+        self._compare(obs, verdict, force=True)
+        return self._handle(verdict, force=True)
+
     def check_text(self, text: str) -> Verdict:
-        return self._handle(self.analyzer.analyze_text(text, self.config.age, source="typed"), force=True)
+        return self._check(Observation([TextSpan(text, "typed")], source="typed"))
 
     def check_image(self, image: Image.Image) -> Verdict:
         with self._ocr_lock:
@@ -280,8 +296,7 @@ class Agent:
         vision = self.picture_reader.read(image, reader.lines, whole_image=True)
         if vision is not None:
             read_ms["meme_ms"] = round((time.perf_counter() - t) * 1000, 1)
-        obs = Observation(read.spans, source="screen", vision=vision, read_ms=read_ms)
-        return self._handle(self.analyzer.analyze(obs, self.config.age), force=True)
+        return self._check(Observation(read.spans, source="screen", vision=vision, read_ms=read_ms))
 
     def check_audio(self, audio: np.ndarray) -> List[Verdict]:
         reader = SpeechReader(self.speech_reader.asr)
@@ -292,11 +307,38 @@ class Agent:
             utterances += reader.feed(padded[i:i + step])
         verdicts = []
         for utterance in utterances:
-            text = reader.transcribe(utterance).transcript.text
-            if text:
-                verdicts.append(self._handle(self.analyzer.analyze_text(text, self.config.age, source="audio"),
-                                             force=True))
+            heard = reader.transcribe(utterance).transcript
+            if heard.text:
+                verdicts.append(self._check(Observation([TextSpan(heard.text, "asr", read_confidence=heard.confidence)],
+                                                        source="audio")))
         return verdicts
+
+    # -- compare mode: what the learned fusion would say, never an alert ------------------
+
+    def _compare(self, obs: Observation, verdict: Verdict, force: bool = False) -> None:
+        if self.fusion is None:
+            return
+        t = time.perf_counter()
+        try:
+            answer = self.fusion.answer(self.analyzer, obs, verdict, self.config.age)
+        except Exception:  # the comparison must never stop the protection
+            self.fusion_counts["failed"] += 1
+            return
+        self.stats.timings["fusion_ms"].add((time.perf_counter() - t) * 1000)
+        if answer is None:
+            return
+        self.fusion_answers[verdict.id] = answer.to_dict()
+        while len(self.fusion_answers) > 200:
+            self.fusion_answers.popitem(last=False)
+        if answer.compared not in self.fusion_counts:  # both quiet
+            return
+        # A message that stays on the screen counts once, as with the alerts.
+        key, now = f"{verdict.fingerprint}|{answer.fingerprint}", time.time()
+        last = self._fusion_recent.get(key)
+        if not force and last is not None and now - last < self.config.alert_cooldown_s:
+            return
+        self._fusion_recent[key] = now
+        self.fusion_counts[answer.compared] += 1
 
     # -- alerts ---------------------------------------------------------------------------
 
@@ -325,7 +367,8 @@ class Agent:
     def snapshot(self) -> dict:
         mem = self._proc.memory_info()
         cache = self.analyzer.cache
-        lookups = cache.hits + cache.misses
+        hits = cache.hits - (self.fusion.lookups if self.fusion else 0)  # without the reads of the comparison
+        lookups = hits + cache.misses
         return {
             "state": self.state,
             "warm": self.warm,
@@ -345,8 +388,9 @@ class Agent:
             },
             "counts": dict(self.stats.counts),
             "timings": {k: v.summary() for k, v in self.stats.timings.items()},
-            "cache": {"hits": cache.hits, "misses": cache.misses,
-                      "hit_rate": round(cache.hits / lookups, 3) if lookups else 0.0},
+            "cache": {"hits": hits, "misses": cache.misses,
+                      "hit_rate": round(hits / lookups, 3) if lookups else 0.0},
+            "fusion": dict(self.fusion_counts) if self.fusion else None,
             "model_calls": self.analyzer.model_calls,
             "speech": {"in_speech": self.speech_reader.segmenter.in_speech,
                        "gate": round(self.speech_reader.segmenter.gate, 4)},

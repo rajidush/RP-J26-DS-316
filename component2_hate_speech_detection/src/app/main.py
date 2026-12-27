@@ -1,6 +1,7 @@
 """C2 Analyst desktop app: a window and a tray icon around the agent.
 
     python -m component2_hate_speech_detection.src.app.main [--age 10] [--no-audio] [--paused] [--show-transcripts]
+                                                            [--show-fusion]
 
 The window is a native Windows window (pywebview on Edge WebView2). The page is
 passed as an HTML string rather than a file path, so pywebview starts no local
@@ -53,9 +54,14 @@ UI_FILE = Path(__file__).resolve().parent / "ui" / "index.html"
 TITLE = "C2 Analyst - on-device harmful content detection"
 
 
-def verdict_view(v: Verdict) -> dict:
-    """What the panel shows for one decision: the record, its action and the C3 payload."""
+def verdict_view(v: Verdict, fusion: Optional[dict] = None) -> dict:
+    """What the panel shows for one decision: the record, its action and the C3 payload.
+
+    `fusion` is what the learned fusion would have said (compare mode only).
+    """
     view = v.to_record()
+    if fusion is not None:
+        view["fusion"] = fusion
     view["recommended_action"] = v.recommended_action
     view["trigger_payload"] = v.to_trigger_payload()
     view["clock"] = time.strftime("%H:%M:%S")
@@ -98,10 +104,13 @@ class Api:
         self._proc = psutil.Process()
         agent.on_alert = self._on_alert
 
+    def _view(self, v: Verdict) -> dict:
+        return verdict_view(v, self._agent.fusion_answers.get(v.id))
+
     def _on_alert(self, v: Verdict) -> None:
         with self._lock:
             self._seq += 1
-            view = verdict_view(v)
+            view = self._view(v)
             view["seq"] = self._seq
             self._feed.appendleft(view)
 
@@ -144,16 +153,16 @@ class Api:
         return persona_for_age(int(age))
 
     def check_text(self, text: str) -> dict:
-        return verdict_view(self._agent.check_text(text or ""))
+        return self._view(self._agent.check_text(text or ""))
 
     def check_file(self, name: str, data_b64: str) -> List[dict]:
         raw = base64.b64decode(data_b64.split(",", 1)[-1])
         suffix = Path(name).suffix.lower()
         if suffix == ".wav":
-            return [verdict_view(v) for v in self._agent.check_audio(wav_bytes_to_audio(raw))]
+            return [self._view(v) for v in self._agent.check_audio(wav_bytes_to_audio(raw))]
         if suffix in (".png", ".jpg", ".jpeg", ".bmp", ".webp"):
             with Image.open(io.BytesIO(raw)) as img:
-                return [verdict_view(self._agent.check_image(img.convert("RGB")))]
+                return [self._view(self._agent.check_image(img.convert("RGB")))]
         raise ValueError("Drop a .png/.jpg screenshot or a .wav clip")
 
 
@@ -184,12 +193,12 @@ def tray_icon_image(alert: bool = False) -> Image.Image:
 
 
 def run(age: int = 10, audio: bool = True, start_paused: bool = False, agent: Optional[Agent] = None,
-        show_transcripts: bool = False) -> None:
+        show_transcripts: bool = False, show_fusion: bool = False) -> None:
     import pystray
     import webview
 
     agent = agent or Agent(
-        config=AgentConfig(age=age, audio=audio, show_transcripts=show_transcripts),
+        config=AgentConfig(age=age, audio=audio, show_transcripts=show_transcripts, show_fusion=show_fusion),
         screen_source=default_screen_source(),
         audio_source=LoopbackAudioSource() if audio else None,
     )
@@ -247,8 +256,11 @@ def main() -> None:
     parser.add_argument("--paused", action="store_true", help="open without starting protection")
     parser.add_argument("--show-transcripts", action="store_true",
                         help="demo only: show the last 20 speech transcripts, safe ones too (memory only, never saved)")
+    parser.add_argument("--show-fusion", action="store_true",
+                        help="compare mode: also show what the trained fusion would say. The rules still decide every alert")
     args = parser.parse_args()
-    run(age=args.age, audio=not args.no_audio, start_paused=args.paused, show_transcripts=args.show_transcripts)
+    run(age=args.age, audio=not args.no_audio, start_paused=args.paused, show_transcripts=args.show_transcripts,
+        show_fusion=args.show_fusion)
 
 
 if __name__ == "__main__":

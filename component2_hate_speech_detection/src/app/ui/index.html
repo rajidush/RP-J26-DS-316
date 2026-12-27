@@ -66,6 +66,15 @@
   .grid2 { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 12.5px; }
   .grid2 span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
   .err { color: var(--bad); margin-top: 8px; font-size: 12.5px; }
+  .fuse { margin-top: 9px; padding: 9px 11px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 12.5px; }
+  .fuse .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bars { display: grid; grid-template-columns: 122px 1fr 78px; gap: 6px 10px; align-items: center; margin: 9px 0; }
+  .bars .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { position: relative; height: 9px; border-radius: 5px; background: var(--line); }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--none); }
+  .bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+  .fuse .small { color: var(--muted); font-size: 12px; }
+  .fuse > div + div { margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -133,10 +142,48 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const ms = t => t && t.n ? `${Math.round(t.p50)} ms` : "-";
 
+// Compare mode: what the trained fusion would say about the same check. The rules decide every alert.
+const KIND = {bullying_threat: ["Bullying or threat", "threat"], self_harm: ["Self-harm", "self_harm"], grooming: ["Grooming", "grooming"]};
+const WHO = {self: "the speaker", other: "someone or something else", victim: "the speaker, by somebody else"};
+const VERSUS = {same: "The same alert as the rules.", other_kind: "An alert too, but for another kind of harm.",
+                only_rules: "The rules give an alert here. The fusion would not.",
+                only_fusion: "The fusion would give an alert here. The rules do not.", both_quiet: "No alert from either of them."};
+const BY = {safety_rule: "The text was not read clearly, so the fusion may not cancel the alert.",
+            rules_only: "The language models did not read this text, so the answer of the rules stands.",
+            picture: "It comes from the picture, not from the words."};
+
+function bar(name, score, level, color) {
+  return `<span>${name}</span><div class="bar" title="alert from ${level.toFixed(2)}"><i style="width:${100 * score}%${score >= level ? `;background:var(--${color})` : ""}"></i><em style="left:${100 * level}%"></em></div><span class="n">${score.toFixed(2)} of ${level.toFixed(2)}</span>`;
+}
+
+// Which source moved the score, compared with an ordinary message. Only when at least one side gives an alert.
+function why(f) {
+  const rows = f.compared === "both_quiet" ? [] : f.reasons.filter(([, value]) => Math.abs(value) >= 0.25).slice(0, 4);
+  if (!rows.length) return "";
+  const [name, color] = KIND[f.explains], most = Math.max(4, ...rows.map(([, value]) => Math.abs(value)));
+  return `<b>Why ${f.alert && f.explains === f.kind ? "" : "not "}${name.toLowerCase()}?</b><div class="bars">${rows.map(([source, value]) =>
+    `<span>${esc(source)}</span><div class="bar"><i style="${value > 0 ? `left:50%;background:var(--${color})` : "left:auto;right:50%"};width:${50 * Math.abs(value) / most}%"></i><em style="left:50%"></em></div><span class="small">${value > 0 ? "pushes it up" : "holds it down"}</span>`).join("")}</div>`;
+}
+
+function fusionBox(f) {
+  if (!f) return "";
+  const [name, color] = KIND[f.kind];
+  const bars = Object.entries(f.scores).map(([k, score]) => bar(KIND[k][0], score, f.levels[k], KIND[k][1]));
+  if (f.picture) bars.push(bar("Words and picture", f.picture.with_words, f.picture.level, "threat"));
+  return `<div class="fuse">
+    <div class="top"><b>Trained fusion</b>${f.alert ? `<span class="tag" style="background:var(--${color})">${name}</span>` : '<span class="tag rung">No alert</span>'}
+      <span class="small">only shown, the rules decide</span></div>
+    <div>${VERSUS[f.compared]} ${BY[f.by] || ""}</div>
+    ${bars.length ? `<div class="bars">${bars.join("")}</div>` : ""}
+    ${f.who.length ? `<div>Who would be hurt: <b>${f.who.map(w => WHO[w]).join(" and ")}</b></div>` : ""}
+    <div>${why(f)}</div>
+  </div>`;
+}
+
 function card(v) {
   const color = `var(--${v.top_category in CAT ? v.top_category : "none"})`;
   // Evidence comes grouped per flagged block, strongest first: show the top block's evidence.
-  const key = e => JSON.stringify([e.box, e.source, e.redacted_snippet]);
+  const key = e => JSON.stringify([e.box, e.source]);
   const blocks = [...new Set(v.evidence.filter(e => e.source !== "vision" && e.producer !== "vision").map(key))];
   const meme = v.evidence.find(e => e.source === "vision");
   const top = v.evidence.filter(e => key(e) === blocks[0]);
@@ -154,6 +201,7 @@ function card(v) {
     </div>
     <div class="why">${esc(v.explanation)}</div>
     <div class="chips">${rules.map(r => `<span class="chip">rule: ${esc(r)}</span>`).join("")}${heads.map(h => `<span class="chip">${esc(h)}</span>`).join("")}${v.framing_reason ? `<span class="chip">framing: ${esc(v.framing_reason)}</span>` : ""}${meme ? `<span class="chip">meme model ${meme.score.toFixed(2)}${meme.rule_id ? " (evidence only)" : ""}</span>` : ""}${more}<span class="chip">${Math.round(v.latency_ms.total_ms || 0)} ms</span></div>
+    ${fusionBox(v.fusion)}
     <div class="snippet">Child sees: <em>${esc(v.child_safe_summary)}</em></div>
     ${snippet ? `<div class="snippet" onclick="this.classList.toggle('shown')" title="Click to reveal">Flagged text (PII-masked, click to reveal): <span class="text">${esc(snippet)}</span></div>` : ""}
     ${v.trigger_payload ? `<details><summary>Payload sent to C3 (no flagged text)</summary><pre>${esc(JSON.stringify(v.trigger_payload, null, 2))}</pre></details>` : ""}
@@ -181,13 +229,18 @@ async function refresh() {
     $("net").innerHTML = s.network.engine === 0 ? '<span class="good">0 ✓</span>' : `<span class="badtext">${s.network.engine}</span>`;
     $("net2").textContent = `window engine (WebView2): ${s.network.window}`;
     $("sources").innerHTML = Object.entries({Screen: s.sources.screen, Audio: s.sources.audio, OCR: s.sources.ocr,
-      Speech: s.sources.asr, "Text models": s.sources.text, "Meme model": s.sources.meme, "Policy pack": "v" + s.sources.policy})
+      Speech: s.sources.asr, "Text models": s.sources.text, "Meme model": s.sources.meme, "Policy pack": "v" + s.sources.policy,
+      ...(s.fusion ? {"Compare mode": "the trained fusion is shown, the rules decide"} : {})})
       .map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join("");
     const rows = [["Screen checks", c.screen_checks], ["Unchanged (skipped)", c.unchanged], ["Partial re-reads", c.partial_reads],
       ["Full reads", c.full_reads], ["Utterances heard", c.utterances], ["Transcribed", c.transcribed],
       ["Music / non-speech dropped", c.silent_after_vad], ["Alerts", c.alerts], ["Repeats suppressed", c.repeats_suppressed],
       ["Text cache hit rate", `${Math.round(100 * s.cache.hit_rate)}%`], ["Model calls", s.model_calls],
       ["OCR p50", ms(t.ocr_ms)], ["Whisper p50", ms(t.asr_ms)], ["Paused (locked)", c.paused_locked]];
+    if (s.fusion) rows.push(["Same alert from rules and fusion", s.fusion.same], ["Another kind of harm", s.fusion.other_kind],
+      ["Only the rules alert", s.fusion.only_rules], ["Only the fusion would alert", s.fusion.only_fusion],
+      ["Fusion p50", t.fusion_ms.n ? `${t.fusion_ms.p50.toFixed(1)} ms` : "-"],
+      ...(s.fusion.failed ? [["Fusion could not answer", s.fusion.failed]] : []));
     $("pipeline").innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("");
 
     const heard = await pywebview.api.heard();
