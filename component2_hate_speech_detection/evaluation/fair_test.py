@@ -37,11 +37,11 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 import time
 import warnings
 from collections import Counter
 from datetime import datetime
-from importlib.metadata import version
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
@@ -309,11 +309,11 @@ def committed() -> str:
 
 
 def lock_must_hold() -> int:
-    lock = json.loads(frozen.LOCK.read_text(encoding="utf-8"))
-    found = frozen.changes(lock, frozen.fingerprints(), {name: version(name) for name in frozen.PACKAGES}, frozen.answers())
-    if found:
-        raise Refused("something changed since the fusion was locked:\n" + "\n".join(found))
-    return lock["version"]
+    """Checked in its own process: the check loads the text models too, and they must not count in the memory of rule R5."""
+    done = subprocess.run([sys.executable, "-X", "utf8", "-m", frozen.__name__], capture_output=True, text=True, encoding="utf-8", cwd=HERE.parents[1])
+    if done.returncode:
+        raise Refused("something changed since the fusion was locked:\n" + (done.stdout + done.stderr[-500:]).strip())
+    return json.loads(frozen.LOCK.read_text(encoding="utf-8"))["version"]
 
 
 def may_open(fingerprint: str) -> dict:

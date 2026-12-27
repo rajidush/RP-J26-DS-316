@@ -1,5 +1,6 @@
 """The fair test's runner: labels become groups as written, and it refuses everything that would make the test unfair."""
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -170,6 +171,21 @@ def test_nothing_is_opened_when_a_check_fails(desk, monkeypatch):
     with pytest.raises(t.Refused, match="below a limit"):
         t.run(book, fingerprint)
     assert not asked and not t.OPENED.exists() and not t.RESULT.exists()
+
+
+def test_the_lock_is_checked_in_its_own_process(monkeypatch):
+    """Otherwise its models would still be in memory when the memory of rule R5 is measured."""
+    asked = []
+
+    def run(command, **_):
+        asked.append(command)
+        return SimpleNamespace(returncode=len(asked) - 1, stdout="CHANGED since the lock", stderr="")
+
+    monkeypatch.setattr(t.subprocess, "run", run)
+    assert t.lock_must_hold() == 1
+    with pytest.raises(t.Refused, match="CHANGED since the lock"):
+        t.lock_must_hold()
+    assert all(command[-2:] == ["-m", "component2_hate_speech_detection.fusion_model.frozen"] for command in asked)
 
 
 def test_a_trial_refuses_new_messages_and_saves_nothing(desk, tmp_path):
