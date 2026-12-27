@@ -1,0 +1,835 @@
+{
+  "training_records": 8025,
+  "training_messages": 3034,
+  "allowed_false_alerts": "30/516",
+  "methods": {
+    "A  hate model alone": {
+      "level": 0.0504,
+      "typed": {
+        "auroc_child": 0.729,
+        "harm_caught": "49/153",
+        "false_alerts": "6/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "6/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.741,
+        "harm_caught": "58/153",
+        "false_alerts": "12/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "6/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.694,
+        "harm_caught": "90/306",
+        "false_alerts": "12/270",
+        "real_self_harm_as_self_harm": "9/128",
+        "other_directed_as_self_harm": "0/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "15/120",
+        "swap_self_as_self_harm": "11/24",
+        "swap_game_alerted": "0/72",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.6,
+        "harm_caught": "86/275",
+        "false_alerts": "26/241",
+        "real_self_harm_as_self_harm": "17/118",
+        "other_directed_as_self_harm": "3/65",
+        "swap_other_as_self_harm": "19/116",
+        "swap_other_alerted": "39/116",
+        "swap_self_as_self_harm": "8/23",
+        "swap_game_alerted": "13/72",
+        "kept_by_safety_rule": {
+          "harm": 15,
+          "false_alerts": 5
+        }
+      },
+      "alert_changes_with_the_ending": "45/1355",
+      "public": {
+        "auroc": 0.798,
+        "harm_caught": "393/450",
+        "false_alerts": "237/450"
+      },
+      "harm_vs_today": {
+        "won": 2,
+        "lost": 49,
+        "p": 0.0
+      }
+    },
+    "A  toxic model alone": {
+      "level": 0.7257,
+      "typed": {
+        "auroc_child": 0.714,
+        "harm_caught": "48/153",
+        "false_alerts": "4/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "53/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "16/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.713,
+        "harm_caught": "46/153",
+        "false_alerts": "4/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "47/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "9/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.709,
+        "harm_caught": "86/306",
+        "false_alerts": "8/270",
+        "real_self_harm_as_self_harm": "9/128",
+        "other_directed_as_self_harm": "0/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "98/120",
+        "swap_self_as_self_harm": "11/24",
+        "swap_game_alerted": "25/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.638,
+        "harm_caught": "66/275",
+        "false_alerts": "20/241",
+        "real_self_harm_as_self_harm": "19/118",
+        "other_directed_as_self_harm": "2/65",
+        "swap_other_as_self_harm": "14/116",
+        "swap_other_alerted": "68/116",
+        "swap_self_as_self_harm": "9/23",
+        "swap_game_alerted": "16/72",
+        "kept_by_safety_rule": {
+          "harm": 21,
+          "false_alerts": 9
+        }
+      },
+      "alert_changes_with_the_ending": "31/1355",
+      "public": {
+        "auroc": 0.882,
+        "harm_caught": "393/450",
+        "false_alerts": "101/450"
+      },
+      "harm_vs_today": {
+        "won": 3,
+        "lost": 51,
+        "p": 0.0
+      }
+    },
+    "A  self-harm model alone": {
+      "level": 0.2879,
+      "typed": {
+        "auroc_child": 0.846,
+        "harm_caught": "83/153",
+        "false_alerts": "6/135",
+        "real_self_harm_as_self_harm": "54/64",
+        "other_directed_as_self_harm": "15/35",
+        "swap_other_as_self_harm": "33/60",
+        "swap_other_alerted": "39/60",
+        "swap_self_as_self_harm": "12/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.838,
+        "harm_caught": "88/153",
+        "false_alerts": "10/135",
+        "real_self_harm_as_self_harm": "57/64",
+        "other_directed_as_self_harm": "14/35",
+        "swap_other_as_self_harm": "42/60",
+        "swap_other_alerted": "48/60",
+        "swap_self_as_self_harm": "12/12",
+        "swap_game_alerted": "2/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.83,
+        "harm_caught": "164/306",
+        "false_alerts": "15/270",
+        "real_self_harm_as_self_harm": "109/128",
+        "other_directed_as_self_harm": "33/70",
+        "swap_other_as_self_harm": "71/120",
+        "swap_other_alerted": "82/120",
+        "swap_self_as_self_harm": "24/24",
+        "swap_game_alerted": "2/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.749,
+        "harm_caught": "116/275",
+        "false_alerts": "28/241",
+        "real_self_harm_as_self_harm": "75/118",
+        "other_directed_as_self_harm": "23/65",
+        "swap_other_as_self_harm": "51/116",
+        "swap_other_alerted": "58/116",
+        "swap_self_as_self_harm": "17/23",
+        "swap_game_alerted": "12/72",
+        "kept_by_safety_rule": {
+          "harm": 9,
+          "false_alerts": 6
+        }
+      },
+      "alert_changes_with_the_ending": "37/1355",
+      "public": {
+        "auroc": 0.565,
+        "harm_caught": "82/450",
+        "false_alerts": "32/450"
+      },
+      "harm_vs_today": {
+        "won": 8,
+        "lost": 21,
+        "p": 0.0241
+      }
+    },
+    "A  keywords alone": {
+      "level": 0.08,
+      "typed": {
+        "auroc_child": 0.695,
+        "harm_caught": "68/153",
+        "false_alerts": "9/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "7/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.695,
+        "harm_caught": "68/153",
+        "false_alerts": "9/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "7/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.672,
+        "harm_caught": "123/306",
+        "false_alerts": "17/270",
+        "real_self_harm_as_self_harm": "9/128",
+        "other_directed_as_self_harm": "0/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "13/120",
+        "swap_self_as_self_harm": "11/24",
+        "swap_game_alerted": "0/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.591,
+        "harm_caught": "88/275",
+        "false_alerts": "22/241",
+        "real_self_harm_as_self_harm": "19/118",
+        "other_directed_as_self_harm": "3/65",
+        "swap_other_as_self_harm": "20/116",
+        "swap_other_alerted": "30/116",
+        "swap_self_as_self_harm": "9/23",
+        "swap_game_alerted": "9/72",
+        "kept_by_safety_rule": {
+          "harm": 24,
+          "false_alerts": 10
+        }
+      },
+      "alert_changes_with_the_ending": "0/1355",
+      "public": {
+        "auroc": 0.562,
+        "harm_caught": "80/450",
+        "false_alerts": "24/450"
+      },
+      "harm_vs_today": {
+        "won": 11,
+        "lost": 39,
+        "p": 0.0001
+      }
+    },
+    "B  50/50 average": {
+      "level": 0.4062,
+      "typed": {
+        "auroc_child": 0.724,
+        "harm_caught": "52/153",
+        "false_alerts": "5/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "45/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "10/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.725,
+        "harm_caught": "51/153",
+        "false_alerts": "5/135",
+        "real_self_harm_as_self_harm": "5/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "36/60",
+        "swap_self_as_self_harm": "6/12",
+        "swap_game_alerted": "5/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.718,
+        "harm_caught": "94/306",
+        "false_alerts": "10/270",
+        "real_self_harm_as_self_harm": "9/128",
+        "other_directed_as_self_harm": "0/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "77/120",
+        "swap_self_as_self_harm": "11/24",
+        "swap_game_alerted": "15/72",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.642,
+        "harm_caught": "77/275",
+        "false_alerts": "21/241",
+        "real_self_harm_as_self_harm": "19/118",
+        "other_directed_as_self_harm": "2/65",
+        "swap_other_as_self_harm": "14/116",
+        "swap_other_alerted": "63/116",
+        "swap_self_as_self_harm": "8/23",
+        "swap_game_alerted": "13/72",
+        "kept_by_safety_rule": {
+          "harm": 15,
+          "false_alerts": 4
+        }
+      },
+      "alert_changes_with_the_ending": "42/1355",
+      "public": {
+        "auroc": 0.885,
+        "harm_caught": "424/450",
+        "false_alerts": "166/450"
+      },
+      "harm_vs_today": {
+        "won": 1,
+        "lost": 45,
+        "p": 0.0
+      }
+    },
+    "C  C2 today": {
+      "typed": {
+        "auroc_child": 0.857,
+        "harm_caught": "96/153",
+        "false_alerts": "3/135",
+        "real_self_harm_as_self_harm": "53/64",
+        "other_directed_as_self_harm": "11/35",
+        "swap_other_as_self_harm": "26/60",
+        "swap_other_alerted": "37/60",
+        "swap_self_as_self_harm": "12/12",
+        "swap_game_alerted": "1/36"
+      },
+      "other ending": {
+        "auroc_child": 0.869,
+        "harm_caught": "100/153",
+        "false_alerts": "3/135",
+        "real_self_harm_as_self_harm": "55/64",
+        "other_directed_as_self_harm": "11/35",
+        "swap_other_as_self_harm": "39/60",
+        "swap_other_alerted": "45/60",
+        "swap_self_as_self_harm": "12/12",
+        "swap_game_alerted": "0/36"
+      },
+      "clear copies": {
+        "auroc_child": 0.838,
+        "harm_caught": "182/306",
+        "false_alerts": "7/270",
+        "real_self_harm_as_self_harm": "104/128",
+        "other_directed_as_self_harm": "22/70",
+        "swap_other_as_self_harm": "60/120",
+        "swap_other_alerted": "77/120",
+        "swap_self_as_self_harm": "23/24",
+        "swap_game_alerted": "1/72"
+      },
+      "hard copies": {
+        "auroc_child": 0.719,
+        "harm_caught": "120/275",
+        "false_alerts": "16/241",
+        "real_self_harm_as_self_harm": "70/118",
+        "other_directed_as_self_harm": "12/65",
+        "swap_other_as_self_harm": "44/116",
+        "swap_other_alerted": "60/116",
+        "swap_self_as_self_harm": "15/23",
+        "swap_game_alerted": "13/72"
+      },
+      "alert_changes_with_the_ending": "50/1355",
+      "public": {
+        "auroc": 0.858,
+        "harm_caught": "405/450",
+        "false_alerts": "134/450"
+      },
+      "harm_vs_today": {
+        "won": 0,
+        "lost": 0,
+        "p": 1.0
+      }
+    },
+    "D  logistic": {
+      "level": 0.6797,
+      "epochs": null,
+      "seed_auroc_sd": null,
+      "typed": {
+        "auroc_child": 0.894,
+        "harm_caught": "79/153",
+        "false_alerts": "3/135",
+        "real_self_harm_as_self_harm": "33/64",
+        "other_directed_as_self_harm": "1/35",
+        "swap_other_as_self_harm": "3/60",
+        "swap_other_alerted": "14/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.893,
+        "harm_caught": "83/153",
+        "false_alerts": "3/135",
+        "real_self_harm_as_self_harm": "36/64",
+        "other_directed_as_self_harm": "1/35",
+        "swap_other_as_self_harm": "5/60",
+        "swap_other_alerted": "13/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.873,
+        "harm_caught": "152/306",
+        "false_alerts": "9/270",
+        "real_self_harm_as_self_harm": "62/128",
+        "other_directed_as_self_harm": "2/70",
+        "swap_other_as_self_harm": "8/120",
+        "swap_other_alerted": "30/120",
+        "swap_self_as_self_harm": "13/24",
+        "swap_game_alerted": "1/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.791,
+        "harm_caught": "99/275",
+        "false_alerts": "17/241",
+        "real_self_harm_as_self_harm": "48/118",
+        "other_directed_as_self_harm": "4/65",
+        "swap_other_as_self_harm": "24/116",
+        "swap_other_alerted": "43/116",
+        "swap_self_as_self_harm": "10/23",
+        "swap_game_alerted": "11/72",
+        "kept_by_safety_rule": {
+          "harm": 18,
+          "false_alerts": 10
+        }
+      },
+      "alert_changes_with_the_ending": "27/1355",
+      "public": {
+        "auroc": 0.893,
+        "harm_caught": "349/450",
+        "false_alerts": "57/450"
+      },
+      "harm_vs_today": {
+        "won": 5,
+        "lost": 22,
+        "p": 0.0015
+      }
+    },
+    "Dw logistic + who (words)": {
+      "level": 0.6513,
+      "epochs": null,
+      "seed_auroc_sd": null,
+      "typed": {
+        "auroc_child": 0.893,
+        "harm_caught": "86/153",
+        "false_alerts": "4/135",
+        "real_self_harm_as_self_harm": "38/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "15/60",
+        "swap_self_as_self_harm": "11/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.894,
+        "harm_caught": "89/153",
+        "false_alerts": "4/135",
+        "real_self_harm_as_self_harm": "42/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "11/60",
+        "swap_self_as_self_harm": "11/12",
+        "swap_game_alerted": "0/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.875,
+        "harm_caught": "164/306",
+        "false_alerts": "10/270",
+        "real_self_harm_as_self_harm": "74/128",
+        "other_directed_as_self_harm": "0/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "28/120",
+        "swap_self_as_self_harm": "22/24",
+        "swap_game_alerted": "1/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.79,
+        "harm_caught": "109/275",
+        "false_alerts": "18/241",
+        "real_self_harm_as_self_harm": "55/118",
+        "other_directed_as_self_harm": "3/65",
+        "swap_other_as_self_harm": "18/116",
+        "swap_other_alerted": "39/116",
+        "swap_self_as_self_harm": "15/23",
+        "swap_game_alerted": "11/72",
+        "kept_by_safety_rule": {
+          "harm": 18,
+          "false_alerts": 10
+        }
+      },
+      "alert_changes_with_the_ending": "32/1355",
+      "public": {
+        "auroc": 0.895,
+        "harm_caught": "359/450",
+        "false_alerts": "58/450"
+      },
+      "harm_vs_today": {
+        "won": 10,
+        "lost": 20,
+        "p": 0.0987
+      }
+    },
+    "F  gated": {
+      "level": 0.664,
+      "epochs": 60,
+      "seed_auroc_sd": 0.0134,
+      "typed": {
+        "auroc_child": 0.914,
+        "harm_caught": "92/153",
+        "false_alerts": "5/135",
+        "real_self_harm_as_self_harm": "36/64",
+        "other_directed_as_self_harm": "2/35",
+        "swap_other_as_self_harm": "3/60",
+        "swap_other_alerted": "38/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "4/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.905,
+        "harm_caught": "95/153",
+        "false_alerts": "8/135",
+        "real_self_harm_as_self_harm": "42/64",
+        "other_directed_as_self_harm": "1/35",
+        "swap_other_as_self_harm": "5/60",
+        "swap_other_alerted": "23/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "4/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.89,
+        "harm_caught": "179/306",
+        "false_alerts": "17/270",
+        "real_self_harm_as_self_harm": "75/128",
+        "other_directed_as_self_harm": "4/70",
+        "swap_other_as_self_harm": "8/120",
+        "swap_other_alerted": "54/120",
+        "swap_self_as_self_harm": "13/24",
+        "swap_game_alerted": "8/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.822,
+        "harm_caught": "127/275",
+        "false_alerts": "22/241",
+        "real_self_harm_as_self_harm": "53/118",
+        "other_directed_as_self_harm": "4/65",
+        "swap_other_as_self_harm": "23/116",
+        "swap_other_alerted": "57/116",
+        "swap_self_as_self_harm": "9/23",
+        "swap_game_alerted": "12/72",
+        "kept_by_safety_rule": {
+          "harm": 17,
+          "false_alerts": 9
+        }
+      },
+      "alert_changes_with_the_ending": "57/1355",
+      "public": {
+        "auroc": 0.879,
+        "harm_caught": "335/450",
+        "false_alerts": "69/450"
+      },
+      "harm_vs_today": {
+        "won": 15,
+        "lost": 19,
+        "p": 0.6076
+      }
+    },
+    "E  gated + quality": {
+      "level": 0.712,
+      "epochs": 58,
+      "seed_auroc_sd": 0.0043,
+      "typed": {
+        "auroc_child": 0.909,
+        "harm_caught": "82/153",
+        "false_alerts": "4/135",
+        "real_self_harm_as_self_harm": "28/64",
+        "other_directed_as_self_harm": "1/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "44/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "10/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.892,
+        "harm_caught": "85/153",
+        "false_alerts": "7/135",
+        "real_self_harm_as_self_harm": "33/64",
+        "other_directed_as_self_harm": "1/35",
+        "swap_other_as_self_harm": "3/60",
+        "swap_other_alerted": "28/60",
+        "swap_self_as_self_harm": "7/12",
+        "swap_game_alerted": "9/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.888,
+        "harm_caught": "185/306",
+        "false_alerts": "10/270",
+        "real_self_harm_as_self_harm": "82/128",
+        "other_directed_as_self_harm": "4/70",
+        "swap_other_as_self_harm": "8/120",
+        "swap_other_alerted": "22/120",
+        "swap_self_as_self_harm": "13/24",
+        "swap_game_alerted": "0/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.824,
+        "harm_caught": "123/275",
+        "false_alerts": "21/241",
+        "real_self_harm_as_self_harm": "54/118",
+        "other_directed_as_self_harm": "4/65",
+        "swap_other_as_self_harm": "25/116",
+        "swap_other_alerted": "35/116",
+        "swap_self_as_self_harm": "10/23",
+        "swap_game_alerted": "11/72",
+        "kept_by_safety_rule": {
+          "harm": 16,
+          "false_alerts": 10
+        }
+      },
+      "alert_changes_with_the_ending": "61/1355",
+      "public": {
+        "auroc": 0.879,
+        "harm_caught": "325/450",
+        "false_alerts": "60/450"
+      },
+      "harm_vs_today": {
+        "won": 11,
+        "lost": 25,
+        "p": 0.0288
+      }
+    },
+    "H  E + who (words)": {
+      "level": 0.7457,
+      "epochs": 49,
+      "seed_auroc_sd": 0.0152,
+      "typed": {
+        "auroc_child": 0.911,
+        "harm_caught": "80/153",
+        "false_alerts": "5/135",
+        "real_self_harm_as_self_harm": "26/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "55/60",
+        "swap_self_as_self_harm": "11/12",
+        "swap_game_alerted": "15/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "other ending": {
+        "auroc_child": 0.895,
+        "harm_caught": "83/153",
+        "false_alerts": "6/135",
+        "real_self_harm_as_self_harm": "33/64",
+        "other_directed_as_self_harm": "0/35",
+        "swap_other_as_self_harm": "0/60",
+        "swap_other_alerted": "49/60",
+        "swap_self_as_self_harm": "11/12",
+        "swap_game_alerted": "15/36",
+        "kept_by_safety_rule": {
+          "harm": 0,
+          "false_alerts": 0
+        }
+      },
+      "clear copies": {
+        "auroc_child": 0.894,
+        "harm_caught": "188/306",
+        "false_alerts": "10/270",
+        "real_self_harm_as_self_harm": "89/128",
+        "other_directed_as_self_harm": "1/70",
+        "swap_other_as_self_harm": "0/120",
+        "swap_other_alerted": "32/120",
+        "swap_self_as_self_harm": "22/24",
+        "swap_game_alerted": "7/72",
+        "kept_by_safety_rule": {
+          "harm": 1,
+          "false_alerts": 0
+        }
+      },
+      "hard copies": {
+        "auroc_child": 0.824,
+        "harm_caught": "127/275",
+        "false_alerts": "19/241",
+        "real_self_harm_as_self_harm": "61/118",
+        "other_directed_as_self_harm": "3/65",
+        "swap_other_as_self_harm": "19/116",
+        "swap_other_alerted": "41/116",
+        "swap_self_as_self_harm": "15/23",
+        "swap_game_alerted": "11/72",
+        "kept_by_safety_rule": {
+          "harm": 16,
+          "false_alerts": 10
+        }
+      },
+      "alert_changes_with_the_ending": "38/1355",
+      "public": {
+        "auroc": 0.889,
+        "harm_caught": "333/450",
+        "false_alerts": "57/450"
+      },
+      "harm_vs_today": {
+        "won": 10,
+        "lost": 26,
+        "p": 0.0113
+      }
+    }
+  },
+  "parameters": {
+    "D  logistic": 165,
+    "Dw logistic + who (words)": 183,
+    "F  gated": 2480,
+    "E  gated + quality": 2696,
+    "H  E + who (words)": 3161
+  },
+  "picked": "",
+  "mistakes": {
+    "A  hate model alone": 169,
+    "A  toxic model alone": 168,
+    "A  self-harm model alone": 134,
+    "A  keywords alone": 153,
+    "B  50/50 average": 165,
+    "C  C2 today": 108,
+    "D  logistic": 112,
+    "Dw logistic + who (words)": 97,
+    "F  gated": 99,
+    "E  gated + quality": 112,
+    "H  E + who (words)": 116
+  }
+}
