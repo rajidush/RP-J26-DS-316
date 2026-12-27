@@ -1,0 +1,77 @@
+{
+ "version": 2,
+ "made": "2026-12-27",
+ "status": "tried out, not locked, not in the fair test",
+ "version_1": {
+  "file": "text_fusion.json",
+  "levels": [
+   0.6405,
+   0.2624,
+   0.7355
+  ]
+ },
+ "inputs": [
+  "hate_model",
+  "toxic_model.toxic",
+  "toxic_model.threat",
+  "toxic_model.insult",
+  "self_harm_model",
+  "keywords",
+  "keywords.threat",
+  "context.gaming",
+  "context.reporting",
+  "context.no_real_words",
+  "target_words.self",
+  "target_words.other",
+  "target_words.victim",
+  "person",
+  "thing",
+  "writer",
+  "refused",
+  "warning",
+  "told",
+  "play",
+  "says they will hurt a person",
+  "wants to hurt a thing",
+  "threat score and a person",
+  "warning and no game"
+ ],
+ "weights": [
+  1.060602,
+  1.247661,
+  3.597756,
+  -0.93386,
+  0.580191,
+  -0.305208,
+  0.582818,
+  -2.17555,
+  0.651589,
+  0.0,
+  -3.463888,
+  -1.080078,
+  -2.60871,
+  2.113484,
+  -2.556295,
+  1.947564,
+  -1.451648,
+  1.597339,
+  -1.248247,
+  -4.452273,
+  1.781336,
+  -0.170202,
+  -1.532908,
+  1.597339
+ ],
+ "bias": -0.00315,
+ "level": 0.9121,
+ "training_copies": {
+  "with a label": 5568,
+  "threats": 692
+ },
+ "out_of_fold_at_the_level": {
+  "child-style threats": "94/152",
+  "public direct threats": "239/540",
+  "harmless child-style": "7/766",
+  "harmless public": "0/3158"
+ }
+}
