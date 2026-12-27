@@ -212,6 +212,25 @@ def test_no_source_of_self_harm_may_get_worse_and_no_level_is_better_than_a_bad_
     assert ((p >= levels).any(1)[20:24] == [True, True, False, False]).all()
 
 
+def test_a_grooming_alert_of_today_stays_and_other_alerts_can_be_cancelled():
+    for category, stays in (("grooming", True), ("bullying", False), ("self_harm", False)):
+        row = _row(1, "typed", alert=True, category=category)
+        row["signals"].update({n: 0.1 for n in ALWAYS_RUN}, **{"source.typed": 1.0})
+        assert may_cancel(row["signals"])
+        assert decide(False, "bullying_threat", row, ("grooming",))[0][0] is stays
+        assert decide(False, "bullying_threat", row)[0][0] is False
+        assert decide(True, "bullying_threat", row, ("grooming",)) == ((True, "bullying_threat"), False)
+
+
+def test_alerts_that_always_stay_count_in_the_limit():
+    rows, p = _for_levels()
+    rows[1] = _row(1, "typed", alert=True, category="grooming")  # harmless, and today's grooming rule alerts on it
+    free, paid = level_facts(rows), level_facts(rows, ("grooming",))
+    assert free["allowed"] == paid["allowed"] == 2 and free["given"].sum() == 0 and paid["given"].sum() == 1
+    alerts = {name: (p[:20] >= levels_for(p, facts)).any(1) | facts["given"][:20] for name, facts in (("free", free), ("paid", paid))}
+    assert alerts["paid"].sum() <= 2 and alerts["paid"][1]
+
+
 def test_tied_scores_never_break_the_limit():
     scores = np.array([0.9, 0.5, 0.5, 0.5])
     assert (scores >= level_for(scores, 2)).sum() <= 2

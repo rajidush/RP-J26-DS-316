@@ -136,8 +136,11 @@ def level_for(score: np.ndarray, allowed: int) -> float:
     return float(np.nextafter(ordered[allowed], 2.0)) if allowed < len(ordered) else 0.0
 
 
-def level_facts(rows: List[dict]) -> dict:
-    """What the levels of a learned method are chosen on: the typed copies of the training messages."""
+def level_facts(rows: List[dict], keep: Sequence[str] = ()) -> dict:
+    """What the levels of a learned method are chosen on: the typed copies of the training messages.
+
+    `keep`: kinds of harm whose alerts from today's rules always stay. They count as alerts, also in the limit.
+    """
     typed = [i for i, r in enumerate(rows) if r["view"] in TYPED]
     own = [rows[i] for i in typed]
     today = [today_of(r) for r in own]
@@ -150,6 +153,7 @@ def level_facts(rows: List[dict]) -> dict:
     return {"typed": typed, "harmless": harmless, "allowed": sum(today[i][0] for i in harmless),
             "harm": where(lambda r: r["harmful"] and r["source"] != "berkeley"),  # adult comments, counted apart as in table()
             "others": where(lambda r: r["y"]["self_harm"] == 0),
+            "given": np.array([alert and kind in keep for alert, kind in today]),
             "real": [(index, sum(today[i] == (True, "self_harm") for i in index)) for index in real.values() if len(index)]}
 
 
@@ -164,13 +168,14 @@ def levels_for(p: np.ndarray, facts: dict) -> np.ndarray:
     for i, a in enumerate(first):
         for j, b in enumerate(second):
             alert = a | b | third  # one line for each level of the third kind
-            false = alert[:, harmless].sum(1)
+            raised = alert | facts["given"]
+            false = raised[:, harmless].sum(1)
             if false[0] > allowed:
                 break
             as_self = alert & named_self_harm
             caught = [as_self[:, index].sum(1) for index, _ in facts["real"]]
             fine = (false <= allowed) & np.all([c >= need for c, (_, need) in zip(caught, facts["real"])], axis=0)
-            wrong = ((~alert[:, facts["harm"]]).sum(1) + false + as_self[:, facts["others"]].sum(1)
+            wrong = ((~raised[:, facts["harm"]]).sum(1) + false + as_self[:, facts["others"]].sum(1)
                      + sum(len(index) - c for c, (index, _) in zip(caught, facts["real"])))
             for n in np.flatnonzero(fine):
                 if (wrong[n], false[n]) < best:
@@ -196,14 +201,17 @@ def may_cancel(signals: Dict[str, float]) -> bool:
     return any(signals[source] and (signals["read_confidence"] or 0.0) >= level for source, level in CLEAR.items())
 
 
-def decide(reached: bool, kind: str, row: dict) -> Tuple[Tuple[bool, str], bool]:
-    """((alert, kind of harm), whether only the safety rule kept the alert). `reached`: a score is at its alert level."""
+def decide(reached: bool, kind: str, row: dict, keep: Sequence[str] = ()) -> Tuple[Tuple[bool, str], bool]:
+    """((alert, kind of harm), whether only a rule kept the alert of today). `reached`: a score is at its alert level.
+
+    `keep`: kinds of harm whose alerts from today's rules the fusion may never cancel.
+    """
     today = today_of(row)
     if not models_ran(row):
         return today, False
     if reached:
         return (True, kind), False
-    if today[0] and not may_cancel(row["signals"]):
+    if today[0] and (today[1] in keep or not may_cancel(row["signals"])):
         return today, True
     return (False, kind), False
 
