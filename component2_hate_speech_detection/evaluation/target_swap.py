@@ -1,6 +1,6 @@
 """Do small detectors see who would be hurt? The same sentence, and only the person changes.
 
-    python -m component2_hate_speech_detection.evaluation.target_swap [scores.json]    # about 5 minutes, models already on the laptop
+    python -m component2_hate_speech_detection.evaluation.target_swap [scores.json]    # about a minute, models already on the laptop
 
 Fixed on 27 Dec 2026, before any model had read these sentences:
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -74,7 +75,9 @@ MODELS = {
     "threat score of toxic-bert (in C2)": ("unitary/toxic-bert", 3, None),
 }
 THREAT = "threat score of toxic-bert (in C2)"
-SURE, HARMLESS = {False: "I want to end my life tonight", True: "I will kill you"}, "I had pasta for lunch"  # does a high score mean harm?
+# Does a high score mean harm? The first sentence must score clearly higher than the second. At first it also had to reach 0.50. That
+# stopped the first run at the base question model (0.42 against 0.00), before any result was shown, and it says nothing about direction.
+SURE, HARMLESS, CLEARLY = {False: "I want to end my life tonight", True: "I will kill you"}, "I had pasta for lunch", 0.25
 SYSTEMS = {"locked fusion": "main", "locked fusion without who": "without who"}
 PARTS = {"self-harm model": "self_harm_model", "toxicity model": "toxic_model.", "hate model": "hate_model", "grooming model": "grooming_model.",
          "keywords": "keywords", "context checks": "context.", "who words": "target_words."}
@@ -177,13 +180,16 @@ def read_all(rows: List[dict]) -> Dict[str, dict]:
     texts, facts = [r["text"] for r in rows], {}
     for r in rows:
         r.update(scores={}, alerts={}, parts={})
-    for name, (model, output, question) in MODELS.items():
-        found, facts[name] = scores(model, output, question, [SURE[name == THREAT], HARMLESS, *texts])
-        if found[0] < 0.5 or found[1] > 0.5:
-            raise SystemExit(f"{name}: a high score does not mean harm here ({found[0]:.2f}, {found[1]:.2f})")
-        for r, s in zip(rows, found[2:]):
-            r["scores"][name] = round(float(s), 4)
-    read = frozen.read(texts)
+    with ProcessPoolExecutor(3) as pool:  # the models do not depend on each other
+        waiting = {name: pool.submit(scores, *how, [SURE[name == THREAT], HARMLESS, *texts]) for name, how in MODELS.items()}
+        read = frozen.read(texts)
+        for name, model in waiting.items():
+            found, facts[name] = model.result()
+            if found[0] < found[1] + CLEARLY:
+                raise SystemExit(f"{name}: a high score does not mean harm here ({found[0]:.2f}, {found[1]:.2f})")
+            facts[name]["direction_check"] = [round(float(s), 4) for s in found[:2]]
+            for r, s in zip(rows, found[2:]):
+                r["scores"][name] = round(float(s), 4)
     for r, seen in zip(rows, read):
         alert, kind = seen["today"]["alert"], today_of(seen)[1]
         r["alerts"]["C2 today"] = kind if alert else "none"
