@@ -5,10 +5,13 @@ Loads a fine-tuned ViT checkpoint (default: config.MODEL_DIR, the screen
 fine-tune violence-vit-screen-ft-v2 from notebooks/finetune_violence.ipynb
 section 15) and classifies a single frame (PIL image) as "violent" or "safe".
 
-Checkpoints are NOT in git (≈330 MB). Download the folder from Google Drive
-(pp1_component1/checkpoints/violence-vit-screen-ft-v2/) so that config.json sits in:
+Checkpoints are NOT in git (≈330 MB). Download V2 (with the other live models) by running
+``python component1_screen_monitoring/setup_models.py`` — from the public Hugging Face repo
+j26-ds-316/violence-vit-screen-ft-v2, pinned and SHA-256 checked — so that config.json sits in:
 
     component1_screen_monitoring/models/violence-vit-screen-ft-v2/
+
+(V1, for comparisons, is only on Google Drive: pp1_component1/checkpoints/violence-vit-screen-ft-v1/.)
 
 Requires transformers<5 (the checkpoint was saved with 4.57).
 
@@ -85,7 +88,8 @@ class ViolenceDetector:
         model_dir = Path(model_dir)
         if not (model_dir / "config.json").exists():
             raise FileNotFoundError(
-                f"No model found at {model_dir} (config.json is missing). Download the "
+                f"No model found at {model_dir} (config.json is missing). For the live model run "
+                f"`python component1_screen_monitoring/setup_models.py`; otherwise download the "
                 f"'{model_dir.name}' folder from {MODEL_DOWNLOAD_HINT.format(name=model_dir.name)}/ "
                 f"(config.json, model.safetensors, preprocessor_config.json) into {model_dir}/."
             )

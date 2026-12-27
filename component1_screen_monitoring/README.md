@@ -59,24 +59,34 @@ Works on macOS, Windows and Linux with Python 3.10+; the same
 [Running on macOS](#running-on-macos) / [Running on Windows](#running-on-windows)
 for venv activation and OS notes.
 
-The fine-tuned checkpoint (~330 MB) is **not in git**. Download the folder
-`pp1_component1/checkpoints/violence-vit-screen-ft-v2/` from Google Drive so
-that `config.json` sits directly in:
+**After cloning:**
 
+```bash
+pip install -r requirements.txt
+python component1_screen_monitoring/setup_models.py
 ```
-component1_screen_monitoring/models/violence-vit-screen-ft-v2/
-```
 
-If it is missing, `run_monitor.py`, the dashboard and `detector.py` stop with a
-message saying exactly this. (For comparisons, `violence-vit-screen-ft-v1` comes
-from the same Drive folder, `checkpoints/violence-vit-screen-ft-v1/`.)
+`setup_models.py` downloads the three live models (≈ 807 MB in total) from **public**
+Hugging Face repos — no account or token needed — to the paths `config.py` expects. Each
+repo is pinned to one commit and every file to a SHA-256. A mismatch stops the script with
+a clear message, and nothing unverified is put in place. It is safe to re-run: files already
+present and correct are skipped. It prints what it downloads, where to, and the total size.
 
-It needs `transformers<5` (saved with 4.57).
+| model | Hugging Face repo (pinned commit) | goes to | licence |
+|---|---|---|---|
+| violence V2 (`violence-vit-screen-ft-v2`, ≈ 343 MB) | [`j26-ds-316/violence-vit-screen-ft-v2`](https://huggingface.co/j26-ds-316/violence-vit-screen-ft-v2) (`1077f25b`) | `models/violence-vit-screen-ft-v2/` | [Apache-2.0](https://huggingface.co/j26-ds-316/violence-vit-screen-ft-v2) — fine-tune of [`jaranohaal/vit-base-violence-detection`](https://huggingface.co/jaranohaal/vit-base-violence-detection) (Apache-2.0) |
+| adult content (≈ 343 MB) | [`Falconsai/nsfw_image_detection`](https://huggingface.co/Falconsai/nsfw_image_detection) (`96cb0d03`) | Hugging Face cache (`~/.cache/huggingface/hub`) | [Apache-2.0](https://huggingface.co/Falconsai/nsfw_image_detection) |
+| weapon / gun, RF-DETR Nano (≈ 121 MB) | [`Subh775/Threat-Detection-RFDETR`](https://huggingface.co/Subh775/Threat-Detection-RFDETR) (`745a7945`) | `models/weapon-threat-rfdetr/` | [MIT](https://huggingface.co/Subh775/Threat-Detection-RFDETR) |
 
-The adult content model (`Falconsai/nsfw_image_detection`, ~340 MB) is downloaded
-from Hugging Face into `~/.cache/huggingface/hub` the first time `--once`, `--live`
-or the dashboard runs with adult detection on, and loads from the cache after that.
-If you are offline before that first download, use `--no-adult`.
+The commits and hashes are in `config.py` (`*_REVISION`, `WEAPON_MODEL_SHA256`) and
+`setup_models.py`. The adult model is loaded at exactly its pinned commit
+(`config.ADULT_MODEL_REVISION`), so it also works offline once downloaded. If a model is
+missing, `run_monitor.py`, the dashboard and the detectors stop with a message pointing to
+`setup_models.py`. Use `--no-adult` / `--no-weapon` to run without those two.
+
+The violence checkpoint needs `transformers<5` (saved with 4.57). V1
+(`violence-vit-screen-ft-v1`, for comparisons only) is not on Hugging Face: download it from
+Google Drive, `pp1_component1/checkpoints/violence-vit-screen-ft-v1/`.
 
 ### Running on macOS
 
@@ -204,9 +214,8 @@ user's dismissal. Chosen in [`results/09_weapon_yolo/`](results/09_weapon_yolo/)
 115/208 vs 114/208, false alarms 14.7 % vs 9.3 % on the 312 safe screens — the extra ones
 are mostly violins and people in pasted RLVS frames — and unchanged on scraped pages).
 
-- **Weights** (121 MB, not in git): download once —
-  `curl -L -o models/weapon-threat-rfdetr/checkpoint_best_total.pth https://huggingface.co/Subh775/Threat-Detection-RFDETR/resolve/main/checkpoint_best_total.pth`.
-  They are SHA-256 checked (`config.WEAPON_MODEL_SHA256`) and loaded with
+- **Weights** (121 MB, not in git): downloaded by `python component1_screen_monitoring/setup_models.py`
+  (pinned commit `config.WEAPON_MODEL_REVISION`). They are SHA-256 checked (`config.WEAPON_MODEL_SHA256`) and loaded with
   `torch.load(weights_only=True)`, allowing only `argparse.Namespace`.
 - **On by default.** Turn it off with `--no-weapon` (`run_monitor.py`) or the sidebar
   toggle in the dashboard; change the threshold with `--weapon-threshold`.
@@ -448,6 +457,9 @@ All tunables live in [`src/config.py`](src/config.py) and are used everywhere
 | `ADULT_BLOCK_THRESHOLD` | `0.50` | adult content: P(nsfw) ≥ this → flagged and blocked (no blur tier) |
 | `WEAPON_GUN_THRESHOLD` | `0.70` | weapon only: gun score ≥ this → blurred, never blocked |
 | `ADULT_MODEL_ID` | `Falconsai/nsfw_image_detection` | pretrained adult content model (Hugging Face) |
+| `ADULT_MODEL_REVISION` | `96cb0d03…` | pinned commit of the adult model (loaded and downloaded at exactly this) |
+| `VIOLENCE_MODEL_REPO` / `VIOLENCE_MODEL_REVISION` | `j26-ds-316/violence-vit-screen-ft-v2` / `1077f25b…` | where `setup_models.py` gets `MODEL_DIR` |
+| `WEAPON_MODEL_REVISION` | `745a7945…` | pinned commit of the weapon weights |
 | `ADULT_DETECTION_ENABLED` | `True` | default for the adult model; `--no-adult` turns it off |
 | `MIN_HOLD_S` | `5.0` | overlay stays up at least this long after the last flagged payload |
 | `CLEAR_FRAMES` | `2` | consecutive safe frames needed before hiding |

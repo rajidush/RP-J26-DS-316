@@ -35,6 +35,9 @@ CAPTURE_INTERVAL_S: float = 2.0
 #: Fine-tuned ViT checkpoint (not in git — see the component README): the screen
 #: fine-tune (notebook section 15), chosen in results/05_model_comparison/.
 MODEL_DIR: Path = COMPONENT_ROOT / "models" / "violence-vit-screen-ft-v2"
+#: Where setup_models.py downloads MODEL_DIR from (public, Apache-2.0), pinned to one commit.
+VIOLENCE_MODEL_REPO: str = "j26-ds-316/violence-vit-screen-ft-v2"
+VIOLENCE_MODEL_REVISION: str = "1077f25b10f7fedebc5fed6adaa13ee463cdab4a"
 
 #: The TRUE pretrained model — jaranohaal/vit-base-violence-detection, converted to
 #: Hugging Face format by src/convert_pretrained.py (no fine-tuning of our own).
@@ -48,6 +51,9 @@ RLVS_FT_V1_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "violence-vit-screen-ft
 #: Falconsai/nsfw_image_detection (ViT, labels read from config.id2label; we use
 #: P("nsfw")). Downloaded to the Hugging Face cache on first use; no fine-tuning of ours.
 ADULT_MODEL_ID: str = "Falconsai/nsfw_image_detection"
+#: Pinned commit of ADULT_MODEL_ID (looked up 2026-12-25). AdultContentDetector loads exactly
+#: this revision from the Hugging Face cache; setup_models.py downloads it there.
+ADULT_MODEL_REVISION: str = "96cb0d0342c7afb80cab76ecc58b265fa44da256"
 
 #: Adult detection runs alongside the violence model unless turned off
 #: (run_monitor.py --no-adult, or the dashboard toggle).
@@ -63,6 +69,8 @@ WEAPON_MODEL_SOURCE: str = "Subh775/Threat-Detection-RFDETR"
 WEAPON_MODEL_DIR: Path = COMPONENT_ROOT / "models" / "weapon-threat-rfdetr"
 WEAPON_MODEL_FILE: str = "checkpoint_best_total.pth"
 WEAPON_MODEL_SHA256: str = "481932df97ca0e3cbe73756a11a67dde6a617c548048baf67e29a9d640ed4a81"
+#: Pinned commit of WEAPON_MODEL_SOURCE that setup_models.py downloads from.
+WEAPON_MODEL_REVISION: str = "745a79450eabddaaedb2c43e39f0af0e22917931"
 #: Model-card class id of "Gun" (the class_names list saved in the checkpoint is offset by one).
 WEAPON_GUN_CLASS_ID: int = 1
 

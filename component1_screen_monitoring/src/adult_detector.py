@@ -28,10 +28,10 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .config import ADULT_BLOCK_THRESHOLD, ADULT_MODEL_ID
+    from .config import ADULT_BLOCK_THRESHOLD, ADULT_MODEL_ID, ADULT_MODEL_REVISION
     from .detector import Detection, _pick_device
 except ImportError:
-    from config import ADULT_BLOCK_THRESHOLD, ADULT_MODEL_ID
+    from config import ADULT_BLOCK_THRESHOLD, ADULT_MODEL_ID, ADULT_MODEL_REVISION
     from detector import Detection, _pick_device
 
 #: Detection.category when the frame is flagged; also context_metadata.category.
@@ -60,8 +60,12 @@ class AdultContentDetector:
         self.model_id = str(model_id)
         self.model_version = Path(self.model_id).name     # "nsfw_image_detection", reported in payloads
         self.device = _pick_device(device)
-        self.processor = AutoImageProcessor.from_pretrained(model_id)
-        self.model = AutoModelForImageClassification.from_pretrained(model_id).to(self.device).eval()
+        # The default Hub model is loaded at its pinned commit (config.ADULT_MODEL_REVISION);
+        # a local folder or another model id is loaded as given.
+        revision = ADULT_MODEL_REVISION if self.model_id == ADULT_MODEL_ID else None
+        self.processor = AutoImageProcessor.from_pretrained(model_id, revision=revision)
+        self.model = (AutoModelForImageClassification.from_pretrained(model_id, revision=revision)
+                      .to(self.device).eval())
 
         id2label = {int(i): str(name).lower() for i, name in self.model.config.id2label.items()}
         matches = [i for i, name in id2label.items() if name == NSFW_LABEL]
