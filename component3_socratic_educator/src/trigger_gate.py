@@ -89,6 +89,16 @@ def combined_summary(detections: list[Detection], confidence: float) -> str:
     return f"; combined {len(detections)} detections: {labels} -> confidence {confidence:.2f}"
 
 
+def screen_detectors_summary(detections: list[Detection]) -> str:
+    """What a session's dialogue_summary adds for its screen detections (ticket 33): Component 1's detectors by
+    name (its context_metadata.category: violence, adult_content, weapon), once each, in arrival order. Component 1
+    sends a gun as risk_category violence, so without this the parent cannot tell a gun from a fight. A detector's
+    name, never the content."""
+    names = [d.context_metadata.get("category") for d in detections if d.source_component == SCREEN]
+    names = list(dict.fromkeys(n for n in names if n))
+    return f"; screen: {', '.join(names)}" if names else ""
+
+
 @dataclass
 class _OpenSession:
     child_id: str
@@ -132,14 +142,16 @@ class TriggerGate:
         return GateDecision("started", trigger.session_id, combined)
 
     def finish(self, session_id: str, evaluate_output: EvaluateOutput) -> None:
-        """The session this gate started is over: a combined session's record names the detections it combined
-        in dialogue_summary (the Component 4 contract is unchanged), and the record goes to the session history.
-        A detection arriving later in the merge window is recorded as merged but changes nothing."""
+        """The session this gate started is over: a combined session's record names the detections it combined,
+        and any session's names Component 1's detectors (ticket 33), in dialogue_summary (the Component 4 contract
+        is unchanged); the record goes to the session history. A detection arriving later in the merge window is
+        recorded as merged but changes nothing."""
         session = self._open[session_id]        # a KeyError: this gate did not start the session
         if len(session.detections) > 1:
             evaluate_output.dialogue_summary += combined_summary(session.detections,
                                                                  session.trigger.confidence_score)
-            evaluate_output.validate()
+        evaluate_output.dialogue_summary += screen_detectors_summary(session.detections)
+        evaluate_output.validate()
         session_history.record_finished(evaluate_output, session.child_id, received_at=self.clock())
         del self._open[session_id]
 

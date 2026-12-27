@@ -466,3 +466,38 @@ def test_the_disengagement_rule_is_the_controllers_whatever_the_assessor_says():
 def test_a_flagged_session_still_matches_the_component_4_contract():
     result, _ = _run(["hmm", "leave me alone"], confidence=0.6)
     jsonschema.validate(result.to_dict() if hasattr(result, "to_dict") else result.__dict__, COMP3_TO_COMP4)
+
+
+# --- Ticket 33: the child stops answering (the live card's inactivity limit) -----------------------
+# The responder returns None for "no reply". The session ends at once, EVALUATE runs on the replies given, and a
+# timeout counts like a refusal for ADR 0008's flag: at moderate or high risk only.
+
+def test_no_reply_to_the_opening_line_ends_the_session_at_once():
+    result, transcript = _run([None, "never asked"], confidence=0.3)
+    assert [t.state.name for t in transcript.turns] == ["INTERCEPT", "EVALUATE", "CONTRACT"]
+    assert transcript.turns[0].child_response is None
+    assert result.dialogue_turns == 1          # the line the child was asked: the contract's minimum
+    assert "no reply" in result.dialogue_summary and result.escalation_flag is False
+    assert transcript.turns[-1].system_text == REFUSAL_CLOSE
+
+
+def test_no_reply_mid_inquire_ends_it_and_at_moderate_risk_is_flagged():
+    result, transcript = _run(["hmm", None, "never asked"], confidence=0.6)
+    replies = [t.child_response for t in transcript.turns if t.state.name in ("INTERCEPT", "INQUIRE")]
+    assert replies == ["hmm", None]
+    assert result.dialogue_turns == 2
+    assert result.escalation_flag is True
+    assert result.dialogue_summary.endswith("no reply; escalated: no_reply at risk_level=moderate")
+    assert transcript.turns[-1].system_text == REFUSAL_ESCALATION_CLOSING
+    jsonschema.validate(result.to_dict(), COMP3_TO_COMP4)
+
+
+def test_no_reply_at_high_risk_keeps_the_high_risk_reason():
+    result, _ = _run(["hmm", None], confidence=0.9)
+    assert result.dialogue_summary.endswith("no reply; escalated: risk_level=high")
+
+
+def test_the_replies_given_before_the_timeout_are_assessed():
+    result, _ = _run(["I'm so scared", None], confidence=0.3)
+    assert result.emotional_state.value == "distressed"
+    assert result.dialogue_summary.endswith("escalated: emotional_state=distressed")

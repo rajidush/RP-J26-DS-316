@@ -68,6 +68,50 @@ written.
 `run_session()` runs one session without the gate and stores nothing, so tests
 and evidence runs never touch the database.
 
+## The live connection to Component 1 (ticket 33)
+
+`live_pipeline.py` connects Component 1's live monitor to Component 3, in one
+process. Component 1 runs as it does on its own (`run_monitor.py --live
+--respond`) and blurs or blocks flagged frames; it also hands each flagged
+payload to this module, through hooks that import nothing of Component 3.
+
+```bash
+python integration/live_pipeline.py                     # live screen, in-process model, band 8-10
+python integration/live_pipeline.py --age-band 11-13    # stands in for the device launcher setting
+python integration/live_pipeline.py --mock --backend offline   # no detector models, no model: try the card
+python integration/live_pipeline.py --no-adult          # other arguments go to run_monitor.py
+```
+
+- **Which payloads start a conversation** (`LiveBridge`): only the first payload
+  of each Component 1 incident (Component 1 emits one per flagged frame, and an
+  incident's frames share a `session_id`); none while a conversation is open;
+  none for `config.LIVE_COOLDOWN_SECONDS` (120) after one. Component 1 keeps
+  blurring or blocking meanwhile.
+- **The conversation** (`converse`) runs on a worker thread through the gate
+  (`handle_triggers`, as above), in a card on Component 1's overlay: "…" at once
+  while the model writes INTERCEPT, then each line with a reply box, then the
+  closing line and "Done". Every card before the closing one has an "I don't
+  want to talk" button: its label is sent as the reply, so the refusal path
+  closes kindly; pressed on "…", no question is put at all. Dismiss and Esc are
+  off while the card is up.
+- **No reply** within `config.REPLY_TIMEOUT_SECONDS` (180) ends the session as
+  `no reply`, flagged like a refusal at moderate or high risk (ADR 0008), and
+  closes the card at once. The closing card's "Done" is waited for as long.
+- **The record** goes to the session history in the shared database as
+  `device-child-01`, so Component 4's dashboard shows it.
+
+The live screen needs Component 1's models and packages (`setup_models.py`,
+`component1_screen_monitoring/requirements.txt`), which pin transformers 4.x.
+`--mock` needs neither.
+
+**Limits:** the card's rules (Dismiss off, a hide that waits, the peek) are
+tested in Component 1's `tests/test_overlay.py`; how it looks and takes typing
+is checked by hand. The "…" card has no time limit of its own: a refusal pressed
+there takes effect once the model has written INTERCEPT. Where the overlay
+cannot be hidden from screen capture (Component 1's `pause` fallback; not on
+Windows 10 2004 or later, nor macOS), its "peek" briefly withdraws the overlay,
+card included.
+
 ## Run the automated (non-interactive) version
 
 ```bash

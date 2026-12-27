@@ -282,3 +282,34 @@ def test_another_childs_detections_do_not_count(gate, clock):
     gate.receive(speech(), "another-child")
     clock.advance(minutes=1)
     assert gate.receive(speech(), CHILD).action == "waited"
+
+
+# --- Ticket 33: a screen detection's record names Component 1's detector ---------------------------
+# Component 1 sends a gun as risk_category "violence" and names its detector in context_metadata.category, which the
+# record kept nowhere: the parent could not tell a gun from a fight. The name is a detector's, never the content.
+
+def component1(category, risk_category=RiskCategory.VIOLENCE, confidence=0.7):
+    return TriggerPayload.new("component1_screen_monitoring", "image", risk_category, confidence,
+                              duration_visible_ms=2400, model_version="rfdetr", category=category)
+
+
+def test_a_screen_detections_record_names_its_detector(gate):
+    started = gate.receive(component1("weapon"), CHILD)
+    record = run_dialogue(started.trigger)
+    gate.finish(started.session_id, record)
+    assert record.dialogue_summary.endswith("; screen: weapon")
+    assert "risk_category=violence" in record.dialogue_summary
+    record.validate()
+    assert db.comp3.get_sessions_for_child(CHILD)[0]["dialogue_summary"] == record.dialogue_summary
+
+
+def test_a_combined_sessions_record_names_each_screen_detector_once(gate, clock):
+    started = gate.receive(component1("weapon"), CHILD)
+    clock.advance(seconds=2)
+    gate.receive(component1("violence"), CHILD)
+    clock.advance(seconds=2)
+    gate.receive(component1("weapon"), CHILD)
+    record = run_dialogue(started.trigger)
+    gate.finish(started.session_id, record)
+    assert record.dialogue_summary.endswith("; screen: weapon, violence")
+    assert "; combined 3 detections:" in record.dialogue_summary

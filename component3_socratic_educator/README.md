@@ -66,6 +66,7 @@ In the live pipeline every trigger reaches the gate before the controller. `Trig
 - **The combined trigger takes its source from the most severe detection** (`CATEGORY_SEVERITY`, owner 24 Dec 2026): that detection's source, content type, category and context. So it validates against that detection's own contract.
 - **A merge during the dialogue raises the session before EVALUATE** (owner, 24 Dec 2026). The gate updates the same object the controller holds, and EVALUATE reads the confidence once the child has answered. The controller itself is unchanged.
 - **Finishing a session:** `gate.finish(session_id, record)` appends the combined detections to `dialogue_summary` (labels and confidences only) and stores the record in the session history.
+- **Component 1's detectors are named** (ticket 33): `finish` also appends `; screen: <detector>` for the session's screen detections, from Component 1's `context_metadata.category` (`violence`, `adult_content`, `weapon`), once each. Component 1 sends a gun as `risk_category: violence`, so without it the parent could not tell a gun from a fight. It is a detector's name, never the content, and the contract is unchanged.
 - **Measuring the effect:** `trigger_gate.escalation_rise()` reads the session history and counts, for the report:
   - the combined sessions;
   - the risk levels raised;
@@ -166,6 +167,11 @@ and to its easier form (2 Dec, ADR 0008, the counsellor's advice; the controller
 decides it, so it is the same for every classifier arm). The reason is appended to
 `dialogue_summary`, in that order: `risk_level=high`, `emotional_state=distressed`,
 `refusal at risk_level=moderate` or `dont_know_to_both_forms at risk_level=moderate`.
+**No reply** (ticket 33): the responder returns `None` when the live card's
+inactivity limit (`REPLY_TIMEOUT_SECONDS`, 180) passes. The session ends at once,
+EVALUATE runs on the replies given, `dialogue_summary` says `no reply`, and the flag
+counts it like a refusal (`no_reply at risk_level=moderate`). The child hears the
+refusal's closing words.
 An escalated session closes with *"I'm going to let a parent know we talked about
 this, so they can support you."*, or, when the child's last reply was a refusal,
 *"That's okay, you don't have to talk right now. I'm going to let a parent know, so
@@ -173,8 +179,9 @@ they can support you."* (the child is told, as the counsellor advised on 23 Nov)
 unflagged refusal hears *"That's okay, you don't have to talk right now. I'm here if
 you want to talk later."*; otherwise *"Thanks for talking this through with me."*
 
-`dialogue_turns` counts turns that have a child reply (INTERCEPT + INQUIRE), so
-it ranges from 1 (a refusal to the opening line) to 4 with the current config. All tunables are in `src/config.py`.
+`dialogue_turns` counts the lines the child was asked (INTERCEPT + INQUIRE): one per
+reply, plus the unanswered line when the child stopped answering (ticket 33), so it
+ranges from 1 (a refusal, or no reply, to the opening line) to 4 with the current config. All tunables are in `src/config.py`.
 Every transcript turn records its dialogue state, Socratic move (and whether it was
 the easier form), age band, line source (model, template or fallback) and fallback
 reason. `FSMController(age_band=...)` or `run(..., age_band=...)` sets the band; the

@@ -287,6 +287,25 @@ def test_mock_script_demonstrates_blur_extend_hide_block():
     assert len(MOCK_SCRIPT) * 1.0 == clock.t
 
 
+def test_mock_script_hands_each_flagged_payload_on_after_the_overlay_decided():
+    clock = Clock()
+    overlay = FakeOverlay(lambda: clock.t)
+    c = ResponseController(overlay, clock=clock)
+    handed_on = []
+
+    def advance(s):
+        clock.t += s
+
+    def frame():
+        return SimpleNamespace(image=Image.new("RGB", (32, 20)),
+                               timestamp=(T0 + timedelta(seconds=clock.t)).isoformat())
+
+    play_mock(c, frame, sleep_fn=advance,
+              on_payload=lambda p: handed_on.append((p["risk_category"], len(overlay.calls))))
+    assert [category for category, _ in handed_on] == [step[0] for step in MOCK_SCRIPT if step]
+    assert handed_on[0][1] == 1                             # the blur was already on screen
+
+
 def test_mock_payloads_are_schema_valid():
     from component1_screen_monitoring.src.component1 import validate_payload
     sid = str(uuid.uuid4())

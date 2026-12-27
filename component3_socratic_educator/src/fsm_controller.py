@@ -74,15 +74,29 @@ class SessionTranscript:
 
 # A child-response provider is injected so this module never depends on
 # a live input source. In the CLI demo (integration/end_to_end_pipeline.py)
-# this is `input()`; in tests it's a canned list of strings.
-ChildResponder = Callable[[str], str]
+# this is `input()`; in tests it's a canned list of strings. None means no reply: the live card's inactivity
+# limit passed (ticket 33), and the session ends at once.
+ChildResponder = Callable[[str], Optional[str]]
+
+
+def _asked(turns: list[Turn]) -> list[Turn]:
+    """The turns whose line the child was asked to answer: INTERCEPT's and INQUIRE's."""
+    return [t for t in turns if t.state in (DialogueState.INTERCEPT, DialogueState.INQUIRE)]
+
+
+def no_reply(turns: list[Turn]) -> bool:
+    """The child stopped answering (ticket 33): a line they were asked has no reply."""
+    return any(t.child_response is None for t in _asked(turns))
 
 
 def disengagement(turns: list[Turn]) -> Optional[str]:
-    """ADR 0008: "refusal" when the child refused to talk, "dont_know_to_both_forms" when they said they don't
-    know to a move and then to its easier form (which is only asked after the first "I don't know"); else None."""
+    """ADR 0008: "refusal" when the child refused to talk, "no_reply" when they stopped answering (ticket 33,
+    counted like a refusal), "dont_know_to_both_forms" when they said they don't know to a move and then to its
+    easier form (which is only asked after the first "I don't know"); else None."""
     if any(t.child_response is not None and emotion_rules.is_refusal(t.child_response) for t in turns):
         return "refusal"
+    if no_reply(turns):
+        return "no_reply"
     if any(t.state == DialogueState.INQUIRE and t.easier and emotion_rules.is_dont_know(t.child_response or "")
            for t in turns):
         return "dont_know_to_both_forms"
@@ -127,12 +141,13 @@ class FSMController:
                 line = self.generator.generate_with_source("INTERCEPT", trigger.risk_category, repeat=repeat)
                 child_text = respond(line.text)
                 transcript.add(Turn.of(state, line, child_text, band))
-                last_child_text = child_text
-                # A refusal to the opening line skips INQUIRE: no follow-up questions.
-                state = DialogueState.EVALUATE if emotion_rules.is_refusal(child_text) else DialogueState.INQUIRE
+                last_child_text = child_text or ""
+                # A refusal to the opening line, or no reply, skips INQUIRE: no follow-up questions.
+                stop = child_text is None or emotion_rules.is_refusal(child_text)
+                state = DialogueState.EVALUATE if stop else DialogueState.INQUIRE
 
             elif state == DialogueState.INQUIRE:
-                responses = self.inquire_loop(trigger, respond, transcript, band)
+                responses = [r for r in self.inquire_loop(trigger, respond, transcript, band) if r is not None]
                 last_child_text = responses[-1] if responses else last_child_text
                 state = DialogueState.EVALUATE
 
@@ -146,11 +161,13 @@ class FSMController:
                 evaluate_output.escalation_flag = reason is not None
                 if reason:   # the schema has no reason field (ADR 0005), so the summary says why
                     evaluate_output.dialogue_summary += f"; escalated: {reason}"
-                transcript.add(Turn(state, self._closing_line(evaluate_output, last_child_text), age_band=band,
-                                    source="template"))
+                closing = self._closing_line(evaluate_output, last_child_text, no_reply(transcript.turns))
+                transcript.add(Turn(state, closing, age_band=band, source="template"))
                 state = DialogueState.DONE
 
-        evaluate_output.dialogue_turns = len([t for t in transcript.turns if t.child_response is not None])
+        # The lines the child was asked: one per reply, and the unanswered one when the child stopped answering
+        # (ticket 33), so a session with no reply still meets the contract's minimum of 1.
+        evaluate_output.dialogue_turns = len(_asked(transcript.turns))
         evaluate_output.validate()
         return evaluate_output, transcript
 
@@ -171,10 +188,13 @@ class FSMController:
             return f"{kind} at risk_level={level}"
         return None
 
-    def _closing_line(self, evaluate_output: EvaluateOutput, last_child_text: str) -> str:
+    def _closing_line(self, evaluate_output: EvaluateOutput, last_child_text: str,
+                      stopped_answering: bool) -> str:
+        """A child who stopped answering hears the refusal's words: they did not have to talk (ticket 33)."""
+        declined = stopped_answering or emotion_rules.is_refusal(last_child_text)
         if evaluate_output.escalation_flag:
-            return REFUSAL_ESCALATION_CLOSING if emotion_rules.is_refusal(last_child_text) else ESCALATION_CLOSING
-        if emotion_rules.is_refusal(last_child_text):
+            return REFUSAL_ESCALATION_CLOSING if declined else ESCALATION_CLOSING
+        if declined:
             return "That's okay, you don't have to talk right now. I'm here if you want to talk later."
         return "Thanks for talking this through with me."
 
@@ -208,6 +228,8 @@ class FSMController:
             answer = respond(line.text)
             transcript.add(Turn.of(DialogueState.INQUIRE, line, answer, age_band, move, easier))
             responses.append(answer)
+            if answer is None:          # no reply (ticket 33): the session ends at once
+                break
             if emotion_rules.is_refusal(answer) or self._states_a_plan(transcript):
                 break
             if emotion_rules.is_dont_know(answer) and not easier:
@@ -236,5 +258,6 @@ class FSMController:
             self_regulation_shown=assessment.constructed_plan,
             escalation_flag=False,  # set properly in CONTRACT state
             dialogue_turns=0,  # filled in by caller
-            dialogue_summary=f"{len(transcript.turns)} turns; risk_category={trigger.risk_category.value}",
+            dialogue_summary=(f"{len(transcript.turns)} turns; risk_category={trigger.risk_category.value}"
+                              + ("; no reply" if no_reply(transcript.turns) else "")),
         )

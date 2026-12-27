@@ -50,6 +50,16 @@ IMMEDIATE_SPEECH_CATEGORIES = frozenset({"self_harm_language", "grooming_languag
 CATEGORY_SEVERITY = ("self_harm_language", "self_harm_imagery", "grooming_language", "explicit_visual",
                      "violence", "hate_speech", "cyberbullying", "unknown_flagged")
 
+# The live connection to Component 1's monitor (ticket 33, owner 27 Dec 2026; integration/live_pipeline.py). Project
+# choices, not published values. Only the first payload of each Component 1 incident reaches the gate, and none while
+# a conversation is open.
+# After a conversation ends, no new one starts for this many seconds; Component 1 keeps blurring or blocking meanwhile.
+LIVE_COOLDOWN_SECONDS = 120
+# The live card waits this many seconds for each reply. Then the session ends as "no reply", which ADR 0008's flag
+# counts like a refusal (escalates at moderate or high risk), and the card closes. The closing card's Done is waited
+# for as long, then the card closes anyway.
+REPLY_TIMEOUT_SECONDS = 180
+
 # Local SLM: the model ID LM Studio serves (inference baseline,
 # gemma-3-1B-it-QAT-Q4_0.gguf). See src/model_client.py.
 LOCAL_MODEL_ID = "google/gemma-3-1b"

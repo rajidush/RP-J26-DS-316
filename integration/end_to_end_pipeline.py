@@ -30,7 +30,7 @@ needs to change, because everyone was built against the same schemas.
 """
 import argparse
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Optional
 
@@ -53,6 +53,8 @@ from component3_socratic_educator.src.trigger_gate import TriggerGate           
 from integration.comp3_to_comp4 import DEVICE_CHILD_ID, to_emotional_pattern_row                   # noqa: E402
 import db                                                                                          # noqa: E402
 
+_TRIGGER_FIELDS = {f.name for f in fields(TriggerPayload)}
+
 
 def cli_respond(prompt: str) -> str:
     print(f"\n[Socratic Educator]: {prompt}")
@@ -64,6 +66,13 @@ def offline_model(*_args, **_kwargs):
     raise ConnectionError("offline run: no model called")
 
 
+def as_trigger(payload: dict) -> TriggerPayload:
+    """A Component 1 or 2 payload (a dict of its contract) as Component 3's TriggerPayload. The contracts allow
+    fields beyond these; they are left out."""
+    data = {k: v for k, v in payload.items() if k in _TRIGGER_FIELDS}
+    return TriggerPayload(**{**data, "risk_category": RiskCategory(data["risk_category"])})
+
+
 def build_trigger_from(source: str, text: Optional[str] = None, age: int = 10) -> Optional[TriggerPayload]:
     """C1's simulated capture, C2's mock fixture, or -- given `text` -- C2's real engine for a
     child of `age`. None means C2 checked the text and found nothing that should wake C3."""
@@ -73,8 +82,7 @@ def build_trigger_from(source: str, text: Optional[str] = None, age: int = 10) -
         raw = comp2_analyze(text, age=age) if text is not None else comp2_analyze()
         if raw is None:
             return None
-    raw["risk_category"] = RiskCategory(raw["risk_category"])
-    return TriggerPayload(**raw)
+    return as_trigger(raw)
 
 
 @dataclass
@@ -91,16 +99,18 @@ class RecordingGenerator(GrammarConstrainedGenerator):
 
 
 def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str = DEVICE_CHILD_ID,
-                repeat: bool = False, gate: Optional[TriggerGate] = None) -> dict:
+                repeat: bool = False, gate: Optional[TriggerGate] = None, age_band: Optional[str] = None) -> dict:
     """One session through the whole chain: trigger -> FSM (constrained INTERCEPT,
     template INQUIRE) -> schema-validated record -> Component 4 input row and report.
     model_call=None uses the live model; pass offline_model for a run without one.
     `repeat` opens with the repeat line. `gate`: the gate that started this session
     (handle_triggers) adds the combined detections to the record and stores it in the
     session history. Without one nothing is stored, so tests and evidence runs never
-    touch the database."""
+    touch the database. `age_band`: the child's band (one of config.AGE_BANDS); None words every line for
+    config.DEFAULT_AGE_BAND."""
     generator = RecordingGenerator(model_call=model_call)
-    evaluate_output, transcript = FSMController(generator=generator).run(trigger, respond, repeat=repeat)
+    evaluate_output, transcript = FSMController(generator=generator, age_band=age_band).run(trigger, respond,
+                                                                                           repeat=repeat)
     if gate is not None:
         gate.finish(trigger.session_id, evaluate_output)
     record = evaluate_output.to_dict()
@@ -123,7 +133,7 @@ def run_session(trigger: TriggerPayload, respond, model_call=None, child_id: str
 
 
 def handle_triggers(triggers: list[TriggerPayload], respond, gate: TriggerGate, model_call=None,
-                    child_id: str = DEVICE_CHILD_ID) -> list[dict]:
+                    child_id: str = DEVICE_CHILD_ID, age_band: Optional[str] = None) -> list[dict]:
     """The live pipeline (ticket 28): every trigger goes to Component 3's gate, never straight to the
     controller. The gate records each one in the session history and decides: start a session now,
     wait (a first or second speech detection), or merge into another detection's session. Triggers
@@ -137,7 +147,8 @@ def handle_triggers(triggers: list[TriggerPayload], respond, gate: TriggerGate, 
         log = None
         if decision.action == "started":
             log = run_session(decision.trigger, respond, model_call=model_call, child_id=child_id,
-                              repeat=session_history.is_repeat(decision.trigger, child_id), gate=gate)
+                              repeat=session_history.is_repeat(decision.trigger, child_id), gate=gate,
+                              age_band=age_band)
         outcomes.append({"trigger": t.to_dict(), "action": decision.action, "session_id": decision.session_id,
                          "session": log})
     return outcomes
