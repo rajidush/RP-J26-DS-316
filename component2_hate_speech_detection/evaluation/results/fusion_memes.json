@@ -1,0 +1,125 @@
+{
+  "training_memes": "2000, 709 hateful",
+  "test_memes": "500, 246 hateful",
+  "without_readable_words": {
+    "training": 4,
+    "test": 1
+  },
+  "training_auroc": {
+    "words alone": 0.667,
+    "meme model alone": 0.832,
+    "today alone": 0.67,
+    "small": 0.834,
+    "all signals": 0.838,
+    "all signals, without the picture": 0.714
+  },
+  "design": "small",
+  "training_false_alerts": {
+    "C2 today": "306/1291",
+    "words": "183/1291"
+  },
+  "weights": {
+    "words": 1.607,
+    "picture": 6.41,
+    "constant": 0.015
+  },
+  "parameters": 3,
+  "levels": {
+    "words + meme model": 0.5197,
+    "meme model alone": 0.4113
+  },
+  "test": {
+    "C2 today": {
+      "auroc": 0.562,
+      "hateful_caught": "67/246",
+      "false_alerts": "48/254",
+      "hateful_against_today": {
+        "won": 0,
+        "lost": 0,
+        "p": 1.0
+      }
+    },
+    "words alone": {
+      "auroc": 0.543,
+      "hateful_caught": "32/246",
+      "false_alerts": "22/254",
+      "hateful_against_today": {
+        "won": 4,
+        "lost": 39,
+        "p": 0.0
+      }
+    },
+    "meme model alone": {
+      "auroc": 0.735,
+      "hateful_caught": "147/246",
+      "false_alerts": "68/254",
+      "hateful_against_today": {
+        "won": 99,
+        "lost": 19,
+        "p": 0.0
+      }
+    },
+    "words + meme model": {
+      "auroc": 0.724,
+      "hateful_caught": "118/246",
+      "false_alerts": "50/254",
+      "hateful_against_today": {
+        "won": 62,
+        "lost": 11,
+        "p": 0.0
+      }
+    }
+  },
+  "test_new_captions": {
+    "memes": 386,
+    "C2 today": 0.582,
+    "words alone": 0.565,
+    "meme model alone": 0.753,
+    "words + meme model": 0.748
+  },
+  "test_words_look_harmless": {
+    "meme model alone": {
+      "auroc": 0.736,
+      "hateful_caught": "98/175",
+      "false_alerts": "45/201",
+      "hateful_against_today": {
+        "won": 98,
+        "lost": 0,
+        "p": 0.0
+      }
+    },
+    "words + meme model": {
+      "auroc": 0.727,
+      "hateful_caught": "58/175",
+      "false_alerts": "23/201",
+      "hateful_against_today": {
+        "won": 58,
+        "lost": 0,
+        "p": 0.0
+      }
+    }
+  },
+  "auroc_gain": {
+    "words + meme model against words alone": [
+      0.181,
+      0.132,
+      0.231
+    ],
+    "words + meme model against meme model alone": [
+      -0.011,
+      -0.023,
+      0.001
+    ],
+    "words + meme model against C2 today": [
+      0.162,
+      0.109,
+      0.216
+    ]
+  },
+  "helps": {
+    "higher_auroc_than_words": true,
+    "catches_more_than_today": true,
+    "no_more_false_alerts_than_today": false,
+    "all": false
+  }
+}
