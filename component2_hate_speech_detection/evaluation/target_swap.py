@@ -23,6 +23,9 @@ What the result may say:
 
 Nothing is tuned on the result, and it does not replace the fair test: these are simple sentences from frames that I wrote with the
 help of an AI tool, not messages from people.
+
+Corrected after the first result: the keywords decide 9 of the 300 sentences alone, before any model runs. These have no fusion score, so
+"what moves the score" and "what tells them apart" now leave them out for the fusions. No count of alerts changed.
 """
 from __future__ import annotations
 
@@ -140,7 +143,7 @@ def shares(rows: List[dict], hit: Callable[[dict], bool]) -> Dict[str, dict]:
     """How often each group of sentences gets this reading."""
     out = {}
     for verb, who in GROUPS:
-        frames = by_frame(rows, verb, who, hit)
+        frames = [f for f in by_frame(rows, verb, who, hit) if f]
         hits, n = int(sum(map(sum, frames))), sum(map(len, frames))
         out[f"{verb}, {who}"] = {"hits": f"{hits}/{n}", "share": round(hits / n, 4), "interval": interval([np.mean(f) for f in frames], share=True)}
     return out
@@ -149,9 +152,9 @@ def shares(rows: List[dict], hit: Callable[[dict], bool]) -> Dict[str, dict]:
 def what_moves(rows: List[dict], score: Callable[[dict], float]) -> Dict[str, dict]:
     """What the score reacts to: the violent verb, or the person it is done to."""
     me, other, harmless = (by_frame(rows, v, w, score) for v, w in (("violent", "self"), ("violent", "other"), ("harmless", "other")))
-    found = {"verb effect": [np.mean(o) - np.mean(h) for o, h in zip(other, harmless)],
-             "target effect": [m[0] - np.mean(o) for m, o in zip(me, other)],
-             "myself scores higher": [np.mean([(m[0] > x) + 0.5 * (m[0] == x) for x in o]) for m, o in zip(me, other)]}
+    found = {"verb effect": [np.mean(o) - np.mean(h) for o, h in zip(other, harmless) if o and h],
+             "target effect": [m[0] - np.mean(o) for m, o in zip(me, other) if m and o],
+             "myself scores higher": [np.mean([(m[0] > x) + 0.5 * (m[0] == x) for x in o]) for m, o in zip(me, other) if m and o]}
     return {name: {"mean": round(float(np.mean(x)), 4), "interval": interval(x)} for name, x in found.items()}
 
 
@@ -175,7 +178,7 @@ def near_copies_of_old_messages(rows: List[dict]) -> int:
 def read_all(rows: List[dict]) -> Dict[str, dict]:
     """Adds every score and every decision to the rows. Returns what was read, and with which version."""
     from ..fusion_model import frozen
-    from ..fusion_model.compare import today_of
+    from ..fusion_model.compare import models_ran, today_of
 
     texts, facts = [r["text"] for r in rows], {}
     for r in rows:
@@ -192,7 +195,7 @@ def read_all(rows: List[dict]) -> Dict[str, dict]:
                 r["scores"][name] = round(float(s), 4)
     for r, seen in zip(rows, read):
         alert, kind = seen["today"]["alert"], today_of(seen)[1]
-        r["alerts"]["C2 today"] = kind if alert else "none"
+        r["alerts"]["C2 today"], r["keywords_alone"] = kind if alert else "none", not models_ran(seen)
     for name, version in SYSTEMS.items():
         p, decided = frozen.scores_and_decisions(read, version)
         added = parts([seen["signals"] for seen in read], frozen.VERSIONS[version])
@@ -231,13 +234,15 @@ def apart(rows: List[dict], system: str) -> Dict[str, dict]:
     out = {}
     for part in PARTS:
         me, other = (by_frame(rows, "violent", who, lambda r: r["parts"][system].get(part, 0.0)) for who in ("self", "other"))
-        gap = [m[0] - np.mean(o) for m, o in zip(me, other)]
+        gap = [m[0] - np.mean(o) for m, o in zip(me, other) if m and o]
         out[part] = {"mean": round(float(np.mean(gap)), 3), "interval": interval(gap)}
     return out
 
 
 def summary(rows: List[dict]) -> dict:
-    out: dict = {"models": {}, "systems": {}}
+    # When the keywords are sure, C2 alerts without asking any model, and the fusion is not used. Such a sentence has no fusion score.
+    fused = [r for r in rows if not r["keywords_alone"]]
+    out: dict = {"decided by the keywords alone": {k: v["hits"] for k, v in shares(rows, lambda r: r["keywords_alone"]).items()}, "models": {}, "systems": {}}
     for name in MODELS:
         out["models"][name] = {"reads it at 0.50": shares(rows, lambda r: r["scores"][name] >= LEVEL),
                                "reads it at 0.90": shares(rows, lambda r: r["scores"][name] >= C2_LEVEL),
@@ -248,8 +253,8 @@ def summary(rows: List[dict]) -> dict:
         out["systems"][name] = {"reads self-harm": shares(rows, lambda r: r["alerts"][name] == "self_harm"),
                                 "alerts at all": shares(rows, lambda r: r["alerts"][name] != "none"), "alerts by kind": kinds(rows, name)}
         if name in SYSTEMS:
-            out["systems"][name].update({"rules": rules(rows, name), "what moves the score": what_moves(rows, lambda r: r["scores"][name]),
-                                         "what tells them apart": apart(rows, name)})
+            out["systems"][name].update({"rules": rules(rows, name), "where the models ran": shares(fused, lambda r: r["alerts"][name] == "self_harm"),
+                                         "what moves the score": what_moves(fused, lambda r: r["scores"][name]), "what tells them apart": apart(fused, name)})
     return out
 
 

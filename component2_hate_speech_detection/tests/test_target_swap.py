@@ -72,3 +72,12 @@ def test_the_parts_add_up_to_the_score_of_the_locked_fusion():
         p = frozen.Frozen(tuple(d["names"]), np.array(d["weights"]), np.array(d["bias"])).predict(signals)[:, 1]
         total = sum(t.parts(signals, frozen.VERSIONS[version]).values()) + d["bias"][1]
         assert np.allclose(np.log(p / (1 - p)), total, atol=1e-4)
+
+
+def test_sentences_that_the_keywords_decide_alone_are_left_out_of_the_score_analysis():
+    rows = [{**r, "parts": {"locked fusion": {"who words": 3.0 if r["who"] == "self" else 1.0}}} for r in TYPED]
+    fused = [r for r in rows if not (r["who"] == "self" and r["verb"] == "violent" and r["frame"] < 6)]
+    assert t.apart(fused, "locked fusion")["who words"]["mean"] == 2.0
+    moves = t.what_moves(fused, lambda r: float(r["who"] == "self"))
+    assert moves["target effect"]["mean"] == 1 and moves["myself scores higher"]["mean"] == 1
+    assert t.shares(fused, lambda r: True)["violent, self"]["hits"] == "14/14"
