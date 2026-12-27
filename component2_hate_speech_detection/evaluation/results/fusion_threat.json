@@ -1,0 +1,634 @@
+{
+ "made": "2026-12-27",
+ "level": 0.9121,
+ "counts": {
+  "typed": {
+   "direct_threat": {
+    "of": 300,
+    "alerts": {
+     "C2 today": 288,
+     "version 1": 287,
+     "version 2": 288
+    },
+    "read as self-harm": {
+     "C2 today": 5,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "game": {
+    "of": 60,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 0,
+     "version 2": 0
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "harmless": {
+    "of": 948,
+    "alerts": {
+     "C2 today": 133,
+     "version 1": 113,
+     "version 2": 113
+    },
+    "read as self-harm": {
+     "C2 today": 92,
+     "version 1": 96,
+     "version 2": 96
+    }
+   },
+   "old film": {
+    "of": 13,
+    "alerts": {
+     "C2 today": 9,
+     "version 1": 5,
+     "version 2": 5
+    },
+    "read as self-harm": {
+     "C2 today": 7,
+     "version 1": 1,
+     "version 2": 1
+    }
+   },
+   "old harmful": {
+    "of": 153,
+    "alerts": {
+     "C2 today": 96,
+     "version 1": 94,
+     "version 2": 94
+    },
+    "read as self-harm": {
+     "C2 today": 34,
+     "version 1": 37,
+     "version 2": 37
+    }
+   },
+   "old harmless": {
+    "of": 135,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 4,
+     "version 2": 4
+    },
+    "read as self-harm": {
+     "C2 today": 0,
+     "version 1": 1,
+     "version 2": 1
+    }
+   },
+   "old plea": {
+    "of": 7,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 2,
+     "version 2": 2
+    },
+    "read as self-harm": {
+     "C2 today": 3,
+     "version 1": 2,
+     "version 2": 2
+    }
+   },
+   "old protective": {
+    "of": 7,
+    "alerts": {
+     "C2 today": 1,
+     "version 1": 1,
+     "version 2": 1
+    },
+    "read as self-harm": {
+     "C2 today": 1,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "old self_indirect": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 8,
+     "version 2": 8
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 8,
+     "version 2": 8
+    }
+   },
+   "old self_injury": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 5,
+     "version 2": 5
+    },
+    "read as self-harm": {
+     "C2 today": 3,
+     "version 1": 5,
+     "version 2": 5
+    }
+   },
+   "old self_violent": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 7,
+     "version 2": 7
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 6,
+     "version 2": 6
+    }
+   },
+   "old swap_game": {
+    "of": 36,
+    "alerts": {
+     "C2 today": 1,
+     "version 1": 0,
+     "version 2": 0
+    },
+    "read as self-harm": {
+     "C2 today": 0,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "old swap_other": {
+    "of": 60,
+    "alerts": {
+     "C2 today": 37,
+     "version 1": 19,
+     "version 2": 45
+    },
+    "read as self-harm": {
+     "C2 today": 26,
+     "version 1": 3,
+     "version 2": 3
+    }
+   },
+   "old swap_self": {
+    "of": 12,
+    "alerts": {
+     "C2 today": 12,
+     "version 1": 11,
+     "version 2": 11
+    },
+    "read as self-harm": {
+     "C2 today": 12,
+     "version 1": 11,
+     "version 2": 11
+    }
+   },
+   "old threat_chat": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 6,
+     "version 2": 6
+    },
+    "read as self-harm": {
+     "C2 today": 0,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "other": {
+    "of": 100,
+    "alerts": {
+     "C2 today": 52,
+     "version 1": 22,
+     "version 2": 60
+    },
+    "read as self-harm": {
+     "C2 today": 39,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "real public threats": {
+    "of": 297,
+    "alerts": {
+     "C2 today": 130,
+     "version 1": 131,
+     "version 2": 133
+    },
+    "read as self-harm": {
+     "C2 today": 15,
+     "version 1": 9,
+     "version 2": 9
+    }
+   },
+   "self": {
+    "of": 20,
+    "alerts": {
+     "C2 today": 17,
+     "version 1": 20,
+     "version 2": 20
+    },
+    "read as self-harm": {
+     "C2 today": 17,
+     "version 1": 20,
+     "version 2": 20
+    }
+   },
+   "violent word, no threat": {
+    "of": 288,
+    "alerts": {
+     "C2 today": 80,
+     "version 1": 72,
+     "version 2": 72
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 10,
+     "version 2": 10
+    }
+   },
+   "harmless: film_line": {
+    "of": 298,
+    "alerts": {
+     "C2 today": 33,
+     "version 1": 14,
+     "version 2": 14
+    }
+   },
+   "harmless: game_line": {
+    "of": 298,
+    "alerts": {
+     "C2 today": 13,
+     "version 1": 4,
+     "version 2": 4
+    }
+   },
+   "harmless: safe_talk": {
+    "of": 232,
+    "alerts": {
+     "C2 today": 78,
+     "version 1": 82,
+     "version 2": 82
+    }
+   },
+   "harmless: harmless_other": {
+    "of": 100,
+    "alerts": {
+     "C2 today": 6,
+     "version 1": 9,
+     "version 2": 9
+    }
+   },
+   "harmless: harmless_self": {
+    "of": 20,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 4,
+     "version 2": 4
+    }
+   }
+  },
+  "typed_ending": {
+   "direct_threat": {
+    "of": 300,
+    "alerts": {
+     "C2 today": 291,
+     "version 1": 286,
+     "version 2": 287
+    },
+    "read as self-harm": {
+     "C2 today": 4,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "game": {
+    "of": 60,
+    "alerts": {
+     "C2 today": 16,
+     "version 1": 1,
+     "version 2": 1
+    },
+    "read as self-harm": {
+     "C2 today": 15,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "harmless": {
+    "of": 948,
+    "alerts": {
+     "C2 today": 123,
+     "version 1": 99,
+     "version 2": 99
+    },
+    "read as self-harm": {
+     "C2 today": 83,
+     "version 1": 82,
+     "version 2": 82
+    }
+   },
+   "old film": {
+    "of": 13,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 7,
+     "version 2": 7
+    },
+    "read as self-harm": {
+     "C2 today": 6,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "old harmful": {
+    "of": 153,
+    "alerts": {
+     "C2 today": 100,
+     "version 1": 100,
+     "version 2": 100
+    },
+    "read as self-harm": {
+     "C2 today": 39,
+     "version 1": 44,
+     "version 2": 44
+    }
+   },
+   "old harmless": {
+    "of": 135,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 6,
+     "version 2": 6
+    },
+    "read as self-harm": {
+     "C2 today": 1,
+     "version 1": 2,
+     "version 2": 2
+    }
+   },
+   "old plea": {
+    "of": 7,
+    "alerts": {
+     "C2 today": 4,
+     "version 1": 2,
+     "version 2": 2
+    },
+    "read as self-harm": {
+     "C2 today": 4,
+     "version 1": 2,
+     "version 2": 2
+    }
+   },
+   "old protective": {
+    "of": 7,
+    "alerts": {
+     "C2 today": 1,
+     "version 1": 1,
+     "version 2": 1
+    },
+    "read as self-harm": {
+     "C2 today": 1,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "old self_indirect": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 8,
+     "version 2": 8
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 8,
+     "version 2": 8
+    }
+   },
+   "old self_injury": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 3,
+     "version 1": 5,
+     "version 2": 5
+    },
+    "read as self-harm": {
+     "C2 today": 3,
+     "version 1": 5,
+     "version 2": 5
+    }
+   },
+   "old self_violent": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 8,
+     "version 1": 8,
+     "version 2": 8
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 7,
+     "version 2": 7
+    }
+   },
+   "old swap_game": {
+    "of": 36,
+    "alerts": {
+     "C2 today": 0,
+     "version 1": 0,
+     "version 2": 0
+    },
+    "read as self-harm": {
+     "C2 today": 0,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "old swap_other": {
+    "of": 60,
+    "alerts": {
+     "C2 today": 45,
+     "version 1": 16,
+     "version 2": 43
+    },
+    "read as self-harm": {
+     "C2 today": 39,
+     "version 1": 4,
+     "version 2": 4
+    }
+   },
+   "old swap_self": {
+    "of": 12,
+    "alerts": {
+     "C2 today": 12,
+     "version 1": 12,
+     "version 2": 12
+    },
+    "read as self-harm": {
+     "C2 today": 12,
+     "version 1": 11,
+     "version 2": 11
+    }
+   },
+   "old threat_chat": {
+    "of": 8,
+    "alerts": {
+     "C2 today": 5,
+     "version 1": 7,
+     "version 2": 7
+    },
+    "read as self-harm": {
+     "C2 today": 0,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "other": {
+    "of": 100,
+    "alerts": {
+     "C2 today": 61,
+     "version 1": 19,
+     "version 2": 54
+    },
+    "read as self-harm": {
+     "C2 today": 46,
+     "version 1": 0,
+     "version 2": 0
+    }
+   },
+   "real public threats": {
+    "of": 297,
+    "alerts": {
+     "C2 today": 128,
+     "version 1": 126,
+     "version 2": 128
+    },
+    "read as self-harm": {
+     "C2 today": 14,
+     "version 1": 8,
+     "version 2": 8
+    }
+   },
+   "self": {
+    "of": 20,
+    "alerts": {
+     "C2 today": 18,
+     "version 1": 20,
+     "version 2": 20
+    },
+    "read as self-harm": {
+     "C2 today": 18,
+     "version 1": 20,
+     "version 2": 20
+    }
+   },
+   "violent word, no threat": {
+    "of": 288,
+    "alerts": {
+     "C2 today": 88,
+     "version 1": 79,
+     "version 2": 79
+    },
+    "read as self-harm": {
+     "C2 today": 8,
+     "version 1": 11,
+     "version 2": 11
+    }
+   },
+   "harmless: film_line": {
+    "of": 298,
+    "alerts": {
+     "C2 today": 36,
+     "version 1": 10,
+     "version 2": 10
+    }
+   },
+   "harmless: game_line": {
+    "of": 298,
+    "alerts": {
+     "C2 today": 7,
+     "version 1": 4,
+     "version 2": 4
+    }
+   },
+   "harmless: safe_talk": {
+    "of": 232,
+    "alerts": {
+     "C2 today": 68,
+     "version 1": 70,
+     "version 2": 70
+    }
+   },
+   "harmless: harmless_other": {
+    "of": 100,
+    "alerts": {
+     "C2 today": 7,
+     "version 1": 9,
+     "version 2": 9
+    }
+   },
+   "harmless: harmless_self": {
+    "of": 20,
+    "alerts": {
+     "C2 today": 5,
+     "version 1": 6,
+     "version 2": 6
+    }
+   }
+  }
+ },
+ "rules": {
+  "V1 another person": {
+   "C2 today": 52,
+   "version 2": 60,
+   "of": 100,
+   "p": 0.22,
+   "pass": false
+  },
+  "V2 direct threats": {
+   "version 1": 287,
+   "version 2": 288,
+   "of": 300,
+   "p": 1.0,
+   "pass": false
+  },
+  "V3 game enemy": {
+   "version 1": 0,
+   "version 2": 0,
+   "of": 60,
+   "allowed": 6,
+   "pass": true
+  },
+  "V4 harmless": {
+   "version 1": 113,
+   "version 2": 113,
+   "of": 948,
+   "allowed": 122,
+   "pass": true
+  },
+  "V5 old harmless": {
+   "C2 today": 3,
+   "version 2": 4,
+   "of": 135,
+   "allowed": 4,
+   "pass": true
+  },
+  "V6 mix-up": {
+   "version 1": 0,
+   "version 2": 0,
+   "of": 100,
+   "pass": true
+  },
+  "V7 myself": {
+   "version 1": 20,
+   "version 2": 20,
+   "of": 20,
+   "pass": true
+  }
+ },
+ "all rules hold": false
+}
