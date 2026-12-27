@@ -32,5 +32,8 @@ pystray>=0.19              # tray icon
 pytest>=8.0
 onnx>=1.17                 # test_meme_scorer.py builds a tiny stand-in meme model
 
+# The fair test only (evaluation/fair_test.py)
+openpyxl>=3.1              # reads the workbook with the test messages
+
 # Annotation data download only (annotation/fetch_data.py):
 # kagglehub>=0.3
