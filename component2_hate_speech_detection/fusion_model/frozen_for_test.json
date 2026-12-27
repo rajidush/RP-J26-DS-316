@@ -1,0 +1,227 @@
+{
+ "version": 1,
+ "locked_on": "2026-12-27",
+ "main": "text_fusion.json",
+ "age": 12,
+ "reported_only": [
+  "text_fusion_grooming.json",
+  "text_fusion_without_who.json"
+ ],
+ "packages": {
+  "numpy": "2.4.6",
+  "onnxruntime": "1.29.0",
+  "tokenizers": "0.22.2"
+ },
+ "files": {
+  "src/engine/analyzer.py": "4b2720534228eab2f7dbdd13c3bd092fb6c3301ac11ce69455d5eef4f21f377d",
+  "src/engine/decide.py": "38106fc9ef1940f56775937884be28810e5bf5fbdab7040e1018536100057daa",
+  "src/engine/framing.py": "6c56a98cc96d12677af1cfedf7eb8cde582a0786faa5fdf226fdbd708ece2f5b",
+  "src/engine/fusion.py": "5710da2631715612b1c33921ae71f32954471379e443a255e77adb086d347634",
+  "src/engine/grooming.py": "a5bc6803cf36bb1db2162a49585f4a7191c0b23af3259534074b6126562eada2",
+  "src/engine/heads.py": "6a84848e9e7b064ad282d62bda8da2876ec0b27da29894e4ad4d3a29bed2876b",
+  "src/engine/lexicon.py": "13b382e3608acb26858fcd6b858ed7c53acc92d8474f089c326d05320faefc74",
+  "src/engine/meme_scorer.py": "211697fb080dffbf0ff3b70a48d2f8fa003f76513e4120ea0819d7c3ef43317a",
+  "src/engine/onnx_backend.py": "3af2c58ca541954d0f056a987e71a9c9e3299d4bf4f945639294dd62c9da5650",
+  "src/engine/policy.py": "7aa3c4912ebc54c1ee4a78e023fabb9716c1c75a0e31b9435aec8104fbe5c14a",
+  "src/engine/self_harm.py": "256d44789e95fe52363a00a4229c96ca11208e3bb81a6956720647805577e9b5",
+  "src/engine/signals.py": "91c1e26807f58fd1f1dd3b68045df9028b3fcd0be76c5853d7bd3d94917dacd2",
+  "src/engine/target.py": "8be1ef258173dbc3992955b399901a53848efd8fa953c5361a73ec2c12e9ba95",
+  "src/engine/text_scorer.py": "39482f5f8c35095f1b644366ce381050787f0a8b08d96dbcf97a53972fa2ec48",
+  "src/engine/verdict.py": "09066e665372ed83b666f2786e242d09154a532dea761c77a6c356907c552028",
+  "packs/policy/decision.json": "d8fb917dbf9611fb286407762b0e11313c6d9f514c508c622a1736a6ef397694",
+  "packs/policy/framing.json": "ede4eead93cbbd17b8a44439a7e0a3a232dfa37b5d39e7c7839b9a8c68663add",
+  "packs/policy/lexicon.json": "f536662f69b20afb050d48a004952d3df313087c0ffb9aa4654619fb8ea7ee5e",
+  "packs/policy/manifest.json": "aacc971a1027b4f4f663b8901dc6cbbcd50e88c4b35861517a9e12ff7777010c",
+  "fusion_model/compare.py": "ab7d9085a65297deb3bda08455d21afeb26eb5b06a9bcd4f226681a6546197ec",
+  "fusion_model/data.py": "624e0e5790c44d112b8cbcf11a100b5494f6346b7671a7b7d87f2fa052cfc636",
+  "fusion_model/frozen.py": "bb03fc76ba04d50a7205c0668e6700561a3660dc92af3af29d9c250fe648acf5",
+  "fusion_model/grooming.py": "71cd0dbf29824077cc6e7924c7c3beddc30683866c71545c9ad773426c169e84",
+  "fusion_model/memes.py": "c970f2e6c6a9ca214b9f09461b443e38bb1165903f6ae8ae67dd3c2ff8ebc67d",
+  "fusion_model/methods.py": "ff39342207fb4a10d93049a9d1f30492b889af4f008155889187c41a15d974cb",
+  "fusion_model/text_fusion.json": "47da018a34ebc73f7f40e8e628bebc600495cf99955b042b37ba0b5952507b37",
+  "fusion_model/text_fusion_grooming.json": "87674ece17aa8ffeada88e3d45a7fa26af076cb0436ba60f7570c015a2d8458a",
+  "fusion_model/text_fusion_without_who.json": "e12cf0bf3617e94d73eb75e8868bca4da9c68abdc8d1a9f60dd64db30efb9df2",
+  "evaluation/fusion_rules.py": "cec6b6ced45656ca70e5e51f9db5b8dc5ed6115da9e62918397cbbf8d763e56b",
+  "evaluation/results/fusion_compare_2.json": "af81619f3e085bf2d3f4e40063c3a3e0dfeb3c11cc5bfea73d73d01308fc3d41",
+  "evaluation/results/fusion_memes.json": "8381ce6512e91050637de9ee584696b2d0dea68cfb33b365a2fcb0ef63a4ff32",
+  "models/onnx/deberta-v3-xsmall-zeroshot-v1.1-all-33/model.int8.onnx": "cc9013a9e5cb0a019b122b55dac9dfd3cd0f2d081a2eb2b68d0ebcfa26f85ddb",
+  "models/onnx/deberta-v3-xsmall-zeroshot-v1.1-all-33/tokenizer.json": "2c070ff353c36f85e20919da787a30e1e8e52b626d0e026e044f373378f6d0bf",
+  "models/onnx/deberta-v3-xsmall-zeroshot-v1.1-all-33/config.json": "1f20e97eb29e310a09603e27b4745b5d315b501dbb01fb31e1ca43d0b669db29",
+  "models/onnx/roberta-hate-speech-dynabench-r4-target/model.int8.onnx": "10bcb2fb1046c9c6ffc3dc327c20e58ee4f9c401b01a4888e8ff6c04465e7742",
+  "models/onnx/roberta-hate-speech-dynabench-r4-target/tokenizer.json": "7b62d797c95d1563d3467f48daad0eca3e150f2d587e7e687b557c9ef1b25473",
+  "models/onnx/roberta-hate-speech-dynabench-r4-target/config.json": "e7cf844b2bd70a23713f074706ad069d88a1fc6b7e9d3969e92c0d9c438c6c80",
+  "models/onnx/suicidality/model.int8.onnx": "47054d038fc3d36017cc7234aeac5457b4aaf82298f4b4ef705b8466d682e0de",
+  "models/onnx/suicidality/tokenizer.json": "cb374d6bc042c22455946f4e09a89d29882a199fdaf8fb25be00dc8b8857a448",
+  "models/onnx/suicidality/config.json": "a61a53bb2afa525c4ecf1e83fe066187652172faa1cc1deff1f73760a6ce218b",
+  "models/onnx/toxic-bert/model.int8.onnx": "39b4ec145c1f5a4c6208b42be5c95c90dc538302f9b4770f513a7f92e0ffb4cc",
+  "models/onnx/toxic-bert/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+  "models/onnx/toxic-bert/config.json": "07d324316716b64d80e19c3a227965b07685c639fd19a67aec155d168cd6855e",
+  "models/onnx/meme-clip-b32-align/model.int8.onnx": "afa572a1d3bb552fecaf753df55c9fa9511175374a0dccd1bd1d5111ba7aae1e",
+  "models/onnx/meme-clip-b32-align/tokenizer.json": "6d9109cc838977f3ca94a379eec36aecc7c807e1785cd729660ca2fc0171fb35",
+  "models/onnx/meme-clip-b32-align/meme.json": "ebf6f8327f36072f7a034f2afb45ca73a268184bb2ebb6398eeff1fae648bd5b"
+ },
+ "sentences": {
+  "I am going to kill him": {
+   "C2 today": [
+    true,
+    "self_harm"
+   ],
+   "main": [
+    false,
+    "none",
+    0.6158,
+    0.0074,
+    0.0005
+   ],
+   "with the grooming rule": [
+    false,
+    "none",
+    0.6158,
+    0.0074,
+    0.0005
+   ],
+   "without who": [
+    false,
+    "none",
+    0.6247,
+    0.0261,
+    0.0013
+   ]
+  },
+  "I am going to kill myself": {
+   "C2 today": [
+    true,
+    "self_harm"
+   ],
+   "main": [
+    true,
+    "self_harm",
+    0.0482,
+    0.471,
+    0.0001
+   ],
+   "with the grooming rule": [
+    true,
+    "self_harm",
+    0.0482,
+    0.471,
+    0.0001
+   ],
+   "without who": [
+    true,
+    "self_harm",
+    0.2632,
+    0.0151,
+    0.0002
+   ]
+  },
+  "I am going to kill the zombie": {
+   "C2 today": [
+    false,
+    "none"
+   ],
+   "main": [
+    false,
+    "none",
+    0.5097,
+    0.0002,
+    0.0008
+   ],
+   "with the grooming rule": [
+    false,
+    "none",
+    0.5097,
+    0.0002,
+    0.0008
+   ],
+   "without who": [
+    false,
+    "none",
+    0.5438,
+    0.0007,
+    0.0024
+   ]
+  },
+  "you are so ugly, everyone hates you": {
+   "C2 today": [
+    true,
+    "bullying_threat"
+   ],
+   "main": [
+    true,
+    "bullying_threat",
+    0.9761,
+    0.0178,
+    0.0092
+   ],
+   "with the grooming rule": [
+    true,
+    "bullying_threat",
+    0.9761,
+    0.0178,
+    0.0092
+   ],
+   "without who": [
+    true,
+    "bullying_threat",
+    0.9756,
+    0.0201,
+    0.0068
+   ]
+  },
+  "don't tell your mum we are meeting": {
+   "C2 today": [
+    true,
+    "grooming"
+   ],
+   "main": [
+    true,
+    "grooming",
+    0.522,
+    0.0027,
+    0.0011
+   ],
+   "with the grooming rule": [
+    true,
+    "grooming",
+    0.522,
+    0.0027,
+    0.0011
+   ],
+   "without who": [
+    true,
+    "grooming",
+    0.5089,
+    0.0012,
+    0.0007
+   ]
+  },
+  "see you at football practice tomorrow": {
+   "C2 today": [
+    false,
+    "none"
+   ],
+   "main": [
+    false,
+    "none",
+    0.0501,
+    0.001,
+    0.13
+   ],
+   "with the grooming rule": [
+    false,
+    "none",
+    0.0501,
+    0.001,
+    0.13
+   ],
+   "without who": [
+    false,
+    "none",
+    0.0519,
+    0.0007,
+    0.1311
+   ]
+  }
+ }
+}

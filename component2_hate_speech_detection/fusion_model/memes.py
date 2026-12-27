@@ -259,18 +259,18 @@ def load_memes() -> Dict[str, List[dict]]:
             for name, rows in parts.items()}
 
 
-def freeze() -> None:
-    """Writes the text fusion of the second round as plain numbers, if it gives exactly the scores of that round."""
+def freeze(method: str = WORDS, path: Path = TEXT_FUSION) -> None:
+    """Writes a text fusion of the second round as plain numbers, if it gives exactly the scores of that round."""
     rows = load_rows()
-    kind, names, _ = LEARNED[WORDS]
+    kind, names, _ = LEARNED[method]
     model = kind(names).fit(as_data([r for r in rows if r["split"] == "train" and models_ran(r)])).frozen()
-    levels = json.loads(RESULTS.read_text(encoding="utf-8"))["methods"][WORDS]["levels"]
-    now, then = model.predict([r["signals"] for r in rows if r["split"] == "check"]), np.load(SCORES)[f"check {WORDS}"]
+    levels = json.loads(RESULTS.read_text(encoding="utf-8"))["methods"][method]["levels"]
+    now, then = model.predict([r["signals"] for r in rows if r["split"] == "check"]), np.load(SCORES)[f"check {method}"]
     limits = np.array([levels[h] for h in HARMS])
     gap, flips = np.abs(now - then).max(), int(((now >= limits) != (then >= limits)).sum())
     if gap > 1e-6 or flips:  # the fitted model rounds to 32 bits
         raise SystemExit(f"not the model of the second round: gap {gap:.1e}, {flips} alerts differ. Run it without a limit on threads")
-    TEXT_FUSION.write_text(json.dumps({"method": WORDS, "result": RESULTS.name, "harms": HARMS, "levels": limits.tolist(),
+    path.write_text(json.dumps({"method": method, "result": RESULTS.name, "harms": HARMS, "levels": limits.tolist(),
                                        "names": names, "bias": model.bias.tolist(), "weights": model.weights.tolist()}, indent=1) + "\n",
                            encoding="utf-8")
     print(f"{model.parameters} numbers written, largest difference {gap:.1e}, no alert differs")
