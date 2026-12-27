@@ -114,9 +114,16 @@ class Analyzer:
 
     def signals(self, obs: Observation) -> List[Dict[str, Optional[float]]]:
         """Every signal C2 has for each span, for training the learned fusion. Changes no decision."""
+        target = self.scorer.target
         with self._lock:
-            return [read_signals(self._score(s.text), s.source, s.read_confidence, obs.vision)
-                    for s in obs.spans if (s.text or "").strip()]
+            records = []
+            for s in obs.spans:
+                if not (s.text or "").strip():
+                    continue
+                detail = self._score(s.text)
+                records.append(read_signals(detail, s.source, s.read_confidence, obs.vision,
+                                            target.model(s.text, detail), target.words(s.text)))
+            return records
 
     def analyze_text(self, text: str, age: int, *, source: str = "typed", app: Optional[dict] = None) -> Verdict:
         span_source = {"typed": "typed", "screen": "ocr", "audio": "asr"}.get(source, source)

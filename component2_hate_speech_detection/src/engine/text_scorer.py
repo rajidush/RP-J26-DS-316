@@ -47,6 +47,7 @@ from .heads import DEFAULT_HEADS, TextHead, ZeroShotHead
 from .lexicon import Lexicon
 from .policy import Policy, default_policy
 from .self_harm import SelfHarmGate
+from .target import TargetReader
 
 Reading = Tuple[float, Optional[str], Dict[str, float]]
 
@@ -144,6 +145,7 @@ class TextScorer:
                 self.grooming_head = grooming_head
             elif heads is None:
                 self.grooming_head = ZeroShotHead(self.grooming_gate.model_id, self.grooming_gate.hypotheses)
+        self.target = TargetReader(self.lexicon, self.grooming_head)
         workers = len(self.heads) + sum(h is not None for h in (self.self_harm_head, self.grooming_head))
         self._pool = ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix="c2-head")
 

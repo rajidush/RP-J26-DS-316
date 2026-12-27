@@ -207,26 +207,33 @@ class ZeroShotHead(TextHead):
         self.hypotheses = dict(hypotheses)
 
     def read(self, text: str) -> Tuple[Optional[float], Optional[str], Dict[str, float]]:
-        if not (text or "").strip() or not self._ensure_loaded():
+        per = self.ask(text, self.hypotheses)
+        if not per:
             return None, None, {}
-        names = list(self.hypotheses)
+        best = max(per, key=per.get)
+        return per[best], best, per
+
+    def ask(self, text: str, hypotheses: Dict[str, str]) -> Dict[str, float]:
+        """Each hypothesis's probability from the one loaded model; {} when it could not be read."""
+        if not (text or "").strip() or not self._ensure_loaded():
+            return {}
+        names = list(hypotheses)
         chunks = windows(text)
         firsts = [c for c in chunks for _ in names]
-        seconds = [self.hypotheses[n] for _ in chunks for n in names]
+        seconds = [hypotheses[n] for _ in chunks for n in names]
         try:
             rows = self._backend(firsts, seconds)  # type: ignore[misc]
         except Exception as exc:
             self.last_error = f"{type(exc).__name__}: {exc}"[:200]
-            return None, None, {}
+            return {}
         per: Dict[str, float] = {}
         for i, row in enumerate(rows):
             entail = next((float(r["score"]) for r in row if normalize_label(r.get("label")) == "entailment"), None)
             if entail is None:
-                return None, None, {}  # not an NLI vocabulary: never guess
+                return {}  # not an NLI vocabulary: never guess
             name = names[i % len(names)]
             per[name] = round(max(per.get(name, 0.0), entail), 4)
-        best = max(per, key=per.get)
-        return per[best], best, per
+        return per
 
 
 def make_backend(model_id: str, kind: str = "auto") -> Backend:
