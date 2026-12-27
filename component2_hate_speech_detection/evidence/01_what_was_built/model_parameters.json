@@ -1,0 +1,55 @@
+{
+  "deberta-v3-xsmall-zeroshot-v1.1-all-33": {
+    "parameters": 70830722,
+    "outputs": [
+      "entailment",
+      "not_entailment"
+    ],
+    "shipped_int8_mb": 130.7
+  },
+  "meme-clip-b32-align": {
+    "parameters": 155477761,
+    "outputs": [
+      "hateful (one score)"
+    ],
+    "shipped_int8_mb": 351.1
+  },
+  "roberta-hate-speech-dynabench-r4-target": {
+    "parameters": 124647170,
+    "outputs": [
+      "nothate",
+      "hate"
+    ],
+    "shipped_int8_mb": 364.2
+  },
+  "suicidality": {
+    "parameters": 109483778,
+    "outputs": [
+      "LABEL_0",
+      "LABEL_1"
+    ],
+    "shipped_int8_mb": 349.8
+  },
+  "toxic-bert": {
+    "parameters": 109486854,
+    "outputs": [
+      "toxic",
+      "severe_toxic",
+      "obscene",
+      "threat",
+      "insult",
+      "identity_hate"
+    ],
+    "shipped_int8_mb": 173.7
+  },
+  "PP-OCRv6_det_tiny": {
+    "parameters": 428468,
+    "outputs": null,
+    "shipped_mb": 1.7
+  },
+  "PP-OCRv6_rec_tiny": {
+    "parameters": 1104524,
+    "outputs": null,
+    "shipped_mb": 4.3
+  }
+}

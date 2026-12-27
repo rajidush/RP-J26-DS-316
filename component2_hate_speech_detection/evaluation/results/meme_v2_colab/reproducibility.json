@@ -1,0 +1,65 @@
+{
+  "rule": "every recipe x view ensemble AUROC within 0.01 of Thunder, same verdict",
+  "thunder": {
+    "date": "2026-10-22",
+    "hardware": "NVIDIA L40",
+    "seconds": 263.9
+  },
+  "colab": {
+    "date": "2026-10-23",
+    "hardware": "Tesla T4",
+    "seconds": 143.6
+  },
+  "rows": [
+    {
+      "recipe": "v1_recipe",
+      "test view": "Clean caption",
+      "Thunder L40": "0.7620",
+      "Colab Tesla T4": "0.7620",
+      "difference": "+0.0000",
+      "within \u00b10.01": "yes"
+    },
+    {
+      "recipe": "v1_recipe",
+      "test view": "C2's OCR caption",
+      "Thunder L40": "0.7459",
+      "Colab Tesla T4": "0.7460",
+      "difference": "+0.0001",
+      "within \u00b10.01": "yes"
+    },
+    {
+      "recipe": "v1_recipe",
+      "test view": "Cut from a screenshot",
+      "Thunder L40": "0.7306",
+      "Colab Tesla T4": "0.7306",
+      "difference": "+0.0000",
+      "within \u00b10.01": "yes"
+    },
+    {
+      "recipe": "v2_views",
+      "test view": "Clean caption",
+      "Thunder L40": "0.7528",
+      "Colab Tesla T4": "0.7527",
+      "difference": "-0.0001",
+      "within \u00b10.01": "yes"
+    },
+    {
+      "recipe": "v2_views",
+      "test view": "C2's OCR caption",
+      "Thunder L40": "0.7437",
+      "Colab Tesla T4": "0.7436",
+      "difference": "-0.0001",
+      "within \u00b10.01": "yes"
+    },
+    {
+      "recipe": "v2_views",
+      "test view": "Cut from a screenshot",
+      "Thunder L40": "0.7363",
+      "Colab Tesla T4": "0.7363",
+      "difference": "+0.0000",
+      "within \u00b10.01": "yes"
+    }
+  ],
+  "same_verdict": true,
+  "reproduced": true
+}
