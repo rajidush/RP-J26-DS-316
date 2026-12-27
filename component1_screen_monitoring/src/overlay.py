@@ -36,7 +36,7 @@ import sys
 import threading
 import time
 import tkinter as tk
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 from PIL import Image, ImageFilter, ImageTk
 
@@ -91,6 +91,9 @@ POLL_INTERVAL_MS: int = 50
 BLOCK_BG = "#111111"
 TEXT_FG = "#ffffff"
 WINDOW_TITLE = "Component 1 — Response Overlay"
+#: The card another component can show over the overlay (show_card; Component 3's conversation, ticket 33).
+CARD_BG = "#ffffff"
+CARD_FG = "#111111"
 
 log = logging.getLogger(__name__)
 
@@ -125,6 +128,9 @@ class ResponseOverlay:
         self._want_exclusion = exclude_from_capture
         self.capture_excluded = False               # True once capture exclusion is active
         self.exclusion_checked = False              # True after the first attempt (first show)
+        self._card: tk.Frame | None = None          # the card over the overlay (Tk thread only)
+        self._card_up = False
+        self._hide_pending = False                  # hide() came while a card was up
 
         self.root = tk.Tk()
         self.root.withdraw()                         # start hidden
@@ -174,6 +180,31 @@ class ResponseOverlay:
         """Request the overlay close and run() return. Safe from any thread."""
         self._commands.put(("stop", None))
 
+    def show_card(self, text: str, on_send: Callable[[str], None] | None = None,
+                  actions: Sequence[tuple[str, Callable[[], None]]] = ()) -> None:
+        """
+        Show a card over the overlay: *text*, a reply box when *on_send* is given
+        (Enter or Send calls ``on_send(reply)`` on the Tk thread; a blank reply is
+        not sent), and one button per ``(label, callback)`` in *actions*. A new
+        card replaces the last; any button pressed disables the card until the
+        next one. integration/live_pipeline.py shows Component 3's conversation
+        this way (ticket 33); this module imports nothing of Component 3.
+
+        While a card is up, Dismiss and Esc are off, and hide() waits for
+        hide_card(). If the overlay is hidden, it is shown as a plain panel behind
+        the card; during a hide_and_wait() peek, the card waits for restore().
+        Safe from any thread.
+        """
+        self._commands.put(("card", (text, on_send, tuple(actions))))
+
+    def hide_card(self) -> None:
+        """Close the card; a hide() requested meanwhile happens now. Safe from any thread."""
+        self._commands.put(("hide_card", None))
+
+    @property
+    def card_visible(self) -> bool:
+        return self._card_up
+
     def hide_and_wait(self, timeout: float = 2.0, settle_s: float = 0.12) -> bool:
         """
         Fallback "peek": withdraw the window WITHOUT forgetting its mode, and block
@@ -197,7 +228,7 @@ class ResponseOverlay:
 
     @property
     def mode(self) -> str | None:
-        """``"blur"``, ``"block"`` or ``None`` (hidden)."""
+        """``"blur"``, ``"block"``, ``"card"`` (a card's plain panel) or ``None`` (hidden)."""
         return self._mode
 
     def run(self) -> None:
@@ -218,12 +249,20 @@ class ResponseOverlay:
                 blurred, caption, on_visible = arg
                 self._photo = ImageTk.PhotoImage(blurred, master=self.root)
                 self._label.configure(image=self._photo, text=caption)
+                self._hide_pending = False
                 self._present("blur", on_visible)
             elif cmd == "block":
                 message, on_visible = arg
                 self._photo = None
                 self._label.configure(image="", text=message)
+                self._hide_pending = False
                 self._present("block", on_visible)
+            elif cmd == "card":
+                self._show_card(*arg)
+            elif cmd == "hide_card" and self._card_up:
+                self._close_card()
+            elif cmd == "hide" and self._card_up:
+                self._hide_pending = True              # the card stays; hidden when it closes
             elif cmd == "hide" and (self._visible or self._peeking):
                 self.root.withdraw()
                 self._visible = self._peeking = False
@@ -260,9 +299,73 @@ class ResponseOverlay:
         if on_visible is not None:
             on_visible(time.time())
 
+    def _show_card(self, text: str, on_send: Callable[[str], None] | None,
+                   actions: tuple[tuple[str, Callable[[], None]], ...]) -> None:
+        """Tk thread: build the card (replacing any other) and show it over the overlay."""
+        self._card_up = True
+        self.dismiss_button.place_forget()
+        if not self._visible and not self._peeking:  # mid-peek, restore() brings the overlay back with the card
+            if self._mode is None:                   # nothing on screen: a plain panel behind the card
+                self._photo = None
+                self._label.configure(image="", text="")
+            self._present(self._mode or "card")
+        if self._card is not None:
+            self._card.destroy()
+        card = tk.Frame(self.root, bg=CARD_BG, padx=32, pady=24)
+        tk.Label(card, text=text, bg=CARD_BG, fg=CARD_FG, font=("Helvetica", 22), wraplength=720,
+                 justify="left").pack(anchor="w", fill="x")
+        inputs: list[tk.Widget] = []
+
+        def press(callback: Callable[..., None], *args: Any) -> None:
+            for widget in inputs:
+                widget.configure(state="disabled")
+            callback(*args)
+
+        row = tk.Frame(card, bg=CARD_BG)
+        entry = None
+        if on_send is not None:
+            entry = tk.Entry(card, font=("Helvetica", 20), width=40)
+            entry.pack(fill="x", pady=(18, 8))
+
+            def send(_event: Any = None) -> None:
+                reply = entry.get().strip()
+                if reply and str(entry.cget("state")) != "disabled":
+                    press(on_send, reply)
+
+            entry.bind("<Return>", send)
+            inputs.append(entry)
+            send_button = tk.Button(row, text="Send", font=("Helvetica", 16), padx=14, pady=4, command=send)
+            send_button.pack(side="right", padx=(8, 0))
+            inputs.append(send_button)
+        for label, callback in actions:
+            button = tk.Button(row, text=label, font=("Helvetica", 16), padx=14, pady=4,
+                               command=lambda c=callback: press(c))
+            button.pack(side="right", padx=(8, 0))
+            inputs.append(button)
+        row.pack(anchor="e", pady=(10, 0))
+        card.place(relx=0.5, rely=0.45, anchor="center")
+        card.lift()
+        self._card = card
+        self.root.focus_force()
+        if entry is not None:
+            entry.focus_set()
+
+    def _close_card(self) -> None:
+        """Tk thread: remove the card, bring Dismiss back, and apply a hide() that waited for it."""
+        if self._card is not None:
+            self._card.destroy()
+            self._card = None
+        self._card_up = False
+        self.dismiss_button.place(relx=0.5, rely=0.88, anchor="center")
+        if self._hide_pending or self._mode == "card":
+            self.root.withdraw()
+            self._visible = self._peeking = False
+            self._mode = None
+        self._hide_pending = False
+
     def _dismiss(self) -> None:
-        """Dismiss button / Esc (Tk thread): hide now, then tell the controller."""
-        if not self._visible:
+        """Dismiss button / Esc (Tk thread): hide now, then tell the controller. Off while a card is up."""
+        if not self._visible or self._card_up:
             return
         self.root.withdraw()
         self._visible, self._mode = False, None

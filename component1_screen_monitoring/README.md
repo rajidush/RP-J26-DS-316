@@ -355,6 +355,18 @@ python src/run_monitor.py --mock --respond auto --max-iterations 3
 (what is detected): the overlay path uses the same model and region strategy as
 plain `--live`.
 
+**Hooks for a downstream component** (ticket 33): `run_monitor.main(argv,
+on_payload=..., on_overlay=..., stay_open=...)` passes them to
+`run_with_overlay`, with `--respond`. `on_payload(payload)` gets each flagged
+frame's payload as sent downstream, after the overlay decided; `on_overlay(overlay)`
+gets the overlay, whose `show_card(text, on_send, actions)` / `hide_card()` put a
+card over it (Dismiss and Esc are off, and a hide waits, while a card is up; a
+card shown during a peek waits for the restore); `stay_open()` keeps the overlay
+up after the script or loop ends. `play_mock(..., on_payload=...)` hands on the
+mock script's payloads the same way. Component 1
+imports nothing of the caller. `integration/live_pipeline.py` uses them to run
+Component 3's conversation on the overlay. Without hooks nothing changes.
+
 **Decision rules** (`src/response_policy.py`, thresholds in `config.py`); every
 payload is validated against the schema first — invalid payloads are logged and ignored:
 

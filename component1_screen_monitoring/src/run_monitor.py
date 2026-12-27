@@ -63,6 +63,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -181,8 +182,18 @@ def _mock_frame_fn():
                             frame_reference="mock")
 
 
-def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=None) -> None:
-    """Function 2: overlay on the main thread, live loop / mock script in a worker."""
+def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=None,
+                     on_payload: Callable[[dict], None] | None = None,
+                     on_overlay: Callable[[Any], None] | None = None,
+                     stay_open: Callable[[], bool] | None = None) -> None:
+    """Function 2: overlay on the main thread, live loop / mock script in a worker.
+
+    Hooks for a downstream component (integration/live_pipeline.py connects Component 3 this way); Component 1
+    imports nothing of theirs:
+      on_overlay(overlay)  once the overlay exists, e.g. to show a card on it (overlay.show_card / hide_card);
+      on_payload(payload)  each flagged frame's payload as sent downstream, after the overlay decided;
+      stay_open()          while True, the overlay stays up after the mock script or the loop ends.
+    """
     from component1_screen_monitoring.src.overlay import ResponseOverlay
     from component1_screen_monitoring.src.capture import capture_frame
     from component1_screen_monitoring.src.response import (MOCK_SCRIPT, CaptureGate, E2ELatencyLog,
@@ -191,23 +202,36 @@ def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=N
     latency = E2ELatencyLog(source="mock" if args.mock else "live",
                             strategy=None if args.mock else args.strategy)
     overlay = ResponseOverlay()
+    if on_overlay is not None:
+        on_overlay(overlay)
     controller = ResponseController(overlay, override=args.respond, latency=latency)
     overlay.on_dismiss = controller.on_dismiss
     gate = CaptureGate(controller, overlay)       # pass-through where capture exclusion works
     stop = threading.Event()
+
+    def send_on(payload, print_it=True):
+        sent = validate_payload(controller.sent_payload(payload))
+        if print_it:
+            _print_payload(sent)
+        if on_payload is not None:
+            try:
+                on_payload(sent)
+            except Exception:
+                log.exception("on_payload hook failed")
 
     def on_result(frame, detection, payload):
         # Overlay decides first; the payload sent on carries the score that
         # triggered the action on screen (controller.sent_payload).
         gate.on_result(frame, detection, payload)
         if payload is not None:
-            _print_payload(validate_payload(controller.sent_payload(payload)))
+            send_on(payload)
 
     def worker():
         try:
             if args.mock:
                 script = MOCK_SCRIPT[:args.max_iterations] if args.max_iterations else MOCK_SCRIPT
-                play_mock(controller, _mock_frame_fn(), script=script, should_stop=stop.is_set)
+                play_mock(controller, _mock_frame_fn(), script=script, should_stop=stop.is_set,
+                          on_payload=None if on_payload is None else (lambda p: send_on(p, print_it=False)))
             else:
                 run_monitoring_loop(detector, interval=args.interval,
                                     max_iterations=args.max_iterations,
@@ -220,6 +244,8 @@ def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=N
         except Exception:
             log.exception("worker failed")
         finally:
+            while stay_open is not None and stay_open() and not stop.is_set():
+                time.sleep(0.2)
             overlay.stop()
 
     def _stop(*_):
@@ -244,7 +270,10 @@ def run_with_overlay(args, detector=None, adult_detector=None, weapon_detector=N
                                f"{latency.path.relative_to(COMPONENT_ROOT.parent)}" if saved else ""))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None, on_payload: Callable[[dict], None] | None = None,
+         on_overlay: Callable[[Any], None] | None = None, stay_open: Callable[[], bool] | None = None) -> None:
+    """*argv*: the command line (default sys.argv). The hooks are run_with_overlay's, for --respond with --live or
+    --mock (integration/live_pipeline.py)."""
     ap = argparse.ArgumentParser(description="Component 1 screen monitoring runner")
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--mock", action="store_true", help="emit the mock payload (no model, no capture)")
@@ -282,7 +311,12 @@ def main() -> None:
     ap.add_argument("--weapon-threshold", type=float, default=WEAPON_GUN_THRESHOLD,
                     help=f"flag (blur) when the RF-DETR gun score >= this (default: {WEAPON_GUN_THRESHOLD})")
     ap.add_argument("-v", "--verbose", action="store_true", help="DEBUG logging")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
+    # Only the hooks given, so a run without them calls run_with_overlay as before.
+    hooks = {k: v for k, v in (("on_payload", on_payload), ("on_overlay", on_overlay), ("stay_open", stay_open))
+             if v is not None}
+    if hooks and not args.respond:
+        ap.error("the payload and overlay hooks work with --respond")
     if args.respond and not (args.live or args.mock):
         ap.error("--respond works with --live or --mock")
     custom_strategy = args.strategy is not None
@@ -299,7 +333,7 @@ def main() -> None:
 
     if args.mock:
         if args.respond:
-            run_with_overlay(args)
+            run_with_overlay(args, **hooks)
         else:
             _print_payload(validate_payload(simulate_screen_capture()))
         return
@@ -367,7 +401,7 @@ def main() -> None:
         else:
             _print_payload(payload)
     elif args.respond:
-        run_with_overlay(args, detector, adult_detector, weapon_detector)
+        run_with_overlay(args, detector, adult_detector, weapon_detector, **hooks)
     else:
         run_monitoring_loop(detector, interval=args.interval, max_iterations=args.max_iterations,
                             on_payload=_print_payload, strategy=args.strategy,

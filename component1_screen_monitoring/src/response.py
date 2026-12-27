@@ -401,8 +401,10 @@ def mock_payload(category: str, confidence: float, session_id: str,
 def play_mock(controller: ResponseController, frame_fn: Callable[[], Any],
               script=MOCK_SCRIPT, step_s: float = 1.0,
               sleep_fn: Callable[[float], None] = time.sleep,
-              should_stop: Callable[[], bool] = lambda: False) -> None:
-    """Feed *script* through *controller* exactly like the live loop would."""
+              should_stop: Callable[[], bool] = lambda: False,
+              on_payload: Callable[[dict], None] | None = None) -> None:
+    """Feed *script* through *controller* exactly like the live loop would.
+    *on_payload(payload)*, if given, gets each flagged step's payload after the overlay decided."""
     session = None
     for i, step in enumerate(script):
         if should_stop():
@@ -415,6 +417,9 @@ def play_mock(controller: ResponseController, frame_fn: Callable[[], Any],
         else:
             session = session or str(uuid.uuid4())
             category, conf = step
-            action = controller.on_payload(mock_payload(category, conf, session, frame.timestamp), frame)
+            payload = mock_payload(category, conf, session, frame.timestamp)
+            action = controller.on_payload(payload, frame)
             log.info("[mock %2d] %s %.2f → %s", i, category, conf, action or "suppressed")
+            if on_payload is not None:
+                on_payload(payload)
         sleep_fn(step_s)

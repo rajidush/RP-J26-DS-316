@@ -1,4 +1,6 @@
 import sys
+import threading
+import time
 import tkinter as tk
 from pathlib import Path
 
@@ -115,3 +117,60 @@ def test_dismiss_when_hidden_does_nothing(overlay):
     overlay.on_dismiss = lambda: calls.append(1)
     overlay._dismiss()
     assert calls == []
+
+
+# ---------------------------------------------------------------------------
+# The card another component shows over the overlay (ticket 33)
+# ---------------------------------------------------------------------------
+
+def test_a_card_over_a_hidden_overlay_shows_a_plain_panel_that_closes_with_it(overlay):
+    overlay.show_card("What were you doing just before?", on_send=lambda _reply: None)
+    _apply(overlay)
+    assert overlay.is_visible and overlay.card_visible and overlay.mode == "card"
+    assert not overlay.dismiss_button.winfo_ismapped()
+    overlay.hide_card()
+    _apply(overlay)
+    assert not overlay.card_visible and not overlay.is_visible and overlay.mode is None
+    assert overlay.root.state() == "withdrawn"
+
+
+def test_dismiss_and_esc_do_nothing_while_a_card_is_up(overlay):
+    calls = []
+    overlay.on_dismiss = lambda: calls.append(1)
+    overlay.show_block("x")
+    overlay.show_card("line")
+    _apply(overlay)
+    overlay._dismiss()                                         # what the Dismiss button and Esc call
+    overlay.root.update()
+    assert calls == [] and overlay.is_visible and overlay.card_visible
+    overlay.hide_card()
+    _apply(overlay)
+    assert overlay.mode == "block" and overlay.dismiss_button.winfo_ismapped()   # back as it was
+
+
+def test_a_hide_while_a_card_is_up_waits_for_the_card_to_close(overlay):
+    overlay.show_block("x")
+    overlay.show_card("line")
+    overlay.hide()                                             # Component 1's incident ended mid-conversation
+    _apply(overlay)
+    assert overlay.is_visible and overlay.card_visible
+    overlay.hide_card()
+    _apply(overlay)
+    assert not overlay.is_visible and overlay.root.state() == "withdrawn"
+
+
+def test_a_card_shown_during_a_peek_waits_for_the_restore(overlay):
+    overlay.show_block("x")
+    _apply(overlay)
+    peek = threading.Thread(target=overlay.hide_and_wait, kwargs={"settle_s": 0})
+    peek.start()
+    deadline = time.monotonic() + 2
+    while peek.is_alive() and time.monotonic() < deadline:
+        _apply(overlay)
+        time.sleep(0.01)
+    overlay.show_card("line")
+    _apply(overlay)
+    assert overlay.root.state() == "withdrawn"                 # the frame Component 1 classifies stays clean
+    overlay.restore()
+    _apply(overlay)
+    assert overlay.is_visible and overlay.card_visible and overlay.mode == "block"
