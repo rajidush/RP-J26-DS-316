@@ -25,7 +25,7 @@ HIDDEN, LEARNING_RATE, WEIGHT_DECAY, BATCH, MAX_EPOCHS, HIDE = 32, 3e-3, 1e-2, 1
 QUALITY = tuple(n for n in SIGNAL_NAMES if n == "read_confidence" or n.startswith("source."))
 TARGET_WORDS = tuple(n for n in SIGNAL_NAMES if n.startswith("target_words."))
 # Never used: asking the model who would be hurt is too slow for rule R5, so the fusion reads it from the words.
-# No message here has a picture, so the meme score waits until the picture data is added.
+# The messages here have no picture. The meme score joins the picked text fusion in memes.py.
 LEFT_OUT = tuple(n for n in SIGNAL_NAMES if n.startswith("target_model.") or n == "meme_model")
 BASE = tuple(n for n in SIGNAL_NAMES if n not in QUALITY + TARGET_WORDS + LEFT_OUT)
 MODELS = ("hate_model", "toxic_model", "self_harm_model", "grooming_model")
@@ -84,6 +84,24 @@ class Logistic:
     @property
     def parameters(self) -> int:
         return sum(m.coef_.size + 1 for m in self.models)
+
+    def frozen(self) -> "Frozen":
+        return Frozen(self.names, np.vstack([m.coef_[0] for m in self.models]), np.array([m.intercept_[0] for m in self.models]))
+
+
+@dataclass
+class Frozen:
+    """A fitted Logistic as plain numbers. Fitting it again can stop a little earlier or later on another number of threads."""
+    names: Tuple[str, ...]
+    weights: np.ndarray  # one row for each kind of harm: the signals, then their missing flags
+    bias: np.ndarray
+
+    def predict(self, records) -> np.ndarray:
+        return _sigmoid(np.hstack(matrix(records, self.names)) @ self.weights.T + self.bias)
+
+    @property
+    def parameters(self) -> int:
+        return self.weights.size + self.bias.size
 
 
 class Gated:
