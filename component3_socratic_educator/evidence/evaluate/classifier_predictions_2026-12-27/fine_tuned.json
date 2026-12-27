@@ -1,0 +1,31 @@
+{
+  "arm": "fine_tuned",
+  "ticket": "pp2-validation/19",
+  "date": "2026-12-27",
+  "sessions_file": {
+    "file": "classifier_test_sessions.jsonl",
+    "sha256": "90b29fe500cf597f0b997b9f3968b2b0830abe46c766ae255b407c8cec82d91d"
+  },
+  "sessions": 120,
+  "replies": 385,
+  "rules_stand_ins": 0,
+  "models": {
+    "fine_tuned": {
+      "folder": "finetuned_arm",
+      "file": "model_quantized.onnx",
+      "sha256": "dc735633eea63311f571681548c4ddedeb948cca333a483ffc9732b8a4eb48d5",
+      "training_sha256": "32513cef74bb23b37efe703f4d378f6fab585dcbfdfc445255415d1c3b6dcee6"
+    }
+  },
+  "warm_up": {
+    "seconds": 0.855
+  },
+  "code_commit": "67ece20f09db77c4e3eb858f907f7e1dfaa490fe",
+  "uncommitted_changes": false,
+  "runtime": {
+    "python": "3.13.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.2"
+  },
+  "predictions_sha256": "b200f83083186d9bf612f1534cff4b6b41541077f8f137577fa8cdbee1e30408"
+}

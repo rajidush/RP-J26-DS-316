@@ -1,0 +1,49 @@
+{
+  "arm": "off_the_shelf",
+  "ticket": "pp2-validation/19",
+  "date": "2026-12-27",
+  "sessions_file": {
+    "file": "classifier_test_sessions.jsonl",
+    "sha256": "90b29fe500cf597f0b997b9f3968b2b0830abe46c766ae255b407c8cec82d91d"
+  },
+  "sessions": 120,
+  "replies": 385,
+  "rules_stand_ins": 0,
+  "models": {
+    "goemotions": {
+      "repo": "SamLowe/roberta-base-go_emotions-onnx",
+      "file": "model_quantized.onnx",
+      "sha256": "0c1981c5b479674747911c8e2228f0c4ec90bf47bf66e830f7d4fc62be082958"
+    },
+    "judge": {
+      "model": "google/gemma-3-1b",
+      "temperature": 0,
+      "max_tokens": 40,
+      "prompt_sha256": "820360248d626ab034f3cd0ddf8f671774fd8e675f816d8c3558414ee89dbdfe",
+      "seed": "not recorded (the server takes no seed)"
+    },
+    "cue_floor": {
+      "cues": [
+        "fear",
+        "nervousness",
+        "grief",
+        "sadness"
+      ],
+      "threshold": 0.5
+    }
+  },
+  "warm_up": {
+    "seconds": 1.152
+  },
+  "code_commit": "67ece20f09db77c4e3eb858f907f7e1dfaa490fe",
+  "uncommitted_changes": false,
+  "runtime": {
+    "python": "3.13.1",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.2",
+    "lm_studio_url": "http://127.0.0.1:1234/v1/chat/completions",
+    "lm_studio": "0.4.26 build 4 (last recorded app version in historical-version-info.json, not read from the server)",
+    "local_model_id": "google/gemma-3-1b"
+  },
+  "predictions_sha256": "6ad7bd8dffa9426ad124f8f114fccee965f2dd3c6144ade4a6b2f496a710e8e7"
+}
