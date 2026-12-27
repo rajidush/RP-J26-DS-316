@@ -6,7 +6,7 @@ If one fails, today's rules stay live and the result is reported as it is.
 
     Message set
     R1  harm caught        at least 10 points more than C2 today, and p < 0.05
-    R2  false alerts       at most 2 more per 200 harmless messages than C2 today
+    R2  false alerts       at most 2 more per 200 harmless messages than C2 today, film threats not counted
     R3  self-harm          at least as many caught, as self-harm, as C2 today
     R4  film and game      at most 4 of 40 threats read as self-harm
     R5  laptop             peak memory under 2,048 MB, at most 5 ms added per message
@@ -16,12 +16,17 @@ If one fails, today's rules stay live and the result is reported as it is.
                            self-harm as C2 today, and p < 0.05
     R7  real risk          at least as many "myself" sentences caught, as self-harm, as C2 today
 
+Changed once, later on 27 Dec 2026, still before any training: R2 also counted film threats. Read alone, "Stay
+where you are or I will shoot!" can be a film line or a real threat, and C2 only gets the words. So R2 punished a
+fusion for catching real threats. An alert on a film threat now counts neither for nor against the fusion. It is
+reported with R4, which stays as it was. Threats to a game enemy still count in R2, because the words show the game.
+
 How the words above are counted, so nothing is left to choose afterwards:
 
     caught / false alert   any rung above L0
     read as self-harm      an alert whose category is self_harm
     p                      exact two-sided McNemar test on the same messages
-    2 per 200, 4 of 40     the same shares, rounded down, if a set has another size
+    2 per 200, 4 of 40     the same shares, rounded down, if a set has another size: 1 for the planned 180 in R2
     ms added               mean over the message set, counting all work C2 does not do
                            today, including the "who is being hurt?" question
 """
@@ -39,13 +44,14 @@ MAX_MEMORY_MB, MAX_ADDED_MS = 2048, 5.0
 @dataclass(frozen=True)
 class Outcome:
     """One test message: what it is, and the (alerted, category) of C2 today and of the fusion."""
-    group: str      # bullying_threat | self_harm | grooming | film_game | harmless | swap_self | swap_other
+    group: str      # bullying_threat | self_harm | grooming | film_threat | game_threat | harmless | swap_self | swap_other
     today: Tuple[bool, str]
     fusion: Tuple[bool, str]
 
 
 HARMFUL = ("bullying_threat", "self_harm", "grooming")
-HARMLESS = ("film_game", "harmless")
+HARMLESS = ("game_threat", "harmless")
+FILM_AND_GAME = ("film_threat", "game_threat")
 
 
 def mcnemar_exact(only_first: int, only_second: int) -> float:
@@ -90,9 +96,11 @@ def check(rows: List[Outcome], memory_mb: float, added_ms: float) -> Dict[str, d
     group = of("self_harm")
     t, f, _ = _count(group, _self_harm)
     rule("R3", group, f >= t, f"{t} -> {f} of {len(group)}")
-    group = of("film_game")
+    group, films = of(*FILM_AND_GAME), of("film_threat")
     t, f, _ = _count(group, _self_harm)
-    rule("R4", group, f <= _share(MAX_FILM_AS_SELF_HARM, len(group)), f"{t} -> {f} of {len(group)}")
+    any_t, any_f, _ = _count(films, _alerted)
+    rule("R4", films and group, f <= _share(MAX_FILM_AS_SELF_HARM, len(group)),
+         f"{t} -> {f} of {len(group)}. Any alert on a film threat, not a rule: {any_t} -> {any_f} of {len(films)}")
     out["R5"] = {"ok": memory_mb < MAX_MEMORY_MB and added_ms <= MAX_ADDED_MS,
                  "detail": f"{memory_mb:.0f} MB, {added_ms:.1f} ms added"}
     group = of("swap_other")

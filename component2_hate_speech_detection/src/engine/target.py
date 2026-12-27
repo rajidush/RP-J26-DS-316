@@ -8,10 +8,13 @@ side in training.
 Two readings. No decision uses either of them today:
 
     words   a violent verb and who it is done to. Free, so it is always read.
+            This is the reading the fusion uses.
     model   the zero-shot NLI model the grooming reader already loaded, asked
-            four more questions (no second copy in memory). It is slow, so it
-            is asked only when another signal already points to self-harm or a
-            threat. When it is not asked the reading is missing, not zero.
+            four more questions (no second copy in memory). It is too slow for
+            the fusion's 5 ms limit, even when it is asked only if another
+            signal already points to self-harm or a threat. It is kept to
+            compare the two. When it is not asked the reading is missing, not
+            zero.
 
 The questions were written once and not tuned on any test message.
 """

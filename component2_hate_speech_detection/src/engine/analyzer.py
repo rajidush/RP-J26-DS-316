@@ -112,8 +112,12 @@ class Analyzer:
         self.cache.put(text, detail)
         return detail
 
-    def signals(self, obs: Observation) -> List[Dict[str, Optional[float]]]:
-        """Every signal C2 has for each span, for training the learned fusion. Changes no decision."""
+    def signals(self, obs: Observation, ask_model: bool = False) -> List[Dict[str, Optional[float]]]:
+        """Every signal C2 has for each span, for the learned fusion. Changes no decision.
+
+        Who would be hurt is read from the words. `ask_model` asks the zero-shot model too, only to compare the two:
+        it is too slow for the fusion (rule R5 allows 5 ms per message).
+        """
         target = self.scorer.target
         with self._lock:
             records = []
@@ -122,7 +126,8 @@ class Analyzer:
                     continue
                 detail = self._score(s.text)
                 records.append(read_signals(detail, s.source, s.read_confidence, obs.vision,
-                                            target.model(s.text, detail), target.words(s.text)))
+                                            target.model(s.text, detail) if ask_model else None,
+                                            target.words(s.text)))
             return records
 
     def analyze_text(self, text: str, age: int, *, source: str = "typed", app: Optional[dict] = None) -> Verdict:

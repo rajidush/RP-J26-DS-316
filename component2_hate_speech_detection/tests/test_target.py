@@ -49,16 +49,17 @@ def test_words_say_who_is_hurt(text, who):
 @pytest.mark.parametrize("threat, self_harm, asked", [(0.0, 0.0, False), (0.8, 0.0, True), (0.0, 0.7, True)])
 def test_the_slow_question_is_asked_only_when_harm_is_suspected(threat, self_harm, asked):
     analyzer, zero_shot = _analyzer(threat, self_harm)
-    record = analyzer.signals(Observation([TextSpan("see you in class")]))[0]
+    record = analyzer.signals(Observation([TextSpan("see you in class")]), ask_model=True)[0]
     assert bool(zero_shot.asked) is asked
     assert record["target_model.self"] == (0.25 if asked else None)  # not asked is missing, not zero
     assert record["target_words.self"] == 0.0
 
 
-def test_a_decision_never_asks_who_is_hurt():
+def test_neither_a_decision_nor_the_fusions_signals_ask_the_slow_question():
     analyzer, zero_shot = _analyzer(threat=0.9, self_harm=0.95)
     analyzer.analyze_text("i am going to kill him", 12)
-    assert zero_shot.asked == []
+    record = analyzer.signals(Observation([TextSpan("i am going to kill him")]))[0]
+    assert zero_shot.asked == [] and record["target_model.other"] is None and record["target_words.other"] == 1.0
 
 
 def test_both_sets_of_questions_share_one_loaded_model():
