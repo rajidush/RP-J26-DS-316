@@ -98,7 +98,8 @@ python integration/live_pipeline.py --no-adult          # other arguments go to 
   `no reply`, flagged like a refusal at moderate or high risk (ADR 0008), and
   closes the card at once. The closing card's "Done" is waited for as long.
 - **The record** goes to the session history in the shared database as
-  `device-child-01`, so Component 4's dashboard shows it.
+  `device-child-01`. Component 4's dashboard shows it once a parent links a
+  profile to `device-child-01` on its Child Profiles page (see the root README).
 
 The live screen needs Component 1's models and packages (`setup_models.py`,
 `component1_screen_monitoring/requirements.txt`), which pin transformers 4.x.

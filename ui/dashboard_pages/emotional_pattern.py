@@ -1,4 +1,5 @@
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 
 from ui import child_selection, emotional_evidence, parent_guidance_view, services, theme
 
@@ -12,17 +13,21 @@ def show_model_error():
 
 
 sqlite_test = child_selection.sqlite_test_enabled()
+linked = None
 if sqlite_test:
     child, source, _ = child_selection.sqlite_test_context()
 else:
-    child_selection.show_assessment_context("Emotional Pattern")
-    st.caption("SYNTHETIC DEMO DATA · These sessions are fictional.")
+    linked = child_selection.monitoring_context("Emotional Pattern")
+    if linked is None:
+        st.caption("SYNTHETIC DEMO DATA · These sessions are fictional.")
 
 f1_status = services.function1_status()
 if not f1_status["available"]:
     show_model_error()
 
-if not sqlite_test:
+if linked is not None:
+    child, source = linked
+elif not sqlite_test:
     try:
         source = services.child_session_source(demo_only=True)
     except (ImportError, OSError, ValueError, RuntimeError) as error:
@@ -35,15 +40,17 @@ if not sqlite_test:
     child = st.selectbox("Select Child", source["child_ids"], key=child_selection.F1_DEMO_CHILD)
 
 try:
-    report, view, period, history = emotional_evidence.parent_report(
-        services.sessions_for_child(source, child), child
-    )
+    sessions = services.sessions_for_child(source, child)
+    report, view, period, history = emotional_evidence.parent_report(sessions, child)
 except services.ModelUnavailableError:
     show_model_error()
-except (ImportError, OSError, ValueError, RuntimeError) as error:
+except (ImportError, OSError, ValueError, RuntimeError, SQLAlchemyError) as error:
     services.log_assessment_failure("emotional", "assessment execution", error)
     st.info("The recorded sessions could not be used to describe an emotional pattern.")
     st.stop()
+
+if linked is not None:
+    st.caption(child_selection.recorded_sessions_caption(sessions))
 
 min_sessions = theme.plural(report["min_sessions"], "session")
 

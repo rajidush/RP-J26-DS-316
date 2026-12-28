@@ -136,7 +136,7 @@ def test_research_db_path_is_rejected(tmp_path, monkeypatch):
     assert not path.exists()
 
 
-def test_profile_page_create_edit_archive_restore(tmp_path, monkeypatch):
+def test_profile_page_create_edit_archive_restore(temp_db, tmp_path, monkeypatch):
     path = tmp_path / "profiles.db"
     monkeypatch.setenv(PROFILE_DB_ENV, str(path))
     page = Path(__file__).resolve().parents[1] / "ui" / "dashboard_pages" / "child_profile.py"
@@ -180,7 +180,7 @@ def test_profile_page_create_edit_archive_restore(tmp_path, monkeypatch):
     assert not at.exception
 
 
-def test_profile_page_handles_unavailable_database(tmp_path, monkeypatch):
+def test_profile_page_handles_unavailable_database(temp_db, tmp_path, monkeypatch):
     monkeypatch.setenv(PROFILE_DB_ENV, str(tmp_path))
     page = Path(__file__).resolve().parents[1] / "ui" / "dashboard_pages" / "child_profile.py"
     at = AppTest.from_file(str(page), default_timeout=20).run()
@@ -188,7 +188,7 @@ def test_profile_page_handles_unavailable_database(tmp_path, monkeypatch):
     assert "Child profiles are unavailable" in at.error[0].value
 
 
-def test_profile_widget_keys_are_distinct_for_duplicate_names(tmp_path, monkeypatch):
+def test_profile_widget_keys_are_distinct_for_duplicate_names(temp_db, tmp_path, monkeypatch):
     path = tmp_path / "profiles.db"
     monkeypatch.setenv(PROFILE_DB_ENV, str(path))
     with closing(ChildProfileRepository(path)) as repository:

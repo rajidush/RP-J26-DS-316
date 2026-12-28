@@ -1,4 +1,9 @@
-"""Local dashboard profiles with a schema independent of monitoring records."""
+"""Local dashboard profiles with a schema independent of monitoring records.
+
+A profile can be linked to one device's monitoring records: the child_id under which
+Component 3 stores that device's sessions. The link lives in its own table here, never
+in the research database.
+"""
 
 import os
 from dataclasses import dataclass
@@ -6,7 +11,9 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, String, URL, create_engine, make_url, select, update
+from sqlalchemy import (
+    CheckConstraint, DateTime, ForeignKey, String, URL, create_engine, delete, make_url, select, update,
+)
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -18,6 +25,7 @@ from db.base import as_utc, get_database_url, utcnow
 AGE_GROUPS = ("Under 8", "8–10", "11–13", "14–17")
 AVATARS = {"bear": "🐻 Bear", "fox": "🦊 Fox", "owl": "🦉 Owl", "rabbit": "🐰 Rabbit"}
 MAX_NAME_LENGTH = 60
+MAX_MONITORING_ID_LENGTH = 64  # Component 3's child_id column
 PROFILE_DB_ENV = "CHILD_PROFILES_DB_PATH"
 DEFAULT_PATH = Path.home() / ".parent-dashboard" / "child_profiles.db"
 
@@ -57,6 +65,14 @@ class _ProfileRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime)
     updated_at: Mapped[datetime] = mapped_column(DateTime)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class _MonitoringLinkRow(Base):
+    __tablename__ = "profile_monitoring_links"
+
+    profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("child_profiles.id"), primary_key=True)
+    child_id: Mapped[str] = mapped_column(String(MAX_MONITORING_ID_LENGTH), unique=True)
+    linked_at: Mapped[datetime] = mapped_column(DateTime)
 
 
 @dataclass(frozen=True)
@@ -103,6 +119,12 @@ def _details(display_name, age_group, avatar):
     return dict(display_name=name, age_group=age_group, avatar=avatar)
 
 
+def _monitoring_id(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= MAX_MONITORING_ID_LENGTH:
+        raise ProfileError("Choose monitoring records from the list.")
+    return value
+
+
 class ChildProfileRepository:
     def __init__(self, path=None):
         self.path = Path(path or os.environ.get(PROFILE_DB_ENV) or DEFAULT_PATH).expanduser().resolve()
@@ -120,6 +142,7 @@ class ChildProfileRepository:
         try:
             with self._engine.begin() as connection:
                 connection.execute(CreateTable(_ProfileRow.__table__, if_not_exists=True))
+                connection.execute(CreateTable(_MonitoringLinkRow.__table__, if_not_exists=True))
         except SQLAlchemyError:
             self.close()
             raise
@@ -154,6 +177,32 @@ class ChildProfileRepository:
             statement = statement.where(column.is_not(None) if archived else column.is_(None))
         with self._session() as session:
             return [_snapshot(row) for row in session.scalars(statement)]
+
+    def link_monitoring(self, profile_id, child_id):
+        """Link a profile to the device whose sessions Component 3 stores under child_id."""
+        child_id = _monitoring_id(child_id)
+        with self._session.begin() as session:
+            profile = self._get(session, profile_id)
+            if profile.archived_at is not None:
+                raise ProfileError("Restore this profile before editing it.")
+            owner = session.scalar(
+                select(_MonitoringLinkRow.profile_id).where(_MonitoringLinkRow.child_id == child_id)
+            )
+            if owner not in (None, profile.id):
+                raise ProfileError("These monitoring records are already linked to another profile.")
+            session.merge(_MonitoringLinkRow(profile_id=profile.id, child_id=child_id, linked_at=utcnow()))
+
+    def unlink_monitoring(self, profile_id):
+        """Remove the profile's link; the profile and every stored session stay."""
+        with self._session.begin() as session:
+            profile = self._get(session, profile_id)
+            session.execute(delete(_MonitoringLinkRow).where(_MonitoringLinkRow.profile_id == profile.id))
+
+    def monitoring_links(self):
+        """Every profile's linked monitoring child_id, archived profiles included."""
+        statement = select(_MonitoringLinkRow.profile_id, _MonitoringLinkRow.child_id)
+        with self._session() as session:
+            return dict(session.execute(statement).all())
 
     def list_all(self):
         """Read active and archived profiles together for a consistent page snapshot."""

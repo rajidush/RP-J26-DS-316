@@ -1,4 +1,5 @@
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 
 from ui import child_selection, overview_summary, services, theme
 
@@ -75,15 +76,38 @@ def assessment_card(key, title, source_label, load_source, summarize, page, link
     return child, summary, source
 
 
+def linked_emotional_card(child):
+    """The emotional summary of a linked device's recorded sessions; returns its Summary or None."""
+    summary = None
+    with theme.card("overview-emotional", "Emotional Wellbeing"):
+        try:
+            sessions = services.sessions_for_child(child_selection.monitoring_source(child), child)
+            summary = overview_summary.emotional_summary(sessions, child)
+        except (ImportError, OSError, ValueError, RuntimeError, SQLAlchemyError) as error:
+            services.log_assessment_failure("emotional", "overview assessment", error)
+            st.write("Emotional assessment data is unavailable.")
+        else:
+            st.caption(child_selection.recorded_sessions_caption(sessions))
+            st.write(summary.message)
+            if summary.period:
+                st.caption(summary.period)
+            if summary.change:
+                st.write(summary.change)
+        st.page_link("dashboard_pages/emotional_pattern.py", label="Open Emotional Pattern",
+                     icon=":material/bar_chart:")
+    return summary
+
+
 def local_overview():
     profile = child_selection.selected_profile()
     name = child_selection.selected_profile_label(include_avatar=True)
+    device = child_selection.selected_monitoring_child()
     if profile:
         with theme.card("overview-child", "Selected Child"):
             st.text(name)
             if profile.age_group:
                 st.text(f"Age group: {profile.age_group}")
-            st.caption("Monitoring data has not been connected for this child.")
+            st.caption("Monitoring records are connected." if device else child_selection.NOT_CONNECTED)
     elif child_selection.has_active_profiles() is None:
         st.info("Child profiles are temporarily unavailable.")
     elif child_selection.has_active_profiles():
@@ -93,6 +117,19 @@ def local_overview():
         st.page_link("dashboard_pages/child_profile.py", label="Go to Child Profiles", icon=":material/person:")
 
     if profile is None:
+        return
+    if device:
+        daily = child_selection.DAILY_NOT_CONNECTED
+        emotional, behavioral = st.columns(2)
+        with emotional:
+            summary = linked_emotional_card(device)
+        with behavioral:
+            linked_card("overview-behavioral", "Behavioral Activity", daily,
+                        "behavioral_anomaly", "Open Behavioral Anomaly", "monitoring")
+        guidance = summary.related if summary else ""
+        supporting_cards(
+            daily, guidance or "Parent guidance is unavailable without a supported assessment.", activity=daily,
+        )
         return
     emotional, behavioral = st.columns(2)
     with emotional:
