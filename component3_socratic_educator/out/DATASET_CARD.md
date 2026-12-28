@@ -1,111 +1,127 @@
-# Dataset card: Component 3 → Component 4 simulated session records
+# Dataset card: Component 3 → Component 4 simulated session records (ages 8–15)
 
 **From:** Component 3, Socratic Educator (IT23155466)
-**For:** Component 4, Behavioral Profiling / XAI (IT23135116), for emotion-clustering development
-**Version:** 6 Oct 2026, re-scored with the rule-based EVALUATE classifier (`src/emotion_rules.py`)
-**Requested by:** supervisor meeting, 1 Oct 2026 ("provide the output data from my component to Component 4")
+**For:** Component 4, Behavioral Profiling / XAI (IT23135116), for emotion-clustering and anomaly development
+**Version:** written by `component4_dataset.py finish` (ticket pp2-validation/15; spec stories 64, 65). It replaces
+the 6 Oct 2026 set (40 children aged 9–12), which stays in git history.
+**Scored by:** the rules arm (`src/assessor.py`, `RulesAssessor`: the codebook phrase rules), live, by the controller during the simulated sessions.
 
 ## In one paragraph
 
-This dataset has 754 dialogue sessions from 40 **simulated** children aged 9–12, about 12–25 sessions per
-child, spread over 20 Jul – 27 Sep 2026. A local Gemma-3-1B model, run through distilabel, wrote each child's
-replies according to a behaviour profile. The **real Component 3 FSM** then ran every session and produced the
-record it would send to Component 4 in production. Every record validates against
-`docs/interface-contracts/comp3_to_comp4.schema.json`, the same contract `generate_report()` consumes. The
-data is synthetic: use it to build and validate the clustering pipeline, not to draw conclusions about real children.
+This dataset has 479 dialogue sessions from 48 **simulated** children aged 8–15, 8–12 sessions per
+child, from 2026-10-05 to 2026-12-13. A model played each child and answered every line of the **real Component 3
+controller** as a child of its age band types (the PP2 simulated children, ticket 06). The controller produced the record it
+would send to Component 4 in production. Every record validates against
+`docs/interface-contracts/comp3_to_comp4.schema.json`, the contract `generate_report()` consumes, and Component 4's
+`emotional_pattern.clean_sessions` accepts the file. The data is synthetic: use it to build and validate the pipeline,
+not to draw conclusions about real children.
+
+## Coverage
+
+| Age band | Children | Sessions |
+|---|---|---|
+| 8-10 | 16 | 158 |
+| 11-13 | 16 | 158 |
+| 14-15 | 16 | 163 |
+
+| Generator | Children | Sessions | Models |
+|---|---|---|---|
+| gemini | 39 | 388 | google/gemini-3.8-flash |
+| gemma | 9 | 91 | google/gemma-3-27b-it |
+
+A child keeps one age band, interest and generator over all its sessions. Each band has the same number of children
+of each primary profile (calm_reflective 12, defensive 12, distressed 12, withdrawn 12). A session follows its child's primary profile
+with probability 0.7; in this set 44%–100% of a child's sessions do (mean 78%).
 
 ## Files
 
 | File | Rows | Use it for |
 |---|---|---|
-| `educator_sessions.jsonl` | 754 | **Main input.** One contract record per session, plus `child_id`. Prefer this file: it has real JSON booleans. |
-| `educator_sessions.csv` | 754 | The same data as CSV (booleans are written `True`/`False`). Do not re-save it from Excel, which rewrites values. |
-| `seed_vs_output.csv` | 754 | **Evaluation only:** the profile each child/session was generated with. |
-| `scenario_seeds.csv` | 754 | Generation parameters per session (risk category, detector confidence, simulated time). |
-| `child_replies.jsonl` | 754 | The raw simulated replies. Component 3 does **not** send these to Component 4 in production (privacy), so do not build features on them. |
+| `educator_sessions.jsonl` | 479 | **Main input.** One contract record per session, plus `child_id`. Prefer this file: it has real JSON booleans. |
+| `educator_sessions.csv` | 479 | The same data as CSV (booleans are written `True`/`False`). Do not re-save it from Excel, which rewrites values. |
+| `seed_vs_output.csv` | 479 | **Evaluation only:** each session's age band, generator, the child's primary profile and the session's profile. |
+| `scenario_seeds.csv` | 479 | Generation parameters per session (age band, profile, interest, generator, risk category, detector confidence, simulated time). |
+| `child_replies.jsonl` | 479 | The simulated dialogues (educator lines and child replies). Component 3 does **not** send these to Component 4 in production (privacy), so do not build features on them. The rescore command reads them. |
+| `dataset.json` | 1 | Which assessor arm scored `emotional_state` and `self_regulation_shown`, the plan's rule and child profiles, and the child models; the card is written from it and the files above. |
+
+The IDs are new (`C2-…` children, `S2-…` sessions), so this set can be imported beside the 6 Oct set
+(`scripts/import_comp3_sessions.py`) without clashing.
 
 ## Columns in `educator_sessions.jsonl`
 
 | Column | Values (counts) | Meaning | Child-level signal? |
 |---|---|---|---|
-| `child_id` | C001–C040 | Added by the data harness for grouping. **Not in the production contract**, where Component 4 receives only `session_id`. | (grouping key) |
-| `session_id` | S-000001… | Unique per session | — |
-| `timestamp` | ISO 8601, UTC | Simulated time: random day in 10 weeks, 15:00–21:59 | **No**, random |
-| `emotional_state` | distressed 244, calm 214, defensive 198, unclear 98 | Child's state, classified by Component 3 from the child's replies | **Yes, the main signal** |
-| `self_regulation_shown` | True 63 / False 691 | Child stated their own safer alternative ("next time…", "instead…") | **Yes**, mostly calm children |
-| `dialogue_turns` | 2: 635, 3: 61, 4: 58 | Child replies collected (short or non-answers → more follow-up questions) | **Yes**, higher for withdrawn children |
-| `risk_level` | low 300, moderate 305, high 149 | Bucket of the *upstream detector's* confidence (≥0.85 high, ≥0.50 moderate) | **No**, random per session |
-| `escalation_flag` | True 149 | `risk_level == high` → parent review | **No**, follows `risk_level` |
-| `dialogue_summary` | e.g. "2 turns; risk_category=violence" | Redacted, parent-safe summary | **No** |
+| `child_id` | 48 children | Added by the data harness for grouping. **Not in the production contract.** | (grouping key) |
+| `session_id` | S2-000001… | Unique per session | — |
+| `timestamp` | ISO 8601, UTC | Simulated time: a random day in 10 weeks, 15:00–21:59 | **No**, random |
+| `emotional_state` | distressed 240, unclear 167, defensive 36, calm 36 | The child's state, derived by the assessor from three labels per reply (expressed emotion, distress severity, stance) | **Yes, the main signal** |
+| `self_regulation_shown` | False 295, True 184 | The child **constructed** their own safer plan; a plan picked from the educator's options or echoed back does not count | **Yes** |
+| `dialogue_turns` | 4: 277, 3: 80, 2: 61, 1: 61 | Lines asked, all answered here (a refusal ends early; "I don't know" gets an easier question) | **Yes** |
+| `risk_level` | low 194, moderate 181, high 104 | Bucket of the *upstream detector's* confidence (≥0.85 high, ≥0.50 moderate) | **No**, random per session |
+| `escalation_flag` | True 346, False 133 | Parent review: high risk, a distressed child, or (ADR 0008) a child who disengaged at moderate or high risk | Partly, through distress and disengagement |
+| `dialogue_summary` | e.g. "4 turns; risk_category=self_harm_imagery; escalated: emotional_state=distressed" | Redacted, parent-safe summary; says why a session escalated | **No** |
 
 ## How to use it for clustering
 
-Your notebook clusters one row per person, so first aggregate the sessions per child:
+Component 4's own loader builds the per-child features:
 
 ```python
 import pandas as pd
-s = pd.read_json("educator_sessions.jsonl", lines=True)
-g = s.groupby("child_id")
-X = pd.DataFrame({
-    **{f"p_{e}": g.emotional_state.apply(lambda x, e=e: (x == e).mean())
-       for e in ["calm", "defensive", "distressed", "unclear"]},
-    "selfreg_rate": g.self_regulation_shown.mean(),
-    "mean_turns":   g.dialogue_turns.mean(),
-})   # 40 rows x 6 features -> StandardScaler -> KMeans
+from component4_profiling_xai.src.emotional_pattern import build_features, clean_sessions
+X = build_features(clean_sessions(pd.read_csv("educator_sessions.csv")))   # one row per child, 6 features
 ```
 
-Leave `risk_level`, `escalation_flag` and `timestamp` out of the *emotion* features, because the generator
-randomises them per session. They are still valid for risk and reporting views.
+Leave `risk_level`, `escalation_flag` and `timestamp` out of the *emotion* features, because the generator randomises
+them per session. `seed_vs_output.csv` → `primary_archetype` is each child's generated profile: use it **only for
+scoring** your clusters (Adjusted Rand Index), never as a feature.
 
-**Scoring your clusters.** `seed_vs_output.csv` → `archetype` gives each session's generated profile. A
-child's *primary profile* is their most frequent archetype (on average 79% of a child's sessions, range 60–95%). Compare your
-cluster labels with it using the Adjusted Rand Index. Use it **only for scoring, never as a feature.**
-
-**Reference result** (Component 3 check, KMeans, `random_state=42`, the 6 features above):
+**Reference result**, as it came out (KMeans, `random_state=42`, `n_init=10`, standardised features, ARI against the
+planned primary profile):
 
 | k | silhouette | ARI vs primary profile |
 |---|---|---|
-| 2 | 0.416 | 0.207 |
-| 3 | 0.469 | 0.658 |
-| **4** | **0.643** | **1.000** |
-| 5 | 0.629 | 0.902 |
+| 2 | 0.368 | 0.319 |
+| 3 | 0.363 | 0.300 |
+| 4 | 0.354 | 0.255 |
+| 5 | 0.345 | 0.340 |
 
-Silhouette picks k=4 unaided, and those 4 clusters match the 4 generated profiles exactly
-(12 calm-reflective, 12 defensive, 10 distressed, 6 withdrawn children).
+Silhouette is highest at k=2. The profiles are cleaner than real children would be (see the limitations).
 
-## How `emotional_state` was produced, and how reliable it is
+## How `emotional_state` was produced
 
-`src/emotion_rules.py` matches phrase lists over the child's replies (reflective / distress / defensive / withdrawn
-signals) and returns the label along with the phrases that fired, which you can use for your XAI explanations. Agreement
-with the generated profile was measured per session:
-
-| Split | Sessions | Agreement |
-|---|---|---|
-| Development (C001–C020, used to write the rules) | 382 | 89.8% |
-| **Held-out (C021–C040, never seen while writing rules)** | 372 | **85.2%** |
-| Previous word-count rule (for reference) | 754 | 30.5% |
-
-Held-out agreement for each intended label: distressed 99%, calm 87%, defensive 87%, unclear 65%.
+Every child reply gets three labels from Component 3's codebook: expressed emotion (GoEmotions' Ekman grouping),
+distress severity (ReachOut triage: none, past, current mild, current acute) and stance (Motivational Interviewing
+client language, plus disengaged). One fixed rule derives the state: current distress gives `distressed`, else sustain
+talk or discord gives `defensive`, else disengagement gives `unclear`, else `calm` (ADR 0006). The assessor returns the
+phrases or scores behind each label, which Component 3 keeps for its XAI hand-off. How well each arm agrees with human
+raters is measured in tickets 18–19, on other sessions; this card claims no accuracy.
 
 ## Limitations (read before reporting results)
 
-1. **Simulated children.** The replies were written by a 1B-parameter LLM from a short profile description, and
-   they are not real children. Results show that the pipeline works, not how real children behave.
-2. **"Agreement" is not accuracy.** The reference labels are the profiles the generator was *asked* to
-   simulate. The LLM sometimes drifts, for example a "defensive" child writing "I'm feeling upset."
-3. **Clean structure by design.** Each child keeps one profile in 60–95% of sessions (mean 79%), so the perfect k=4 result
-   partly reflects how the data was generated. Expect messier clusters with real data.
-4. **Weakest label: `unclear`.** Withdrawn children who voice sadness ("I miss you", "It's… heavy") are
-   labelled `distressed`.
-5. **Small sample:** 40 children. Your current notebook uses 3,000 rows, so treat silhouette values with care.
-6. **Will be re-scored.** When Component 3's EVALUATE classifier is replaced by a trained model, the same
-   replies are re-scored with `python generate_educator_dataset.py --rescore`. Columns and format stay the same,
-   and only `emotional_state` / `self_regulation_shown` values may change.
+1. **Simulated children.** Every reply was written by a model playing a child from a short persona (age band,
+   profile, interest). They are not real children; results show that the pipeline works, not how children behave.
+2. **Clean structure by design.** Each child keeps one primary profile in most sessions, so clusters will look cleaner
+   than with real data.
+3. **Generators differ.** gemini plays 39 children, gemma plays 9 children. Ticket 06 found Gemma's children
+   use emojis and sometimes drift from their profile; compare clusters per generator before trusting a pattern.
+4. **No session history.** Each session ran on its own: the child model does not remember earlier sessions, and the
+   repeat opening line (ticket 29) never appears. The trigger gate (ticket 28) is not applied, so every planned session
+   ran as a conversation.
+5. **Template educator.** INQUIRE used the template arm and INTERCEPT its template line (FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)).
+6. **Small sample:** 48 children. Treat silhouette values with care.
+7. **Will be rescored.** When ticket 19 picks the winning classifier arm, run
+   `python component4_dataset.py rescore --arm <arm>`. Only `emotional_state` and `self_regulation_shown` change, and
+   the columns and format stay the same. `escalation_flag` keeps the value the dialogue gave it, so a rescored record
+   can show `distressed` without escalation; the command reports how many do.
 
 ## Provenance / reproduce
 
-- **Reply generation:** `generate_educator_dataset.py` (distilabel + LM Studio, `google/gemma-3-1b`, temperature 0.9,
-  seed 42, 40 children generated in chunks).
-- **Re-scoring:** `python generate_educator_dataset.py --rescore --out out`, which makes no model calls.
-- **Classifier evaluation:** `python -m evidence.evaluate_emotion_rules --split heldout`.
-- **Tests:** `pytest component3_socratic_educator/tests`.
+- **Plan:** `python component4_dataset.py plan` (seed 20261225); 4 children per primary archetype in each age band; 8-12 sessions per child; a session follows the child's primary archetype with probability 0.7, else one drawn by weight; about 1 in 5 children per band to Gemma, taken in turn from each archetype; drawn before any reply exists.
+- **Child replies:** `python simulate_children.py run --plan <run folder>/plan.json --generator gemini|gemma ...`
+  (notebook `notebooks/simulate_children_colab.ipynb`); settings per generator: {"gemini": {"temperature": 0.9, "max_tokens": 1024}, "gemma": {"temperature": 0.9, "max_tokens": 1024}}.
+- **Files and card:** `python component4_dataset.py finish --dir <run folder>`, which writes `manifest.json` (file hashes
+  and the reference check) into the run folder.
+- **Rescore:** `python component4_dataset.py rescore --arm rules|off_the_shelf|fine_tuned`, which makes no child-model calls
+  (the off-the-shelf arm needs its ONNX model, `python -m src.off_the_shelf_assessor --download`, and the local
+  model server for its Gemma judge).
+- **Tests:** `pytest component3_socratic_educator/tests/test_component4_dataset.py`.

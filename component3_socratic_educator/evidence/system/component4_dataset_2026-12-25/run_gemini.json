@@ -1,0 +1,108 @@
+{
+  "generator": "gemini",
+  "model": "google/gemini-3.8-flash",
+  "served_models": [
+    "google/gemini-3.8-flash"
+  ],
+  "backend": "colab",
+  "base_url": "fixed by the backend",
+  "settings": {
+    "temperature": 0.9,
+    "max_tokens": 1024
+  },
+  "child_seed": "not recorded (the chat endpoints take no seed)",
+  "fold_system": false,
+  "plan_seed": 20261225,
+  "educator": "FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)",
+  "runtime": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "openai": "2.54.0"
+  },
+  "started": "2026-12-27T16:25:40+00:00",
+  "finished": "2026-12-27T16:53:00+00:00",
+  "sessions_written": 94,
+  "children_without_a_usable_reply": [],
+  "stopped_by": null,
+  "earlier_runs": [
+    {
+      "generator": "gemini",
+      "model": "google/gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "colab",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "plan_seed": 20261225,
+      "educator": "FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)",
+      "runtime": {
+        "python": "3.13.18",
+        "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+        "openai": "2.54.0"
+      },
+      "started": "2026-12-27T16:17:20+00:00",
+      "finished": "2026-12-27T16:17:21+00:00",
+      "sessions_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "S2-000365: PermissionDeniedError: Error code: 403 - {'code': '', 'message': 'The max estimated cost of operation ($0.00397725) exceeds your available quota (based on max_output_tokens). Set max_output_tokens in your request to lower t"
+    },
+    {
+      "generator": "gemini",
+      "model": "google/gemini-3.8-flash",
+      "served_models": [
+        "google/gemini-3.8-flash"
+      ],
+      "backend": "colab",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "plan_seed": 20261225,
+      "educator": "FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)",
+      "runtime": {
+        "python": "3.13.18",
+        "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+        "openai": "2.54.0"
+      },
+      "started": "2026-12-26T16:47:02+00:00",
+      "finished": "2026-12-26T17:07:55+00:00",
+      "sessions_written": 80,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "S2-000365: PermissionDeniedError: Error code: 403 - {'code': '', 'message': 'The max estimated cost of operation ($0.00397725) exceeds your available quota (based on max_output_tokens). Set max_output_tokens in your request to lower t"
+    },
+    {
+      "generator": "gemini",
+      "model": "google/gemini-3.8-flash",
+      "served_models": [
+        "google/gemini-3.8-flash"
+      ],
+      "backend": "colab",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "plan_seed": 20261225,
+      "educator": "FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)",
+      "runtime": {
+        "python": "3.13.18",
+        "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+        "openai": "2.54.0"
+      },
+      "started": "2026-12-25T14:15:10+00:00",
+      "finished": "2026-12-25T14:56:15+00:00",
+      "sessions_written": 136,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "S2-000175: PermissionDeniedError: Error code: 403 - {'code': '', 'message': 'The max estimated cost of operation ($0.004011) exceeds your available quota (based on max_output_tokens). Set max_output_tokens in your request to lower the"
+    }
+  ]
+}

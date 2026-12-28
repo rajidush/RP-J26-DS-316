@@ -1,0 +1,39 @@
+{
+  "dataset": "component4-sessions-pp2",
+  "plan_seed": 20261225,
+  "sessions": 479,
+  "children": 48,
+  "out": {
+    "educator_sessions.jsonl": "0f1df828c34d390b11ee465f9e4da6ae1a3fae653d2a27d0982d1aac53daf983",
+    "educator_sessions.csv": "53fc581dbb1acaad3bbe35bd1003e975cd6d52a483aee7f0c4f4ebe012f14611",
+    "scenario_seeds.csv": "22cfe860668e43a7f69f2fa48352b638761873db6581674ffa4867180188d720",
+    "seed_vs_output.csv": "aad8dc3f1dd73b4df205edadd2eab7c21518a3b7a4d0f16abd31e95c98d67c8e",
+    "child_replies.jsonl": "53c21b7f65cbff766cb3ef48465310b2b7a815065d1369422e6c2eb8eb20b9b7",
+    "dataset.json": "d0c09e07f9a6a97827884c7fb769615044e33b5e005a31ecbd1433983bec6b4e",
+    "DATASET_CARD.md": "6520dababce9e789b74a5ccfe19ae694e05ff469f8a50ebd4c4525332f67a9b9"
+  },
+  "plan_sha256": "d6b4d0c099a774c1e916776f5d0b7f56798e5dc8102f7cf66e4f645dc088537f",
+  "sessions_sha256": "94a423206fa88f986fdd65eee0eb2d03e81bd6cf86c34b4d1b5d1d0ffc762a0f",
+  "reference_check": [
+    {
+      "k": 2,
+      "silhouette": 0.368,
+      "ari": 0.319
+    },
+    {
+      "k": 3,
+      "silhouette": 0.363,
+      "ari": 0.3
+    },
+    {
+      "k": 4,
+      "silhouette": 0.354,
+      "ari": 0.255
+    },
+    {
+      "k": 5,
+      "silhouette": 0.345,
+      "ari": 0.34
+    }
+  ]
+}
