@@ -7,6 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 from component4_profiling_xai.src import behavioral_profile
 from ui import child_selection as selection, safety_summary as safety, services
+from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_safety_notifications import isolated_app_database  # noqa: F401
 
@@ -73,7 +74,7 @@ def test_enhanced_classifications_agree_across_dashboard(child, day, profiles, m
     assert at.selectbox(key=f"safety-assessment-date-{child}").value == day
     at.selectbox(key="safety-history-category").set_value(safety.BEHAVIORAL).run()
     assert not at.exception
-    assert (f"{day} · {safety.BEHAVIORAL}" in [event.label for event in at.get("status")]) == flagged
+    assert (f"{day} · {safety.BEHAVIORAL}" in [event.label for event in notification_expanders(at)]) == flagged
     assert len(calls) == 1
 
     navigate_dashboard(at, "Overview")

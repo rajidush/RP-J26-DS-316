@@ -2,6 +2,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from component4_profiling_xai.src import behavioral_profile
+from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_partial_dashboard_monitoring import CHILD, END, records  # noqa: F401
 from test_safety_notifications import isolated_app_database  # noqa: F401
@@ -65,7 +66,7 @@ def test_scoring_failure_drops_stale_assessment_and_recovers(source, profiles, m
         navigate_dashboard(at, "Safety Notifications")
         assert_parent_safe(at)
         assert safety.BEHAVIOR_FAILED in main_text(at)
-        assert [item.label for item in at.get("status")] == [f"{END} · {safety.URGENT}"]
+        assert [item.label for item in notification_expanders(at)] == [f"{END} · {safety.URGENT}"]
         navigate_dashboard(at, "Overview")
         at.button(key="overview-run-behavioral").click().run()
         assert_parent_safe(at)

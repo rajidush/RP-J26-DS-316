@@ -8,6 +8,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from component4_profiling_xai.src import behavioral_anomaly, behavioral_profile, urgent_alerts
+from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_safety_notifications import isolated_app_database  # noqa: F401
 from ui import activity_summary as activity, child_selection as selection, safety_summary as safety, services
@@ -133,7 +134,7 @@ def test_partial_monitoring_pages_and_cache(profiles, records, monkeypatch, navi
     assert "Language that needs urgent review" in at.warning[0].value
     navigate_dashboard(at, "Safety Notifications")
     assert not at.exception and len(calls) == 2
-    assert [item.label for item in at.get("status")] == [f"{END} · {safety.URGENT}"]
+    assert [item.label for item in notification_expanders(at)] == [f"{END} · {safety.URGENT}"]
     navigate_dashboard(at, "Overview")
     at.button(key="overview-run-behavioral").click().run()
     assert "insufficient monitoring information to assess unusual activity" in main_text(at)

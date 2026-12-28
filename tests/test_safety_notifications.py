@@ -8,7 +8,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 from component4_profiling_xai.src import behavioral_profile
 
-from parent_dashboard_test_helpers import follow_page_link
+from parent_dashboard_test_helpers import follow_page_link, notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from ui import child_selection as selection, safety_summary as safety, services
 
@@ -236,15 +236,17 @@ def test_demo_navigation_filters_context_and_cache(profiles, daily, predictions,
     assert not at.exception and len(predictions) == 1
     assert at.selectbox(key="safety-demo-child").value == "demo-a"
     assert message in main_text(at) and local.display_name not in main_text(at)
-    assert len(at.get("status")) == 4
+    assert len(notification_expanders(at)) == 4
 
     at.selectbox(key="safety-assessment-date-demo-a").set_value(MIDDLE).run()
     assert str(LAST) not in main_text(at)
     assert predictions[-1] == ("demo-a", (FIRST, MIDDLE))
     at.selectbox(key="safety-history-category").set_value(safety.BEHAVIORAL).run()
-    assert [item.label for item in at.get("status")] == [f"{MIDDLE} · {safety.BEHAVIORAL}"]
+    assert [item.label for item in notification_expanders(at)] == [f"{MIDDLE} · {safety.BEHAVIORAL}"]
     at.selectbox(key="safety-history-category").set_value(safety.URGENT).run()
-    assert [item.label for item in at.get("status")] == [f"{MIDDLE} · {safety.URGENT}", f"{FIRST} · {safety.URGENT}"]
+    assert [item.label for item in notification_expanders(at)] == [
+        f"{MIDDLE} · {safety.URGENT}", f"{FIRST} · {safety.URGENT}",
+    ]
     assert len(predictions) == 2
     navigate_dashboard(at, "Overview")
     at.button(key="overview-run-behavioral").click().run()
@@ -255,7 +257,7 @@ def test_demo_navigation_filters_context_and_cache(profiles, daily, predictions,
     follow_page_link(at, at.main, "Open Safety Notifications")
     at.selectbox(key="safety-demo-child").set_value("demo-b").run()
     assert len(predictions) == 3
-    assert not at.get("status")
+    assert not notification_expanders(at)
     assert "No urgent safety concerns were identified" in main_text(at)
     follow_page_link(at, at.main, "Open Behavioral Anomaly")
     assert not at.exception
@@ -264,10 +266,10 @@ def test_demo_navigation_filters_context_and_cache(profiles, daily, predictions,
     at.toggle(key=selection.DEMO_WIDGET).set_value(False).run()
     assert local.display_name in main_text(at)
     assert "Monitoring data has not been connected" in main_text(at)
-    assert not at.get("status")
+    assert not notification_expanders(at)
     at.toggle(key=selection.DEMO_WIDGET).set_value(True).run()
     assert at.selectbox(key="safety-demo-child").value is None
-    assert not at.get("status")
+    assert not notification_expanders(at)
 
 
 @pytest.mark.usefixtures("isolated_app_database")
@@ -289,7 +291,7 @@ def test_empty_profiles_and_source_failure(profiles, monkeypatch, navigate_dashb
     monkeypatch.setattr(services, "behavioral_daily_source", lambda: {"source": "demo", "child_ids": []})
     at.run()
     assert safety.NO_RECORDS in main_text(at)
-    assert not at.get("status")
+    assert not notification_expanders(at)
 
 
 @pytest.mark.usefixtures("isolated_app_database")
@@ -311,8 +313,8 @@ def test_failed_model_keeps_urgent_cards_and_overview_summary(
     assert not at.exception
     assert safety.MODEL_UNAVAILABLE in main_text(at)
     assert urgent_message in main_text(at)
-    assert len(at.get("status")) == 3
-    assert all(safety.URGENT in item.label for item in at.get("status"))
+    assert len(notification_expanders(at)) == 3
+    assert all(safety.URGENT in item.label for item in notification_expanders(at))
     navigate_dashboard(at, "Activity Summary")
     assert safety.MODEL_UNAVAILABLE in main_text(at)
     urgent = next(item for item in at.metric if item.label == "Days with urgent safety flags")
