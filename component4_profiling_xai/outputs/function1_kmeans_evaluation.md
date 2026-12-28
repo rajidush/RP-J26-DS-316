@@ -4,7 +4,7 @@ The saved four-cluster model is reasonable for grouping the original synthetic c
 
 ## Dataset and preprocessing
 
-The [Component 4 evaluation CSV](../data/educator_sessions.csv) is byte-identical to the Component 3 educator export. It contains 754 sessions from 40 simulated children. Their dialogue and behavior profiles were generated from predefined archetypes, then processed by the Component 3 session classifier. The dataset card describes the generation and labeling process. [Component 3 dataset card](../../component3_socratic_educator/out/DATASET_CARD.md)
+The [Component 4 evaluation CSV](../data/educator_sessions.csv) is the Component 3 educator export of 6 Oct 2026 (identical apart from line endings). Component 3 replaced its export with a new set on 28 Dec 2026; this evaluation stays on the 6 Oct set. It contains 754 sessions from 40 simulated children. Their dialogue and behavior profiles were generated from predefined archetypes, then processed by the Component 3 session classifier. The 6 Oct dataset card describes the generation and labeling process. [Component 3 dataset card, 6 Oct version](https://github.com/rajidush/RP-J26-DS-316/blob/12f4e8f/component3_socratic_educator/out/DATASET_CARD.md) (the current card in `component3_socratic_educator/out/` describes the new 28 Dec set)
 
 | Data check | Result |
 | --- | --- |

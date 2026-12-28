@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 
 import numpy as np
@@ -135,7 +136,13 @@ def test_perturbation_group_rates_count_multiple_true_values(config):
 
 def test_original_metrics_and_protected_hashes(artifacts):
     original = run.fingerprints()
-    assert original["educator_sessions.csv"] == original["component3_educator_sessions.csv"]
+    # The training copy is the 6 Oct 2026 Component 3 export (754 sessions, 40 children).
+    # Component 3 replaced its export on 28 Dec (PR #93), so pin the hash instead of comparing
+    # with out/. Line endings are normalised because git may check the CSV out with CRLF.
+    training = run.TRAINING.read_bytes().replace(b"\r\n", b"\n")
+    assert sha256(training).hexdigest() == (
+        "c017fbab8e1ced5a91694722eb633df1c36d18d41884536b6644d0408d290e99"
+    )
     assert original["emotional_pattern_kmeans.pkl"] == (
         "2719bae7af662b91dd91cd5b954d39176ab589c13d22f04b455d6fd4c9203a82"
     )
