@@ -30,7 +30,7 @@ evidence/
 | `inquire_finetune.py label-sheets` / `label-score` (one folder up) | `evaluate/` (scores into the sheets' run folder) |
 | `finetuned_arm.py build-data` / `train` (one folder up; run from `notebooks/finetuned_arm_colab.ipynb`) | Drive, never here: the built rows hold the owner's labels (`build-data` refuses a folder inside the repository) and the model folder holds weights (it goes to `models/finetuned_arm/`). Copy only `training.json` and `data_manifest.json` into `evaluate/finetuned_arm_<date>/` by hand |
 | `classifier_comparison.py predict` / `compare` (one folder up) | `evaluate/classifier_predictions_<date>/` (one `<arm>.jsonl` and `<arm>.json` per arm, recorded before the reference labels are read) and `evaluate/classifier_comparison_<date>/` (the result, with the plan's SHA-256) |
-| `run_end_to_end`, `measure_latency`, `measure_assessor_latency`, `check_in_process`, `validate_schemas`, `readability_check` | `system/` |
+| `run_end_to_end`, `measure_latency`, `measure_assessor_latency`, `check_in_process`, `measure_live_memory`, `validate_schemas`, `readability_check` | `system/` |
 | `score_human_review --run intercept/<run>` | into the reviewed run's own folder |
 
 ## Contents
@@ -81,6 +81,7 @@ evidence/
 | `readability_2026-10-20` | Readability of child-facing lines for the youngest band |
 | `readability_2026-10-26` | The same with INQUIRE's new Socratic-move templates, scored per age band (ticket 03) |
 | `readability_2026-12-23` | The same after the templates were reworded from the counsellor's review, the calibration call and Piaget's stages (ticket 27); the first run written with LF line endings |
+| `live_memory_2026-12-27` | Peak memory of one process holding Component 1's three detectors and the in-process INTERCEPT model, with the detectors running while INTERCEPT is written (ticket 33). Recorded before `measure_live_memory.py` was committed: its `code_commit` predates the script, and its `script_sha256` names the script text |
 
 ## Moved on 25 Oct 2026
 
