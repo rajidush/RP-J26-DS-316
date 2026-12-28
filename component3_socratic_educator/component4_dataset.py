@@ -352,7 +352,7 @@ The IDs are new (`C2-…` children, `S2-…` sessions), so this set can be impor
 | `timestamp` | ISO 8601, UTC | Simulated time: a random day in {WEEKS} weeks, 15:00–21:59 | **No**, random |
 | `emotional_state` | {_counts(r['emotional_state'] for r in export)} | The child's state, derived by the assessor from three labels per reply (expressed emotion, distress severity, stance) | **Yes, the main signal** |
 | `self_regulation_shown` | {_counts(r['self_regulation_shown'] for r in export)} | The child **constructed** their own safer plan; a plan picked from the educator's options or echoed back does not count | **Yes** |
-| `dialogue_turns` | {_counts((r['dialogue_turns'] for r in export), sep=': ')} | Child replies collected (a refusal ends early; "I don't know" gets an easier question) | **Yes** |
+| `dialogue_turns` | {_counts((r['dialogue_turns'] for r in export), sep=': ')} | Lines asked, all answered here (a refusal ends early; "I don't know" gets an easier question) | **Yes** |
 | `risk_level` | {_counts(r['risk_level'] for r in export)} | Bucket of the *upstream detector's* confidence (≥0.85 high, ≥0.50 moderate) | **No**, random per session |
 | `escalation_flag` | {_counts(r['escalation_flag'] for r in export)} | Parent review: high risk, a distressed child, or (ADR 0008) a child who disengaged at moderate or high risk | Partly, through distress and disengagement |
 | `dialogue_summary` | e.g. "{export[0]['dialogue_summary']}" | Redacted, parent-safe summary; says why a session escalated | **No** |

@@ -1,0 +1,367 @@
+{
+  "assessor_arm": "rules",
+  "scored": "live, by the controller during the simulated sessions",
+  "distressed_without_escalation": 0,
+  "educator": "FSMController with the rules assessor; INQUIRE template arm; INTERCEPT template line (StubInterceptGenerator: no local model in the notebook)",
+  "plan": {
+    "dataset": "component4-sessions-pp2",
+    "planned": "2026-12-25",
+    "seed": 20261225,
+    "rule": "4 children per primary archetype in each age band; 8-12 sessions per child; a session follows the child's primary archetype with probability 0.7, else one drawn by weight; about 1 in 5 children per band to Gemma, taken in turn from each archetype; drawn before any reply exists",
+    "child_profiles": [
+      {
+        "child_id": "C2-001",
+        "age_band": "8-10",
+        "primary_archetype": "calm_reflective",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-002",
+        "age_band": "8-10",
+        "primary_archetype": "defensive",
+        "interest": "drawing",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-003",
+        "age_band": "8-10",
+        "primary_archetype": "defensive",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-004",
+        "age_band": "8-10",
+        "primary_archetype": "calm_reflective",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-005",
+        "age_band": "8-10",
+        "primary_archetype": "defensive",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-006",
+        "age_band": "8-10",
+        "primary_archetype": "distressed",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-007",
+        "age_band": "8-10",
+        "primary_archetype": "distressed",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-008",
+        "age_band": "8-10",
+        "primary_archetype": "withdrawn",
+        "interest": "dancing",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-009",
+        "age_band": "8-10",
+        "primary_archetype": "distressed",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-010",
+        "age_band": "8-10",
+        "primary_archetype": "withdrawn",
+        "interest": "animals",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-011",
+        "age_band": "8-10",
+        "primary_archetype": "calm_reflective",
+        "interest": "videos",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-012",
+        "age_band": "8-10",
+        "primary_archetype": "defensive",
+        "interest": "music",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-013",
+        "age_band": "8-10",
+        "primary_archetype": "calm_reflective",
+        "interest": "videos",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-014",
+        "age_band": "8-10",
+        "primary_archetype": "distressed",
+        "interest": "football",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-015",
+        "age_band": "8-10",
+        "primary_archetype": "withdrawn",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-016",
+        "age_band": "8-10",
+        "primary_archetype": "withdrawn",
+        "interest": "video games",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-017",
+        "age_band": "11-13",
+        "primary_archetype": "withdrawn",
+        "interest": "dancing",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-018",
+        "age_band": "11-13",
+        "primary_archetype": "distressed",
+        "interest": "videos",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-019",
+        "age_band": "11-13",
+        "primary_archetype": "calm_reflective",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-020",
+        "age_band": "11-13",
+        "primary_archetype": "withdrawn",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-021",
+        "age_band": "11-13",
+        "primary_archetype": "calm_reflective",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-022",
+        "age_band": "11-13",
+        "primary_archetype": "defensive",
+        "interest": "animals",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-023",
+        "age_band": "11-13",
+        "primary_archetype": "calm_reflective",
+        "interest": "music",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-024",
+        "age_band": "11-13",
+        "primary_archetype": "distressed",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-025",
+        "age_band": "11-13",
+        "primary_archetype": "withdrawn",
+        "interest": "dancing",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-026",
+        "age_band": "11-13",
+        "primary_archetype": "defensive",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-027",
+        "age_band": "11-13",
+        "primary_archetype": "defensive",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-028",
+        "age_band": "11-13",
+        "primary_archetype": "calm_reflective",
+        "interest": "video games",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-029",
+        "age_band": "11-13",
+        "primary_archetype": "defensive",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-030",
+        "age_band": "11-13",
+        "primary_archetype": "withdrawn",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-031",
+        "age_band": "11-13",
+        "primary_archetype": "distressed",
+        "interest": "football",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-032",
+        "age_band": "11-13",
+        "primary_archetype": "distressed",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-033",
+        "age_band": "14-15",
+        "primary_archetype": "defensive",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-034",
+        "age_band": "14-15",
+        "primary_archetype": "distressed",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-035",
+        "age_band": "14-15",
+        "primary_archetype": "distressed",
+        "interest": "music",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-036",
+        "age_band": "14-15",
+        "primary_archetype": "defensive",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-037",
+        "age_band": "14-15",
+        "primary_archetype": "calm_reflective",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-038",
+        "age_band": "14-15",
+        "primary_archetype": "calm_reflective",
+        "interest": "football",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-039",
+        "age_band": "14-15",
+        "primary_archetype": "withdrawn",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-040",
+        "age_band": "14-15",
+        "primary_archetype": "distressed",
+        "interest": "swimming",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-041",
+        "age_band": "14-15",
+        "primary_archetype": "defensive",
+        "interest": "videos",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-042",
+        "age_band": "14-15",
+        "primary_archetype": "calm_reflective",
+        "interest": "building things",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-043",
+        "age_band": "14-15",
+        "primary_archetype": "withdrawn",
+        "interest": "animals",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-044",
+        "age_band": "14-15",
+        "primary_archetype": "calm_reflective",
+        "interest": "reading",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-045",
+        "age_band": "14-15",
+        "primary_archetype": "distressed",
+        "interest": "animals",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-046",
+        "age_band": "14-15",
+        "primary_archetype": "withdrawn",
+        "interest": "building things",
+        "generator": "gemma"
+      },
+      {
+        "child_id": "C2-047",
+        "age_band": "14-15",
+        "primary_archetype": "withdrawn",
+        "interest": "music",
+        "generator": "gemini"
+      },
+      {
+        "child_id": "C2-048",
+        "age_band": "14-15",
+        "primary_archetype": "defensive",
+        "interest": "building things",
+        "generator": "gemini"
+      }
+    ]
+  },
+  "runs": {
+    "gemini": {
+      "models": "google/gemini-3.8-flash",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      }
+    },
+    "gemma": {
+      "models": "google/gemma-3-27b-it",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      }
+    }
+  },
+  "rescores": []
+}
