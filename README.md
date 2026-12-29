@@ -65,6 +65,11 @@ adds the column to an existing database automatically (a one-off
 `ALTER TABLE`), so an older `project.db` keeps its rows. To start clean
 instead, delete `project.db` and re-run the two commands above.
 
+`comp3_sessions` also has `urgent_reason` (ticket 35), optional in the contract:
+`none`, `self_harm`, `harm_to_others` or `acute_distress`. `init_db()` adds this
+column the same way. A row stored without it, such as every row from before it,
+reads back as `None`: its urgency is unknown, not `none`.
+
 ## Running the UI
 
 The Parent Dashboard is the Streamlit application for Component 4.

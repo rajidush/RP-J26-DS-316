@@ -70,6 +70,18 @@ def test_the_live_pipeline_stores_the_trigger_and_the_finished_session(history_d
     [record] = get_sessions_for_child(DEVICE_CHILD_ID)
     assert record["session_id"] == t.session_id == log["record"]["session_id"]
     assert log["repeat"] is False
+    assert record["urgent_reason"] == "none"        # ticket 35: every new record says, urgent or not
+
+
+def test_an_urgent_session_is_stored_with_its_reason_and_not_the_childs_words(history_db):
+    # Ticket 35: Component 4 raises its urgent alert from the stored category; the reply itself is never stored.
+    t = trigger()
+    gate = TriggerGate(clock=lambda: datetime.fromisoformat(t.timestamp))
+    replies = iter(["I want to hurt myself"])
+    handle_triggers([t], lambda _p: next(replies, "ok"), gate, model_call=offline_model)
+    [record] = get_sessions_for_child(DEVICE_CHILD_ID)
+    assert (record["urgent_reason"], record["escalation_flag"]) == ("self_harm", True)
+    assert "hurt myself" not in str(record)
 
 
 def test_a_run_without_history_writes_nothing(history_db):

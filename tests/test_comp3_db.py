@@ -93,6 +93,7 @@ def test_duplicate_session_id_rejected(temp_db):
     ("risk_level", "'extreme'"),
     ("emotional_state", "'angry'"),
     ("dialogue_turns", "0"),
+    ("urgent_reason", "'suicide'"),
 ])
 def test_check_constraints_block_bad_rows_that_bypass_pydantic(temp_db, column, value):
     values = {
@@ -204,6 +205,52 @@ def test_list_child_ids_and_sessions_for_child(temp_db):
     assert list_child_ids() == ["C001", "C002"]
     assert [s["session_id"] for s in get_sessions_for_child("C001")] == ["a1", "a2"]
     assert get_sessions_for_child("C999") == []
+
+
+# --- urgent_reason (ticket 35: optional; missing means unknown) ---------------------
+
+@pytest.mark.parametrize("reason", ["none", "self_harm", "harm_to_others", "acute_distress"])
+def test_each_urgent_reason_saves_and_reads_back(temp_db, reason):
+    save_comp3_output(record(escalation_flag=True, urgent_reason=reason))
+    assert get_session("sess-001")["urgent_reason"] == reason
+
+
+def test_a_record_without_an_urgent_reason_reads_back_as_unknown(temp_db):
+    # Not "none": a record from before the field never said whether the session was urgent.
+    save_comp3_output(record())
+    assert get_session("sess-001")["urgent_reason"] is None
+
+
+@pytest.mark.parametrize("bad", ["", "suicide", "SELF_HARM", "urgent", 1, True])
+def test_an_unknown_urgent_reason_is_rejected(temp_db, bad):
+    with pytest.raises(InvalidRecordError):
+        save_comp3_output(record(urgent_reason=bad))
+    assert get_session("sess-001") is None
+
+
+def test_upgrade_schema_adds_urgent_reason_to_a_table_made_before_it(tmp_path):
+    url = f"sqlite:///{tmp_path / 'before-urgent.db'}"
+    engine = configure(url)
+    with engine.begin() as conn:  # the table as created with child_id, before urgent_reason existed
+        conn.execute(text(
+            "CREATE TABLE comp3_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "session_id VARCHAR(128) NOT NULL UNIQUE, timestamp DATETIME NOT NULL, "
+            "risk_level VARCHAR(16) NOT NULL, emotional_state VARCHAR(16) NOT NULL, "
+            "self_regulation_shown BOOLEAN NOT NULL, escalation_flag BOOLEAN NOT NULL, "
+            "dialogue_turns INTEGER NOT NULL, dialogue_summary TEXT, child_id VARCHAR(64), "
+            "received_at DATETIME NOT NULL)"))
+        conn.execute(text(
+            "INSERT INTO comp3_sessions (session_id, timestamp, risk_level, emotional_state, "
+            "self_regulation_shown, escalation_flag, dialogue_turns, child_id, received_at) VALUES "
+            "('old', '2026-12-28 17:20:00', 'high', 'unclear', 0, 1, 2, 'device-child-01', '2026-12-28 17:20:00')"))
+
+    init_db(url)
+    init_db(url)  # idempotent
+    assert "urgent_reason" in {c["name"] for c in inspect(get_engine()).get_columns("comp3_sessions")}
+    assert get_session("old")["urgent_reason"] is None  # an old row's urgency is unknown
+    save_comp3_output(record(session_id="new", escalation_flag=True, urgent_reason="self_harm"))
+    assert get_session("new")["urgent_reason"] == "self_harm"
+    get_engine().dispose()
 
 
 def test_upgrade_schema_adds_child_id_to_old_table(tmp_path):

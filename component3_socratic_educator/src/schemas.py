@@ -44,6 +44,14 @@ class EmotionalState(str, Enum):
     UNCLEAR = "unclear"
 
 
+class UrgentReason(str, Enum):
+    """Why a session needs a parent at once (ticket 35, src/urgent_reason.py); NONE: not urgent."""
+    NONE = "none"
+    SELF_HARM = "self_harm"
+    HARM_TO_OTHERS = "harm_to_others"
+    ACUTE_DISTRESS = "acute_distress"
+
+
 @dataclass
 class TriggerPayload:
     """Inbound trigger from Component 1 or Component 2."""
@@ -91,15 +99,26 @@ class EvaluateOutput:
     dialogue_turns: int
     dialogue_summary: str = ""
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    # Ticket 35: the controller sets it in every record. None is unknown, not "none", so a record built
+    # without the reason check leaves the field out instead of saying the session was not urgent.
+    urgent_reason: Optional[UrgentReason] = None
 
     def to_dict(self) -> dict:
         d = asdict(self)
         d["risk_level"] = self.risk_level.value
         d["emotional_state"] = self.emotional_state.value
+        if self.urgent_reason is None:
+            del d["urgent_reason"]
+        else:
+            d["urgent_reason"] = self.urgent_reason.value
         return d
 
     def validate(self) -> None:
         _validate_against_schema(self.to_dict(), "comp3_to_comp4.schema.json")
+        # The schema states this rule in words only (ticket 35, decision 10), so it is checked here.
+        if self.urgent_reason not in (None, UrgentReason.NONE) and not self.escalation_flag:
+            raise jsonschema.ValidationError(
+                f"urgent_reason {self.urgent_reason.value!r} is sent only when escalation_flag is true")
 
 
 def _validate_against_schema(payload: dict, schema_filename: str) -> None:
