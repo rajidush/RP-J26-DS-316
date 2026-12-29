@@ -51,7 +51,7 @@ with theme.card("emotional-wellbeing", "Your Child's Emotional Wellbeing"):
     st.markdown("#### Current Emotional Pattern")
     st.markdown(f"**{view['label']}**")
     if period[0]:
-        st.caption(f"Recorded period {period[0]} to {period[1]}")
+        st.caption(emotional_evidence.assessment_period(period))
 
     st.markdown("#### Has Anything Changed?")
     st.write(view["temporal"])

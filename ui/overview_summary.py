@@ -14,13 +14,10 @@ class Summary:
 
 
 def emotional_summary(sessions, child):
-    _, view, (start, end), _ = emotional_evidence.parent_report(sessions, child)
-    recorded_period = f"Assessment period: {start} to {end}" if start and end and start != end else ""
-    if not recorded_period and start:
-        recorded_period = f"{'Period started' if not end else 'Assessment date'}: {start}"
+    _, view, period, _ = emotional_evidence.parent_report(sessions, child)
     return Summary(
         view["label"],
-        recorded_period,
+        emotional_evidence.assessment_period(period),
         view["temporal"],
         view["guidance"],
     )

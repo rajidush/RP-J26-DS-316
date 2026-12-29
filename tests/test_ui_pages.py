@@ -194,7 +194,7 @@ def test_emotional_pattern_page_with_real_model(child_with_sessions):
         "#### What Can You Do?", "#### Try Asking",
     ]
     assert "**Model match supported by recorded calm responses**" in lines
-    assert "There is not enough comparable recorded evidence to describe a change." in lines
+    assert "There are not enough comparable recorded sessions to tell whether anything has changed." in lines
     assert lines.count("“Would you like to talk about anything from those conversations?”") == 1
     assert "4 of 5 sessions were recorded as calm" in visible_main_text(at)
 
@@ -206,7 +206,9 @@ def test_emotional_pattern_page_keeps_recorded_facts_when_xai_is_missing(child_w
     text = visible_main_text(at)
     assert "Recorded emotional observations" in text
     assert "4 calm, 1 guarded" in text
-    assert "supported the model match" not in text
+    assert "supported the AI’s pattern match" not in text
+    assert "An explanation of the AI’s pattern match is not available" in text
+    assert "too few sessions" not in text                   # five sessions were recorded
 
 
 def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
@@ -229,7 +231,8 @@ def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
     ]
     assert not history.markdown
     assert [item.value for item in details.markdown] == [
-        "From 2026-09-28 to 2026-10-11, recorded sessions included 0 calm, 3 guarded, 0 showing distress, 0 unclear. "
+        "From 2026-09-28 to 2026-10-11, 3 sessions were recorded: 0 calm, 3 guarded, 0 showing distress, 0 unclear. "
+        "Only the recorded counts are shown, without a specific explanation. "
         "There are not enough observations in this period to explain the pattern with confidence.",
     ]
     assert [item.value for item in details.caption] == [
@@ -241,10 +244,11 @@ def test_emotional_pattern_page_labels_synthetic_guidance(temp_db):
                       "contribution", "mean severity", "severity change"):
         assert technical.lower() not in text.lower()
     parent = wellbeing_card(at)
+    assert "Assessment period: 2026-09-28 to 2026-10-11" in [item.value for item in parent.caption]
     assert not parent.metric and not parent.dataframe and not parent.get("plotly_chart")
     summary = " ".join(item.value for item in parent.markdown)
     assert "Recorded emotional observations" in summary
-    assert "There is not enough comparable recorded evidence to describe a change." in summary
+    assert "There are not enough comparable recorded sessions to tell whether anything has changed." in summary
     assert text.count("0 calm, 3 guarded, 0 showing distress, 0 unclear") == 1
     assert "This was one detail that supported the AI" not in text
     assert text.count("Choose a quiet moment and listen at your child's pace.") == 1
@@ -260,9 +264,9 @@ def test_emotional_pattern_page_with_no_sessions(temp_db, monkeypatch):
     assert not at.get("plotly_chart")
     text = visible_main_text(at)
     assert "Not enough information yet" in text
-    assert "There is not enough comparable recorded evidence" in text
+    assert "There are not enough comparable recorded sessions to tell whether anything has changed." in text
     assert "How have things felt online lately?" in text
-    assert "There are too few recorded sessions for a specific interpretation." in text
+    assert "There are no recorded sessions yet, so there is not enough information" in text
 
 
 def test_emotional_page_scopes_a_source_sensitive_match(temp_db, monkeypatch):
