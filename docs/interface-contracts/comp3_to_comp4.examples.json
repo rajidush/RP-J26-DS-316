@@ -1,0 +1,81 @@
+{
+  "description": "Example comp3_to_comp4 records for urgent_reason (CHANGELOG, 2026-12-29). Written by hand to show the field's values, not taken from real sessions. EX-001 to EX-003: the three urgent reasons, all escalated. EX-004: escalated for mild distress, not urgent. EX-005: escalated for high risk, not urgent. EX-006: not escalated. EX-007: no urgent_reason, as in every record made before the field: unknown urgency, not none.",
+  "records": [
+    {
+      "session_id": "EX-001",
+      "timestamp": "2026-12-29T09:00:00+00:00",
+      "risk_level": "moderate",
+      "emotional_state": "distressed",
+      "self_regulation_shown": false,
+      "escalation_flag": true,
+      "dialogue_turns": 2,
+      "dialogue_summary": "2 turns; risk_category=self_harm_imagery; escalated: emotional_state=distressed",
+      "urgent_reason": "self_harm"
+    },
+    {
+      "session_id": "EX-002",
+      "timestamp": "2026-12-29T10:00:00+00:00",
+      "risk_level": "moderate",
+      "emotional_state": "distressed",
+      "self_regulation_shown": false,
+      "escalation_flag": true,
+      "dialogue_turns": 3,
+      "dialogue_summary": "3 turns; risk_category=cyberbullying; escalated: emotional_state=distressed",
+      "urgent_reason": "harm_to_others"
+    },
+    {
+      "session_id": "EX-003",
+      "timestamp": "2026-12-29T11:00:00+00:00",
+      "risk_level": "low",
+      "emotional_state": "distressed",
+      "self_regulation_shown": false,
+      "escalation_flag": true,
+      "dialogue_turns": 4,
+      "dialogue_summary": "4 turns; risk_category=violence; escalated: emotional_state=distressed; screen: violence",
+      "urgent_reason": "acute_distress"
+    },
+    {
+      "session_id": "EX-004",
+      "timestamp": "2026-12-29T12:00:00+00:00",
+      "risk_level": "moderate",
+      "emotional_state": "distressed",
+      "self_regulation_shown": false,
+      "escalation_flag": true,
+      "dialogue_turns": 4,
+      "dialogue_summary": "4 turns; risk_category=hate_speech; escalated: emotional_state=distressed",
+      "urgent_reason": "none"
+    },
+    {
+      "session_id": "EX-005",
+      "timestamp": "2026-12-29T13:00:00+00:00",
+      "risk_level": "high",
+      "emotional_state": "unclear",
+      "self_regulation_shown": false,
+      "escalation_flag": true,
+      "dialogue_turns": 2,
+      "dialogue_summary": "2 turns; risk_category=explicit_visual; escalated: risk_level=high; screen: adult_content",
+      "urgent_reason": "none"
+    },
+    {
+      "session_id": "EX-006",
+      "timestamp": "2026-12-29T14:00:00+00:00",
+      "risk_level": "low",
+      "emotional_state": "calm",
+      "self_regulation_shown": true,
+      "escalation_flag": false,
+      "dialogue_turns": 3,
+      "dialogue_summary": "3 turns; risk_category=violence; screen: weapon",
+      "urgent_reason": "none"
+    },
+    {
+      "session_id": "EX-007",
+      "timestamp": "2026-12-29T15:00:00+00:00",
+      "risk_level": "moderate",
+      "emotional_state": "unclear",
+      "self_regulation_shown": false,
+      "escalation_flag": false,
+      "dialogue_turns": 4,
+      "dialogue_summary": "4 turns; risk_category=violence; screen: violence"
+    }
+  ]
+}

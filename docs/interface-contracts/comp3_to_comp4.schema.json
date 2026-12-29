@@ -16,6 +16,11 @@
     "dialogue_summary": {
       "type": "string",
       "description": "Short, redacted, parent-safe summary. Never contains the raw flagged content."
+    },
+    "urgent_reason": {
+      "type": "string",
+      "enum": ["none", "self_harm", "harm_to_others", "acute_distress"],
+      "description": "Why the session needs a parent at once, as a category only, never the child's words: self_harm (self-harm wording), harm_to_others (the child's own threat or stated intent to hurt someone), acute_distress (other strong distress now, such as being overwhelmed or panicking). none: not urgent. Other than none only when escalation_flag is true. Optional: a record without it, such as any record made before this field, has unknown urgency, not none."
     }
   }
 }
