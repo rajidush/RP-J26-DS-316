@@ -17,6 +17,13 @@ ORDINARY_TOLERANCE = 1e-12
 NEUTRAL = "Choose a quiet moment and listen at your child's pace."
 QUESTION = "How have things felt online lately?"
 RESPONSE_PHRASES = ("calm responses", "guarded responses", "responses showing distress", "unclear responses")
+# Parent wording for the fixed change messages. Changes with recorded facts keep their own text.
+TEMPORAL_WORDING = {
+    "There is not enough comparable recorded evidence to describe a change.":
+        "There are not enough comparable recorded sessions to tell whether anything has changed.",
+    "The recorded label shares showed no clear difference between these periods.":
+        "The mix of recorded responses showed no clear difference between the earlier and later periods.",
+}
 
 
 def _original_validation(snapshot):
@@ -133,13 +140,53 @@ def _refine(snap, original):
     return view
 
 
+def _parent_observation(snapshot, view):
+    """Word the validated result for parents. The gates have already set ``reason``."""
+    counts = snapshot["counts"]
+    n = sum(counts)
+    if not n:
+        return "There are no recorded sessions yet, so there is not enough information to describe a pattern."
+    start, end = snapshot["scope"]
+    recorded = ", ".join(f"{count} {label}" for count, label in zip(counts, LABELS))
+    text = f"From {start} to {end}, {n} {'session was' if n == 1 else 'sessions were'} recorded: {recorded}."
+    reason, target = view["reason"], view["model_feature"]
+    if reason == "supported":
+        text += (f" {counts[target]} of {n} sessions were recorded as {LABELS[target]}. "
+                 "This explanation is shown because that share supported the AI’s pattern match.")
+    elif reason == "narrow_specific_attribution":
+        text += (f" {counts[target]} of {n} sessions were recorded as {LABELS[target]}. "
+                 "This was the most common recorded response, and it contributed to the AI’s pattern match.")
+    elif reason == "interaction_specific_attribution":
+        feature = view["interaction_feature"]
+        value = snapshot["report"]["xai"]["pattern"]["feature_contributions"][feature]["observed_value"]
+        fact = (f"Conversations averaged {value:.1f} turns" if feature == 5 else
+                f"{round(value * n)} of {n} sessions included words that can suggest thinking about what to do differently")
+        text += (f" {fact}. This explanation is shown because that detail supported the AI’s pattern match. "
+                 "The recorded responses give only limited evidence for a specific emotional interpretation.")
+    elif reason == "interaction_driven":
+        text += (" Conversation details other than the recorded responses helped drive the AI’s pattern match. "
+                 "The recorded responses give only limited evidence for a specific emotional interpretation.")
+    elif reason == "insufficient_observations":
+        text += (" This is too few sessions to describe a pattern, so only the recorded counts are shown." if n < 3 else
+                 " An explanation of the AI’s pattern match is not available, so only the recorded counts are shown.")
+    elif reason != "limited_recent_evidence":
+        # The page adds the specific limitation for these reasons after this text.
+        text += " Only the recorded counts are shown, without a specific explanation."
+    # For ``limited_recent_evidence`` the page itself explains the earlier period.
+    if snapshot["stale"] and reason != "limited_recent_evidence":
+        text += " These sessions are from an earlier period. There are too few recent sessions to describe a newer pattern."
+    return text
+
+
 def validated_view(snapshot):
     """Return the locked semantic-only refinement on a scoped record snapshot.
 
-    The evidence gates above are unchanged. Only the guidance text is then chosen
-    from predefined templates by ``emotional_guidance.select``.
+    The evidence gates above are unchanged. Their result is then worded for parents,
+    and the guidance text is chosen from predefined templates by ``emotional_guidance.select``.
     """
     view = _refine(snapshot, _original_validation(snapshot))
+    view["observation"] = _parent_observation(snapshot, view)
+    view["temporal"] = TEMPORAL_WORDING.get(view["temporal"], view["temporal"])
     if view["specific_pattern"]:
         # Read the headline as a phrase: "...recorded responses showing distress".
         view["label"] = f"Model match supported by recorded {RESPONSE_PHRASES[view['model_feature']]}"
@@ -147,6 +194,16 @@ def validated_view(snapshot):
     view.update(guidance=advice, question=question, guidance_tier=tier,
                 specific_guidance=tier != emotional_guidance.NEUTRAL)
     return view
+
+
+def assessment_period(scope):
+    """Describe the assessed dates in the same words on every page."""
+    start, end = scope
+    if not start:
+        return ""
+    if not end:
+        return f"Assessment period started: {start}"
+    return f"Assessment date: {start}" if start == end else f"Assessment period: {start} to {end}"
 
 
 def _counts(rows):

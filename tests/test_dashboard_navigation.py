@@ -155,7 +155,7 @@ def test_overview_demo_summaries_use_independent_reports_and_clear_stale_results
     assert calls == [("emotional_pattern_report", "C004"), ("enhanced_behavioral_assessment", "C009")]
     content = main_text(at)
     assert "Recorded emotional observations" in content and "Assessment period" in content
-    assert "There is not enough comparable recorded evidence to describe a change." in content
+    assert "There are not enough comparable recorded sessions to tell whether anything has changed." in content
     assert "Assessment date" in content and "flagged for unusual activity" in content
     assert "Emotional Pattern demo · Fictional child C004" in content
     assert "Behavioral Anomaly demo · Fictional child C009" in content
