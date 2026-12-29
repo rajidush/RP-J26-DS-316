@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_partial_dashboard_monitoring import CHILD, END, records  # noqa: F401
 from test_safety_notifications import isolated_app_database  # noqa: F401
@@ -65,7 +66,7 @@ def test_date_controls_share_cutoff_and_reuse_assessment(source, profiles, monke
     navigate_dashboard(at, "Safety Notifications")
     assert at.selectbox(key=safety_key).value == historical
     at.selectbox(key="safety-history-category").set_value(safety.URGENT).run()
-    assert [item.label for item in at.get("status")] == [f"{historical} · {safety.URGENT}"]
+    assert [item.label for item in notification_expanders(at)] == [f"{historical} · {safety.URGENT}"]
     navigate_dashboard(at, "Activity Summary")
     assert at.selectbox(key=activity_key).value == historical
     for label, days, total, usable in [("Last 7 days", 7, 99, 2), ("Last 30 days", 30, 101, 3)]:

@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from component4_profiling_xai.src import behavioral_profile, urgent_alerts
+from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_partial_dashboard_monitoring import CHILD, END, records  # noqa: F401
 from test_safety_notifications import isolated_app_database  # noqa: F401
@@ -71,7 +72,7 @@ def test_historical_safety_follows_shared_cutoff(profiles, navigate_dashboard, m
     assert f"Most recent urgent safety concern: {most_recent}" in main_text(at)
     navigate_dashboard(at, "Safety Notifications")
     assert at.selectbox(key=f"safety-assessment-date-{child}").value == day
-    assert all(date.fromisoformat(item.label.split(" · ")[0]) <= day for item in at.get("status"))
+    assert all(date.fromisoformat(item.label.split(" · ")[0]) <= day for item in notification_expanders(at))
     navigate_dashboard(at, "Activity Summary")
     assert at.selectbox(key=f"activity-assessment-date-{child}").value == day
     navigate_dashboard(at, "Behavioral Anomaly")

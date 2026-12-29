@@ -1,6 +1,7 @@
 """Unit and offline Streamlit integration tests for the Function 02 upgrade."""
 from datetime import timedelta
 from io import BytesIO
+import ipaddress
 import socket
 
 import joblib
@@ -16,6 +17,13 @@ from component4_profiling_xai.src.behavioral_profile import (
 )
 from parent_dashboard_test_helpers import follow_page_link
 from ui import child_selection, services
+
+
+def is_loopback(host):
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 @pytest.fixture
@@ -84,7 +92,16 @@ def test_offline_parent_page_child_date_and_urgent_override(monkeypatch, tmp_pat
     def blocked(*args, **kwargs):
         raise AssertionError("Outbound connection attempted during local inference")
 
-    monkeypatch.setattr(socket.socket, "connect", blocked)
+    real_connect = socket.socket.connect
+
+    def loopback_only(sock, address):
+        # On Windows, asyncio's socket.socketpair() connects through a loopback address, which never
+        # leaves the machine. Every other address, and every name lookup, is still blocked.
+        if isinstance(address, tuple) and is_loopback(address[0]):
+            return real_connect(sock, address)
+        blocked()
+
+    monkeypatch.setattr(socket.socket, "connect", loopback_only)
     monkeypatch.setattr(socket, "getaddrinfo", blocked)
     monkeypatch.delenv("C4_F2_LEGACY_VIEW", raising=False)
     monkeypatch.delenv("C4_F2_ARTIFACT_DIR", raising=False)

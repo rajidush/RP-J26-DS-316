@@ -7,7 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 from component4_profiling_xai.src import behavioral_profile
 
-from parent_dashboard_test_helpers import follow_page_link
+from parent_dashboard_test_helpers import follow_page_link, notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
 from test_safety_notifications import (  # noqa: F401
     FIRST, LAST, MIDDLE, daily, isolated_app_database, predictions, source_for, summarize_rows,
@@ -114,7 +114,7 @@ def test_period_context_navigation_and_inference_reuse(profiles, daily, predicti
     assert predictions[-1] == ("demo-a", (FIRST, MIDDLE))
     follow_page_link(at, at.main, "Open Safety Notifications")
     assert at.selectbox(key="safety-assessment-date-demo-a").value == MIDDLE
-    assert len([item for item in at.get("status") if safety.URGENT in item.label]) == 2
+    assert len([item for item in notification_expanders(at) if safety.URGENT in item.label]) == 2
     assert len(predictions) == 2
 
     navigate_dashboard(at, "Overview")
