@@ -58,8 +58,8 @@ The gate keeps Component 3's **session history** in the shared database
 (`DATABASE_URL`, default `sqlite:///project.db`; `db/comp3.py`): every
 trigger's labels and what the gate did with it (started, waited, merged), and
 each finished session's record
-(`component3_socratic_educator/src/session_history.py`). No line of the
-dialogue is stored. A second session for the same child in the same risk
+(`component3_socratic_educator/src/session_history.py`), with its
+`urgent_reason` (ticket 35). No line of the dialogue is stored. A second session for the same child in the same risk
 category within `config.REPEAT_WINDOW_DAYS` opens with
 `grammar_decoder.REPEAT_OPENER`. Add `--no-history` to skip the gate and the
 history: the trigger then starts a session at once, and nothing is read or

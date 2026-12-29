@@ -6,6 +6,11 @@ Contract: docs/interface-contracts/comp3_to_comp4.schema.json
 session. Only the contract's fields are stored -- never raw conversation
 content. Unknown keys in incoming data are dropped, not saved.
 
+urgent_reason (ticket 35) is optional in the contract: why a session needs a
+parent at once (none, self_harm, harm_to_others, acute_distress). A record
+without it, such as every record stored before it, reads back as None:
+unknown, not "none".
+
 child_id is an optional extra, NOT part of the contract: Component 3's data
 harness adds it to its exported rows (component3_socratic_educator/out/,
 see DATASET_CARD.md) so sessions can be grouped per child. Records with and
@@ -34,8 +39,10 @@ from db.base import (Base, DuplicateRecordError, InvalidRecordError, as_utc,
 
 RiskLevel = Literal["low", "moderate", "high"]
 EmotionalState = Literal["calm", "defensive", "distressed", "unclear"]
+UrgentReason = Literal["none", "self_harm", "harm_to_others", "acute_distress"]
 RISK_LEVELS = get_args(RiskLevel)
 EMOTIONAL_STATES = get_args(EmotionalState)
+URGENT_REASONS = get_args(UrgentReason)
 # The two inbound contracts (docs/interface-contracts/comp1_to_comp3 and comp2_to_comp3).
 SourceComponent = Literal["component1_screen_monitoring", "component2_hate_speech_detection"]
 RiskCategory = Literal["explicit_visual", "violence", "self_harm_imagery", "unknown_flagged",
@@ -72,6 +79,8 @@ class Comp3Output(BaseModel):
     escalation_flag: StrictBool
     dialogue_turns: StrictInt = Field(ge=1)
     dialogue_summary: Optional[StrictStr] = None
+    # Optional in the contract (ticket 35); missing is unknown, so it stays None, never "none".
+    urgent_reason: Optional[UrgentReason] = None
     # Not in the contract; from Component 3's data harness (see module docstring).
     child_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=64)
     # When the record was stored; the trigger gate passes its own clock (ticket 28), else now.
@@ -106,6 +115,8 @@ class Comp3Session(Base):
         CheckConstraint(_sql_in("emotional_state", EMOTIONAL_STATES),
                         name="ck_comp3_emotional_state"),
         CheckConstraint("dialogue_turns >= 1", name="ck_comp3_dialogue_turns"),
+        # NULL passes: an unknown urgency (ticket 35).
+        CheckConstraint(_sql_in("urgent_reason", URGENT_REASONS), name="ck_comp3_urgent_reason"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -118,6 +129,8 @@ class Comp3Session(Base):
     escalation_flag: Mapped[bool] = mapped_column(Boolean, index=True)
     dialogue_turns: Mapped[int] = mapped_column(Integer)
     dialogue_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Null for rows stored before ticket 35, and for records sent without it.
+    urgent_reason: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     child_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -132,6 +145,9 @@ class Comp3Session(Base):
             "self_regulation_shown": self.self_regulation_shown,
             "escalation_flag": self.escalation_flag,
             "dialogue_turns": self.dialogue_turns,
+            # Always present, None when unknown (ticket 35, decision 4), so a reader never
+            # takes a missing key for "none".
+            "urgent_reason": self.urgent_reason,
             "received_at": as_utc(self.received_at).isoformat(),
         }
         # Optional in the contract and typed as string, so omit rather than emit null.
@@ -192,6 +208,10 @@ def upgrade_schema(engine):
             index = next(i for i in Comp3Session.__table__.indexes
                          if [c.name for c in i.columns] == ["child_id"])
             index.create(conn, checkfirst=True)
+    # ticket 35: a comp3_sessions table made before urgent_reason; its rows read None (unknown).
+    if "urgent_reason" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE comp3_sessions ADD COLUMN urgent_reason VARCHAR(16)"))
     # ticket 28: a comp3_triggers table made by ticket 29 has no content_type.
     columns = {c["name"] for c in inspect(engine).get_columns(Comp3Trigger.__tablename__)}
     if "content_type" not in columns:

@@ -19,6 +19,7 @@ from .assessor_arms import make_assessor
 from .grammar_decoder import GeneratedLine, GrammarConstrainedGenerator, resolve_age_band
 from .plan_check import PlanAssessment
 from .schemas import EvaluateOutput, RiskLevel, TriggerPayload
+from .urgent_reason import urgent_reason
 
 
 class DialogueState(Enum):
@@ -159,7 +160,9 @@ class FSMController:
             elif state == DialogueState.CONTRACT:
                 reason = self._escalation_reason(evaluate_output, transcript.turns)
                 evaluate_output.escalation_flag = reason is not None
-                if reason:   # the schema has no reason field (ADR 0005), so the summary says why
+                # The schema has no escalation-reason field (ADR 0005), so the summary says why;
+                # urgent_reason says only why a session is urgent (ticket 35).
+                if reason:
                     evaluate_output.dialogue_summary += f"; escalated: {reason}"
                 closing = self._closing_line(evaluate_output, last_child_text, no_reply(transcript.turns))
                 transcript.add(Turn(state, closing, age_band=band, source="template"))
@@ -247,7 +250,8 @@ class FSMController:
         Risk from detector confidence; emotional_state and self-regulation
         from the injected session assessor (src/assessor.py), so a trained
         classifier replaces the rules without changing the EvaluateOutput
-        contract.
+        contract. The urgent reason comes from the arm's reply labels by the
+        check every arm shares (ticket 35, src/urgent_reason.py).
         """
         assessment = self.assessor.assess(transcript.turns)
         transcript.plan = assessment.plan
@@ -260,4 +264,5 @@ class FSMController:
             dialogue_turns=0,  # filled in by caller
             dialogue_summary=(f"{len(transcript.turns)} turns; risk_category={trigger.risk_category.value}"
                               + ("; no reply" if no_reply(transcript.turns) else "")),
+            urgent_reason=urgent_reason(assessment.replies),
         )

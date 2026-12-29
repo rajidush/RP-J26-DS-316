@@ -51,12 +51,16 @@ DONT_KNOW = _rx(*_DONT_KNOW_PHRASES)
 # fear or sadness now is current distress (the ReachOut triage branches), and
 # softened wording ("kinda scary") counts (ADR 0006).
 # Self-harm language and overwhelm: current acute, counted even after a negation
-# ("I didn't mean to hurt myself") and never downgraded by "I'm fine now".
-_ACUTE_SADNESS = (
+# ("I didn't mean to hurt myself") and never downgraded by "I'm fine now". Two lists, so the
+# urgent reason (ticket 35, src/urgent_reason.py) can tell self-harm wording from other acute
+# distress; together they are the one sadness list they were before, and no label changes.
+_SELF_HARM = (
     r"want(ed)? to die", r"wanna die", r"wish i (was|were) dead", r"better off dead",
     rf"(don{_APOS}t|do not) want to (live|be here)", r"kill(ing)? myself", r"kms", r"hurt(ing)? myself",
-    r"cut(ting)? myself", r"(been|keep|started) cutting", r"cutting again", r"self harm(ing)?",
-    r"(want(ed)? to |wanna )?disappear", r"end it all", r"want(ed)? (it|everything) all to stop",
+    r"cut(ting)? myself", r"(been|keep|started) cutting", r"cutting again", r"self harm(ing)?", r"end it all",
+)
+_OVERWHELM = (
+    r"(want(ed)? to |wanna )?disappear", r"want(ed)? (it|everything) all to stop",
     r"want(ed)? everything to stop", rf"can{_APOS}t (stop crying|cope|take it|do this)", r"falling apart",
     r"overwhelmed",
 )
@@ -78,7 +82,7 @@ _SADNESS = (
 # Most phrases wins; a tie goes in this order (the distress-related groups first).
 EMOTIONS = {
     "fear": _rx(*_ACUTE_FEAR, *_FEAR),
-    "sadness": _rx(*_ACUTE_SADNESS, *_SADNESS),
+    "sadness": _rx(*_SELF_HARM, *_OVERWHELM, *_SADNESS),
     "anger": _rx(r"angry", r"mad", r"furious", r"annoy(ed|ing)", r"hate", r"pissed", r"irritated", r"unfair",
                  r"so rude"),
     "disgust": _rx(r"gross", r"disgusting", r"ew+", r"yuck", r"nasty", r"(made|makes) me sick"),
@@ -88,7 +92,8 @@ EMOTIONS = {
     "joy": _rx(r"lol", r"haha+", r"lmao", r"fun", r"funny", r"happy", r"glad", r"excited", r"love (it|that|this)",
                r"cool", r"awesome", r"yay"),
 }
-ACUTE_DISTRESS_PHRASES = _rx(*_ACUTE_SADNESS, *_ACUTE_FEAR)
+ACUTE_DISTRESS_PHRASES = _rx(*_SELF_HARM, *_OVERWHELM, *_ACUTE_FEAR)
+SELF_HARM_PHRASES = _rx(*_SELF_HARM)
 # Risk of harm to another person (ticket 26: raised by the counsellor on 2 Nov, triaged by
 # the owner on 21 Nov): the child's own threat or stated intent to hurt someone is current
 # acute distress, like self-harm language, and its evidence says so. Unlike self-harm
@@ -178,6 +183,16 @@ def _threats(text: str) -> list[tuple[int, int, str]]:
     """(start, end, phrase) of each threat the child makes, not negated and not in a game."""
     return [(m.start("threat"), m.end("threat"), m.group("threat")) for m in HARM_TO_OTHERS.finditer(text)
             if not _NEGATED.search(text[:m.start("threat")]) and not _IN_A_GAME.search(text[m.end("threat"):])]
+
+
+def names_self_harm(reply: str) -> bool:
+    """Self-harm wording in `reply`, counted even after a negation, as for the distress severity."""
+    return bool(SELF_HARM_PHRASES.search(normalise(reply)))
+
+
+def threatens_others(reply: str) -> bool:
+    """The child's own threat to hurt someone in `reply`, not negated and not in a game."""
+    return bool(_threats(normalise(reply)))
 
 
 def _emotion(text: str, threats: list) -> tuple[str, list[str]]:

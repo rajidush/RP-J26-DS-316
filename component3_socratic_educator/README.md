@@ -179,6 +179,22 @@ they can support you."* (the child is told, as the counsellor advised on 23 Nov)
 unflagged refusal hears *"That's okay, you don't have to talk right now. I'm here if
 you want to talk later."*; otherwise *"Thanks for talking this through with me."*
 
+**Urgent reason** (ticket 35, agreed with Component 4 on 29 Dec 2026): every record
+from the controller carries `urgent_reason`, so Component 4 can raise an urgent alert
+for severe sessions only (`escalation_flag` also marks mild distress). A session is
+urgent when its arm labels a reply `current_acute`. That reply's words then name the
+reason, by the rules arm's phrase lists (`src/urgent_reason.py`): self-harm wording
+gives `self_harm`, the child's own threat to hurt someone gives `harm_to_others`, and
+anything else (overwhelm, panic, or a model arm's current acute reply with no known
+phrase) gives `acute_distress`. Several reasons give the most severe, in that order; a
+session with no current acute reply gives `none`. Every arm uses this one check, so it
+changes no label: an arm that misses a self-harm reply misses its urgency too. A
+current acute reply makes the session distressed, so an urgent session is always
+escalated, and `EvaluateOutput.validate()` refuses a reason other than `none` without
+`escalation_flag`. The field is a category only, never the child's words, and
+`dialogue_summary` still gives the escalation reason. A record built without the check
+leaves the field out: its urgency is unknown, not `none`.
+
 `dialogue_turns` counts the lines the child was asked (INTERCEPT + INQUIRE): one per
 reply, plus the unanswered line when the child stopped answering (ticket 33), so it
 ranges from 1 (a refusal, or no reply, to the opening line) to 4 with the current config. All tunables are in `src/config.py`.

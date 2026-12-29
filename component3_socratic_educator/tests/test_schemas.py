@@ -11,7 +11,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from component3_socratic_educator.src.schemas import EmotionalState, EvaluateOutput, RiskLevel, _validate_against_schema
+from component3_socratic_educator.src.schemas import (EmotionalState, EvaluateOutput, RiskLevel, UrgentReason,
+                                                      _validate_against_schema)
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "docs" / "interface-contracts"
 SCHEMA = "comp3_to_comp4.schema.json"
@@ -68,6 +69,30 @@ def test_the_example_records_are_valid_and_cover_every_reason_and_a_missing_one(
     assert all(record["escalation_flag"] for record in records if record.get("urgent_reason", "none") != "none")
     # "none" on an escalated session (a mild escalation) and on one that is not escalated.
     assert {record["escalation_flag"] for record in records if record.get("urgent_reason") == "none"} == {True, False}
+
+
+@pytest.mark.parametrize("reason", list(UrgentReason))
+def test_component3s_record_sends_each_urgent_reason_by_name(reason):
+    record = EvaluateOutput(session_id="S-1", risk_level=RiskLevel.LOW, emotional_state=EmotionalState.DISTRESSED,
+                            self_regulation_shown=False, escalation_flag=True, dialogue_turns=2,
+                            urgent_reason=reason)
+    record.validate()
+    assert record.to_dict()["urgent_reason"] == reason.value
+
+
+def test_component3s_record_leaves_an_unknown_urgent_reason_out():
+    # Not "none": a record built without the reason check does not say the session was not urgent.
+    assert "urgent_reason" not in _record("2026-12-29T10:00:00+00:00").to_dict()
+
+
+@pytest.mark.parametrize("reason", [r for r in UrgentReason if r is not UrgentReason.NONE])
+def test_component3s_record_is_refused_when_urgent_but_not_escalated(reason):
+    # The contract's promise (ticket 35, decision 10): a reason other than none only when escalation_flag is true.
+    record = EvaluateOutput(session_id="S-1", risk_level=RiskLevel.LOW, emotional_state=EmotionalState.DISTRESSED,
+                            self_regulation_shown=False, escalation_flag=False, dialogue_turns=2,
+                            urgent_reason=reason)
+    with pytest.raises(jsonschema.ValidationError, match="escalation_flag"):
+        record.validate()
 
 
 def test_component3s_copy_of_the_schema_matches_the_shared_contract():
