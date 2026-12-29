@@ -94,7 +94,8 @@ To show them for a child:
 
 A device links to one profile only. The link is kept in the profile database
 (`~/.parent-dashboard/child_profiles.db`, or `CHILD_PROFILES_DB_PATH`), never in `project.db`.
-Unlinking or archiving a profile never deletes a session. The dashboard and the live pipeline both
+Archiving a profile also removes its link, so another profile can take the device; after a
+restore, link the device again. Unlinking or archiving a profile never deletes a session. The dashboard and the live pipeline both
 read `DATABASE_URL` (default `project.db` in the folder they start from), so start both from the
 repository root. Give mock runs another `DATABASE_URL`, or they appear as the device's sessions.
 

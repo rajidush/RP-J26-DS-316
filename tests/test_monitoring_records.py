@@ -55,15 +55,24 @@ def test_a_device_links_to_one_profile_and_relinking_a_profile_replaces_its_devi
     assert repository.monitoring_links() == {child.id: "device-child-02", other.id: "device-child-01"}
 
 
-def test_archiving_keeps_the_link_and_unlinking_removes_only_the_link(repository):
+def test_archiving_releases_the_link_so_another_profile_can_take_the_device(repository):
+    # Component 4's review of #97 (29 Dec 2026): a link kept by an archived profile hid the device from every
+    # other profile, with no way to unlink it. The owner chose to release it on archive.
     child = repository.create("Alex", submission_token=uuid4())
+    other = repository.create("Sam", submission_token=uuid4())
     repository.link_monitoring(child.id, "device-child-01")
     repository.archive(child.id)
-    assert repository.monitoring_links() == {child.id: "device-child-01"}
+    assert repository.monitoring_links() == {}
     with pytest.raises(ProfileError, match="Restore this profile"):
         repository.link_monitoring(child.id, "device-child-02")
-    repository.restore(child.id)
-    assert repository.monitoring_links() == {child.id: "device-child-01"}
+    repository.link_monitoring(other.id, "device-child-01")
+    repository.restore(child.id)          # a restored profile is linked again by the parent
+    assert repository.monitoring_links() == {other.id: "device-child-01"}
+
+
+def test_unlinking_removes_only_the_link(repository):
+    child = repository.create("Alex", submission_token=uuid4())
+    repository.link_monitoring(child.id, "device-child-01")
     repository.unlink_monitoring(child.id)
     assert repository.monitoring_links() == {}
     assert repository.list_profiles() == [repository.get(child.id)]
@@ -122,6 +131,63 @@ def test_the_profile_page_links_and_unlinks_a_device(temp_db, tmp_path, monkeypa
         assert repository.monitoring_links() == {}
         assert [profile.id for profile in repository.list_profiles()] == [alex.id, sam.id]
     assert sum("Monitoring data has not been connected" in item.value for item in at.caption) == 2
+
+
+def profile_page(tmp_path, monkeypatch, devices, names):
+    """The Child Profiles page over a temporary profile database: `devices` with one stored session each, and the
+    profiles `names`, created in order. Returns the page, the database path and the profiles."""
+    path = tmp_path / "profiles.db"
+    monkeypatch.setenv(PROFILE_DB_ENV, str(path))
+    for device in devices:
+        store_sessions(device, 1)
+    with closing(ChildProfileRepository(path)) as repository:
+        created = [repository.create(name, submission_token=uuid4()) for name in names]
+    return AppTest.from_file(PROFILE_PAGE, default_timeout=30), path, created
+
+
+def links_in(path):
+    with closing(ChildProfileRepository(path)) as repository:
+        return repository.monitoring_links()
+
+
+def test_archiving_a_linked_profile_on_the_page_frees_its_device(temp_db, tmp_path, monkeypatch):
+    at, path, (alex, sam) = profile_page(tmp_path, monkeypatch, ["device-child-01"], ["Alex", "Sam"])
+    with closing(ChildProfileRepository(path)) as repository:
+        repository.link_monitoring(alex.id, "device-child-01")
+    at.run()
+    assert monitoring_choice(at, 1).options == ["Not connected"]              # Sam: the device is Alex's
+    assert any(item.value == "Archiving also disconnects the monitoring records (device-child-01). "
+               "Every recorded session stays." for item in at.caption)
+    [box for box in at.checkbox if box.label == "I confirm that I want to archive this profile."][0].check()
+    [button for button in at.button if button.label == "Archive profile"][0].click().run()
+    assert at.success[0].value == "Child profile archived."
+    assert links_in(path) == {}
+    assert monitoring_choice(at).options == ["Not connected", "device-child-01"]  # Sam, now the only active card
+
+
+# Component 4's review of #97 (29 Dec 2026): when the device list changed between choosing and saving, the
+# choice went back to the saved one, and the page still said "Monitoring records updated."
+
+def test_a_device_that_appears_before_saving_keeps_the_parents_choice(temp_db, tmp_path, monkeypatch):
+    at, path, (alex,) = profile_page(tmp_path, monkeypatch, ["device-child-01"], ["Alex"])
+    at.run()
+    monitoring_choice(at).set_value("device-child-01")
+    store_sessions("device-child-02", 1)        # a live session stores a new device before the parent saves
+    save_monitoring(at)
+    assert links_in(path) == {alex.id: "device-child-01"}
+    assert at.success[0].value == "Monitoring records updated."
+
+
+def test_a_device_taken_by_another_profile_before_saving_is_not_reported_as_saved(temp_db, tmp_path, monkeypatch):
+    at, path, (alex, sam) = profile_page(tmp_path, monkeypatch, ["device-child-01"], ["Alex", "Sam"])
+    at.run()
+    monitoring_choice(at).set_value("device-child-01")                 # on Alex's card
+    with closing(ChildProfileRepository(path)) as repository:          # meanwhile, in another tab
+        repository.link_monitoring(sam.id, "device-child-01")
+    save_monitoring(at)
+    assert links_in(path) == {sam.id: "device-child-01"}
+    assert not at.success
+    assert any(item.value == "Monitoring records not changed." for item in at.info)
 
 
 def linked_dashboard(profiles, device):

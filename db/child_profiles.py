@@ -199,7 +199,7 @@ class ChildProfileRepository:
             session.execute(delete(_MonitoringLinkRow).where(_MonitoringLinkRow.profile_id == profile.id))
 
     def monitoring_links(self):
-        """Every profile's linked monitoring child_id, archived profiles included."""
+        """Every profile's linked monitoring child_id. An archived profile has none: archiving releases it."""
         statement = select(_MonitoringLinkRow.profile_id, _MonitoringLinkRow.child_id)
         with self._session() as session:
             return dict(session.execute(statement).all())
@@ -215,7 +215,10 @@ class ChildProfileRepository:
         )
 
     def archive(self, profile_id):
-        return self._change(profile_id, archived=False, archived_at=utcnow())
+        """Archive an active profile and release its monitoring link in the same transaction, so another
+        profile can link that device (Component 4's review of #97). Restoring does not bring the link back;
+        every stored session stays."""
+        return self._change(profile_id, archived=False, release_link=True, archived_at=utcnow())
 
     def restore(self, profile_id):
         return self._change(profile_id, archived=True, archived_at=None)
@@ -228,7 +231,7 @@ class ChildProfileRepository:
             raise ProfileError("This profile could not be found.")
         return row
 
-    def _change(self, profile_id, *, archived, error=None, **values):
+    def _change(self, profile_id, *, archived, error=None, release_link=False, **values):
         key = _uuid(profile_id, "This profile could not be found.")
         column = _ProfileRow.archived_at
         status = column.is_not(None) if archived else column.is_(None)
@@ -240,4 +243,6 @@ class ChildProfileRepository:
             row = self._get(session, key)
             if not result.rowcount and error:
                 raise ProfileError(error)
+            if release_link and result.rowcount:
+                session.execute(delete(_MonitoringLinkRow).where(_MonitoringLinkRow.profile_id == key))
             return _snapshot(row)
