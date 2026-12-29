@@ -84,6 +84,26 @@ python -m streamlit run ui/app.py --server.address 127.0.0.1
 - **Emotional Pattern** shows a child's current emotional pattern and recent trend using local Component 3 session records or clearly labeled demo records.
 - **Behavioral Anomaly** shows unusual activity, changes from the child's own history, an explanation of the AI assessment, supportive next steps, and independent safety alerts.
 
+### A device's recorded sessions
+
+Component 3 stores each session under the device's `child_id` (the live pipeline uses `device-child-01`).
+To show them for a child:
+
+1. On **Child Profiles**, open the child's **Monitoring Records**, choose the device and select
+   **Save monitoring records**. The list shows the `child_id`s that have sessions in the database.
+2. Select the child in the sidebar (with one active profile, a new browser session selects it).
+   **Emotional Pattern** and the **Overview** then use that device's sessions; a pattern needs at
+   least 3. Their caption gives the number of sessions and the time of the latest, in the computer's
+   local time. The other pages say that daily activity is not connected yet. The dashboard reads the
+   database on each rerun: refresh the page to see a new session.
+
+A device links to one profile only. The link is kept in the profile database
+(`~/.parent-dashboard/child_profiles.db`, or `CHILD_PROFILES_DB_PATH`), never in `project.db`.
+Archiving a profile also removes its link, so another profile can take the device; after a
+restore, link the device again. Unlinking or archiving a profile never deletes a session. The dashboard and the live pipeline both
+read `DATABASE_URL` (default `project.db` in the folder they start from), so start both from the
+repository root. Give mock runs another `DATABASE_URL`, or they appear as the device's sessions.
+
 Both functions run locally with their saved models. The default session database is `project.db`. PP2 methods and evaluation results are available in the [Function 02 guide](component4_profiling_xai/PP2_FUNCTION02.md) and [optimization report](component4_profiling_xai/PP2_FUNCTION02_OPTIMIZATION.md).
 
 The Emotional Pattern page uses the trained artifacts committed in

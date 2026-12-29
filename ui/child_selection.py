@@ -8,9 +8,11 @@ from datetime import date
 from hashlib import sha256
 from uuid import uuid4
 
+import pandas as pd
 import streamlit as st
 from sqlalchemy.exc import SQLAlchemyError
 
+from db import comp3
 from db.child_profiles import AVATARS, ChildProfileRepository, ProfileStorageError
 from ui import activity_summary, safety_summary, services, theme
 
@@ -34,6 +36,10 @@ CSV_WIDGET_PREFIX = "f2_csv_"
 SQLITE_TEST_ENV = "C4_SQLITE_TEST_DB"
 SQLITE_TEST_CHILD = "dashboard_sqlite_test_child"
 _SQLITE_TEST_CONTEXT = "dashboard_sqlite_test_context"
+_MONITORING_LINKS = "dashboard_monitoring_links"
+NOT_CONNECTED = "Monitoring data has not been connected for this child."
+DAILY_NOT_CONNECTED = "Daily activity is not connected yet."
+LINKED_NOT_CONNECTED = f"{DAILY_NOT_CONNECTED} The Emotional Pattern page shows this child's recorded sessions."
 
 
 def sqlite_test_enabled():
@@ -76,6 +82,15 @@ def sqlite_test_context():
         st.stop()
     st.caption(f"SQLite testing mode · Synthetic test data · Child {context[0]}")
     return context
+
+
+def monitoring_device_ids():
+    """The child_ids Component 3 has stored sessions under, or None if they cannot be read."""
+    try:
+        return comp3.list_child_ids()
+    except (OSError, SQLAlchemyError) as error:
+        services.log_assessment_failure("monitoring records", "device list", error)
+        return None
 
 
 def _profile_labels(profiles):
@@ -236,6 +251,34 @@ def selected_profile():
     return st.session_state.get(_PROFILE_SNAPSHOT)
 
 
+def selected_monitoring_child():
+    """The child_id of the monitoring records linked to the selected profile, only in local mode."""
+    profile = selected_profile()
+    if profile is None:
+        return None
+    return st.session_state.get(_MONITORING_LINKS, {}).get(profile.id)
+
+
+def monitoring_source(child):
+    """A session source over what Component 3 stored for one linked device."""
+    return {"source": "database", "child_ids": [child], "sessions": None}
+
+
+def recorded_sessions_caption(sessions):
+    """The caption over a linked device's sessions: how many, and when the latest was recorded,
+    in this computer's local time (Component 3 stores UTC)."""
+    caption = f"Recorded sessions from this device · {theme.plural(len(sessions), 'session')}"
+    if sessions.empty:
+        return caption
+    latest = pd.to_datetime(sessions["timestamp"], utc=True).max().to_pydatetime().astimezone()
+    return f"{caption} · latest session {latest.day} {latest:%b %Y, %H:%M}"
+
+
+def connection_message():
+    """What a local page that cannot show records says about the selected profile."""
+    return LINKED_NOT_CONNECTED if selected_monitoring_child() else NOT_CONNECTED
+
+
 def selected_profile_label(*, include_avatar=False):
     profile = selected_profile()
     if profile is None:
@@ -253,9 +296,11 @@ def profile_ui_key(profile_id):
 
 def render_profile_selector():
     with st.sidebar:
+        links = {}
         try:
             with closing(ChildProfileRepository()) as repository:
                 profiles = repository.list_profiles()
+                links = repository.monitoring_links()
         except (OSError, ProfileStorageError, SQLAlchemyError):
             profiles = []
             st.session_state[_HAS_ACTIVE_PROFILES] = None
@@ -266,6 +311,10 @@ def render_profile_selector():
                 st.caption("Add a child profile on the Child Profiles page.")
 
         labels = _profile_labels(profiles)
+        if SELECTED_PROFILE not in st.session_state and len(labels) == 1:
+            # A new browser session with one active profile: there is nothing to choose between.
+            # A stored, cleared or invalid choice is never replaced.
+            st.session_state[SELECTED_PROFILE] = next(iter(labels))
         selected = st.session_state.get(SELECTED_PROFILE)
         if not isinstance(selected, str) or selected not in labels:
             selected = None
@@ -281,6 +330,7 @@ def render_profile_selector():
         st.session_state[_PROFILE_SNAPSHOT] = next(
             (profile for profile in profiles if profile.id == selected), None,
         )
+        st.session_state[_MONITORING_LINKS] = links
 
 
 def render_demo_control():
@@ -289,7 +339,19 @@ def render_demo_control():
             st.caption("Demo Mode uses fictional data. Each assessment has its own demo child selector.")
 
 
-def show_assessment_context(title, *, show_title=True):
+def monitoring_context(title):
+    """For a page that shows a linked device's sessions. Demo Mode: None. A selected profile with
+    linked monitoring records: the page title, then (child_id, source). Otherwise stop the page."""
+    if demo_mode_active():
+        return None
+    child = selected_monitoring_child()
+    if child is None:
+        show_assessment_context(title, link_profiles=True)
+    theme.page_header(title)
+    return child, monitoring_source(child)
+
+
+def show_assessment_context(title, *, show_title=True, link_profiles=False):
     """Stop before scoring unless the parent explicitly enabled Demo Mode."""
     if demo_mode_active():
         return
@@ -301,5 +363,8 @@ def show_assessment_context(title, *, show_title=True):
         st.info("Select a child profile in the sidebar, or turn on Demo Mode to explore fictional data.")
     else:
         with theme.card("selected-profile", label):
-            st.info("Monitoring data has not been connected for this child.")
+            st.info(connection_message())
+            if link_profiles:
+                st.page_link("dashboard_pages/child_profile.py", label="Connect monitoring records",
+                             icon=":material/person:")
     st.stop()

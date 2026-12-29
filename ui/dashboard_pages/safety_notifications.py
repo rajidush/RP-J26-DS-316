@@ -6,7 +6,7 @@ from ui import child_selection, safety_summary, services, theme
 def local_safety():
     child = child_selection.selected_profile_label(include_avatar=True)
     if child:
-        theme.card("safety-child", child, "Monitoring data has not been connected for this child.")
+        theme.card("safety-child", child, child_selection.connection_message())
     elif child_selection.has_active_profiles() is False:
         st.info("There are no active child profiles.")
         st.page_link("dashboard_pages/child_profile.py", label="Go to Child Profiles", icon=":material/person:")

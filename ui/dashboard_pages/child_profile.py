@@ -56,7 +56,38 @@ def add_profile(repository):
                 )
 
 
-def profile_card(repository, profile):
+def monitoring_records(repository, profile, key, links, devices):
+    linked = links.get(profile.id)
+    st.caption(f"Monitoring records: {linked}" if linked else "Monitoring data has not been connected.")
+    with st.expander("Monitoring Records"):
+        if devices is None:
+            st.caption("Monitoring records are unavailable. Please try again later.")
+            return
+        taken = {child for owner, child in links.items() if owner != profile.id}
+        options = [None, *sorted({*devices, *filter(None, [linked])} - taken)]
+        with st.form(f"monitoring-profile-{key}"):
+            # A fixed key keeps the parent's choice when the device list changes before they save (a new
+            # session's device, or a device another profile took). Without it Streamlit made a new widget,
+            # back at the saved choice (Component 4's review of #97).
+            choice = st.selectbox(
+                "Monitoring records", options, index=options.index(linked),
+                format_func=lambda value: value or "Not connected", key=f"monitoring-choice-{key}",
+            )
+            st.caption("Choose the device whose recorded sessions belong to this child." if devices else
+                       "No monitoring records are stored yet. They appear after the first session.")
+            if st.form_submit_button("Save monitoring records"):
+                if choice == linked:
+                    # Nothing to save, also when the chosen device is no longer offered: never say "updated".
+                    st.info("Monitoring records not changed.")
+                else:
+                    save(
+                        lambda: repository.unlink_monitoring(profile.id) if choice is None else
+                        repository.link_monitoring(profile.id, choice),
+                        "Monitoring records updated.",
+                    )
+
+
+def profile_card(repository, profile, links, devices):
     key = child_selection.profile_ui_key(profile.id)
     title = " ".join(filter(None, (AVATARS.get(profile.avatar), profile.display_name)))
     details = "Archived" if profile.archived else "Active"
@@ -67,7 +98,6 @@ def profile_card(repository, profile):
             if st.button("Restore Profile", key=f"restore-{key}"):
                 save(lambda: repository.restore(profile.id), "Child profile restored.")
             return
-        st.caption("Monitoring data has not been connected.")
         with st.expander("Edit Profile"):
             with st.form(f"edit-profile-{key}"):
                 name, age_group, avatar = profile_fields(profile)
@@ -76,7 +106,11 @@ def profile_card(repository, profile):
                         lambda: repository.edit(profile.id, name, age_group=age_group, avatar=avatar),
                         "Child profile updated.",
                     )
+        monitoring_records(repository, profile, key, links, devices)
         with st.expander("Archive Profile"):
+            if links.get(profile.id):
+                st.caption(f"Archiving also disconnects the monitoring records ({links[profile.id]}). "
+                           "Every recorded session stays.")
             with st.form(f"archive-profile-{key}", clear_on_submit=True):
                 confirmed = st.checkbox("I confirm that I want to archive this profile.")
                 if st.form_submit_button("Archive profile"):
@@ -88,6 +122,8 @@ def profile_card(repository, profile):
 
 def render_profiles(repository):
     profiles = repository.list_all()
+    links = repository.monitoring_links()
+    devices = child_selection.monitoring_device_ids()
     feedback = st.session_state.pop("profiles_feedback", None)
     if feedback:
         st.success(feedback)
@@ -97,14 +133,14 @@ def render_profiles(repository):
     if not active:
         st.info("No active child profiles. Add a profile to get started.")
     for profile in active:
-        profile_card(repository, profile)
+        profile_card(repository, profile, links, devices)
 
     with st.expander("Archived profiles"):
         archived = [profile for profile in profiles if profile.archived]
         if not archived:
             st.caption("No archived profiles.")
         for profile in archived:
-            profile_card(repository, profile)
+            profile_card(repository, profile, links, devices)
 
 
 theme.page_header("Child Profiles", "Manage the child profiles saved on this device.")
