@@ -14,7 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from db import comp3
 from db.child_profiles import AVATARS, ChildProfileRepository, ProfileStorageError
-from ui import activity_summary, safety_summary, services, theme
+from ui import activity_summary, safety_summary, services, session_alerts, theme
 
 
 SELECTED_PROFILE = "dashboard_selected_profile_id"
@@ -264,14 +264,25 @@ def monitoring_source(child):
     return {"source": "database", "child_ids": [child], "sessions": None}
 
 
+def monitoring_records(child):
+    """Every record Component 3 stored for one linked device, oldest first, or None if they cannot be read.
+    Whole records: services.sessions_for_child() keeps Function 1's columns only, without dialogue_summary and
+    urgent_reason, which the Safety Notifications list needs (ticket 36)."""
+    try:
+        return comp3.get_sessions_for_child(child)
+    except (OSError, SQLAlchemyError) as error:
+        services.log_assessment_failure("monitoring records", "session list", error)
+        return None
+
+
 def recorded_sessions_caption(sessions):
     """The caption over a linked device's sessions: how many, and when the latest was recorded,
     in this computer's local time (Component 3 stores UTC)."""
-    caption = f"Recorded sessions from this device · {theme.plural(len(sessions), 'session')}"
+    caption = f"{session_alerts.RECORDED_SESSIONS} · {theme.plural(len(sessions), 'session')}"
     if sessions.empty:
         return caption
     latest = pd.to_datetime(sessions["timestamp"], utc=True).max().to_pydatetime().astimezone()
-    return f"{caption} · latest session {latest.day} {latest:%b %Y, %H:%M}"
+    return f"{caption} · latest session {session_alerts.local_time(latest)}"
 
 
 def connection_message():

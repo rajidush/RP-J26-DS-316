@@ -94,8 +94,17 @@ To show them for a child:
 2. Select the child in the sidebar (with one active profile, a new browser session selects it).
    **Emotional Pattern** and the **Overview** then use that device's sessions; a pattern needs at
    least 3. Their caption gives the number of sessions and the time of the latest, in the computer's
-   local time. The other pages say that daily activity is not connected yet. The dashboard reads the
-   database on each rerun: refresh the page to see a new session.
+   local time. **Safety Notifications** lists the device's flagged (escalated) sessions, newest first,
+   in two groups: **Urgent Sessions** (urgent reason self harm, harm to others or acute distress; its
+   Parent Guidance gives the helplines 1926 and 1333) and **Flagged for Review** (every other flagged
+   session; one stored before urgent reasons existed says that its urgency was not recorded). The
+   Overview's Safety Alerts card counts them in one line. **Behavioral Anomaly** and **Activity
+   Summary** say that daily activity is not connected yet. The dashboard reads the database on each
+   rerun: refresh the page to see a new session.
+
+The list puts Component 3's `dialogue_summary` into parent words (`ui/session_alerts.py`); a part it
+has no words for is shown as stored. `integration/integration_tests/test_session_alerts_format.py`
+runs real Component 3 summaries through it, so it fails if Component 3 changes that format.
 
 A device links to one profile only. The link is kept in the profile database
 (`~/.parent-dashboard/child_profiles.db`, or `CHILD_PROFILES_DB_PATH`), never in `project.db`.

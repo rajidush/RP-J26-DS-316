@@ -1,7 +1,7 @@
 import streamlit as st
 from sqlalchemy.exc import SQLAlchemyError
 
-from ui import child_selection, overview_summary, services, theme
+from ui import child_selection, overview_summary, services, session_alerts, theme
 
 
 def linked_card(key, title, message, page, label, icon):
@@ -127,8 +127,14 @@ def local_overview():
             linked_card("overview-behavioral", "Behavioral Activity", daily,
                         "behavioral_anomaly", "Open Behavioral Anomaly", "monitoring")
         guidance = summary.related if summary else ""
+        # The device's flagged sessions in one line (ticket 36); the list and the helplines are on Safety
+        # Notifications, which the card links to.
+        records = child_selection.monitoring_records(device)
+        alerts = None if records is None else session_alerts.summarize(records)
         supporting_cards(
-            daily, guidance or "Parent guidance is unavailable without a supported assessment.", activity=daily,
+            session_alerts.LOAD_FAILED if alerts is None else alerts.overview,
+            guidance or "Parent guidance is unavailable without a supported assessment.",
+            safety_caption=daily, safety_urgent=bool(alerts and alerts.urgent), activity=daily,
         )
         return
     emotional, behavioral = st.columns(2)
@@ -144,10 +150,13 @@ def local_overview():
     )
 
 
-def supporting_cards(safety, guidance, *, safety_caption=None, guidance_caption=None,
+def supporting_cards(safety, guidance, *, safety_caption=None, safety_urgent=False, guidance_caption=None,
                      activity=None, activity_caption=None):
+    """safety_urgent shows the safety line in a red box."""
     left, right = st.columns(2)
-    with left, theme.card("overview-safety", "Safety Alerts", safety):
+    with left, theme.card("overview-safety", "Safety Alerts", None if safety_urgent else safety):
+        if safety_urgent:
+            st.error(safety, icon=":material/priority_high:")
         if safety_caption:
             st.caption(safety_caption)
         st.page_link("dashboard_pages/safety_notifications.py", label="Open Safety Notifications", icon=":material/notifications:")

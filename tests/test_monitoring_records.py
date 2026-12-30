@@ -306,7 +306,8 @@ def test_the_daily_activity_pages_say_daily_activity_is_not_connected_for_a_link
         profiles, navigate_dashboard):
     store_sessions("device-child-01", 3)
     at = linked_dashboard(profiles, "device-child-01")
-    for title in ("Behavioral Anomaly", "Safety Notifications", "Activity Summary"):
+    # Safety Notifications lists the device's flagged sessions instead (ticket 36, test_safety_session_list.py).
+    for title in ("Behavioral Anomaly", "Activity Summary"):
         navigate_dashboard(at, title)
         assert not at.exception, (title, [error.value for error in at.exception])
         text = main_text(at)
