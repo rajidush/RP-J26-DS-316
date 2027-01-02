@@ -11,7 +11,7 @@ from db import child_profiles
 from db.comp3 import save_comp3_output
 from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
-from test_monitoring_records import linked_dashboard, local_time
+from test_monitoring_records import OlderDashboard, linked_dashboard, local_time
 from ui import child_selection as selection, session_alerts
 
 DEVICE = "device-child-01"
@@ -161,6 +161,32 @@ def test_a_device_moved_from_an_archived_profile_shows_the_new_profile_none_of_i
     navigate_dashboard(at, "Safety Notifications")
     assert [block.label for block in notification_expanders(at)] == [f"{sams} · Flagged for review"]
     assert "Recorded sessions from this device · 1 session · 1 flagged" in main_text(at)
+
+
+def test_a_device_an_older_dashboard_moved_shows_the_new_profile_its_own_sessions(
+        profiles, navigate_dashboard, monkeypatch):  # noqa: F811
+    # Component 4's second review of #101, Risk 1: this change had opened the profile database, then a dashboard from
+    # before it archived Alex and linked Sam, writing no period; Sam's sessions disappeared.
+    def at_hour(hours):
+        monkeypatch.setattr(child_profiles, "utcnow", lambda: FIRST + timedelta(hours=hours))
+    alex = profiles.create("Alex", submission_token=uuid4())
+    sam = profiles.create("Sam", submission_token=uuid4())
+    at_hour(-1)
+    profiles.link_monitoring(alex.id, DEVICE)
+    store(0, urgent_reason="self_harm")
+    older = OlderDashboard(profiles.path)
+    older.archive(alex, FIRST + timedelta(hours=2))
+    older.link(sam, DEVICE, FIRST + timedelta(hours=3))
+    sams = store(4)
+    at_hour(5)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.selectbox(key=selection.PROFILE_WIDGET).set_value(sam.id).run()
+    navigate_dashboard(at, "Safety Notifications")
+    assert not at.exception, [error.value for error in at.exception]
+    assert [block.label for block in notification_expanders(at)] == [f"{sams} · Flagged for review"]
+    text = main_text(at)
+    assert "Recorded sessions from this device · 1 session · 1 flagged" in text
+    assert "Words about hurting themselves" not in text and not at.main.error
 
 
 def test_when_the_database_cannot_be_read_both_pages_say_so(profiles, navigate_dashboard):  # noqa: F811

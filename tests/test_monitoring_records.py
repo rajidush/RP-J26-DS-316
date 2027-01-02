@@ -94,7 +94,9 @@ def test_a_profile_database_from_before_the_link_table_gains_it_without_a_migrat
 
 # Component 4's review of #101 (30 Dec 2026): a device unlinked from an archived profile and linked to another showed
 # the new profile the first child's sessions. The owner's rule (2 Jan 2027): a session belongs to the profile the
-# device was linked to when it was recorded; one recorded while the device was unlinked, to the next profile linked.
+# device was linked to when it was recorded. After Component 4's second review (2 Jan 2027), one recorded while the
+# device was linked to no profile belongs to a profile only if the links before and after it are both that profile's;
+# before the device's first link, to the first profile linked (a device is offered only once it has a session).
 
 T0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
@@ -144,8 +146,8 @@ def test_a_device_moved_to_another_profile_shows_it_none_of_the_first_childs_ses
     records = sessions_on(0.5, 1, 3, 4.5, 6, 8)
     # Before the first link: the sessions that made the parent link the device (it is offered only once it has one).
     assert owned(repository, alex, "device-child-01", records) == ["day 0.5", "day 1", "day 3", "day 4.5"]
-    # Recorded while unlinked (day 6), then Sam's own.
-    assert owned(repository, sam, "device-child-01", records) == ["day 6", "day 8"]
+    # Day 6, recorded while unlinked between Alex's link and Sam's, is neither child's.
+    assert owned(repository, sam, "device-child-01", records) == ["day 8"]
 
 
 def test_a_restored_profile_linked_again_sees_its_own_sessions_but_not_the_other_childs(repository, clock):
@@ -164,8 +166,26 @@ def test_a_restored_profile_linked_again_sees_its_own_sessions_but_not_the_other
     clock.on(8)
     repository.link_monitoring(alex.id, "device-child-01")
     records = sessions_on(2, 3.5, 5, 6.5, 9)
-    assert owned(repository, alex, "device-child-01", records) == ["day 2", "day 6.5", "day 9"]
-    assert owned(repository, sam, "device-child-01", records) == ["day 3.5", "day 5"]
+    assert owned(repository, alex, "device-child-01", records) == ["day 2", "day 9"]
+    assert owned(repository, sam, "device-child-01", records) == ["day 5"]     # 3.5 and 6.5: between two children
+
+
+def test_a_session_recorded_while_unlinked_is_shown_once_the_same_profile_is_linked_again(repository, clock):
+    alex = repository.create("Alex", submission_token=uuid4())
+    clock.on(1)
+    repository.link_monitoring(alex.id, "device-child-01")
+    clock.on(2)
+    repository.unlink_monitoring(alex.id)
+    records = sessions_on(1.5, 2.5, 4.5, 5.5)
+    assert owned(repository, alex, "device-child-01", records) == ["day 1.5"]       # day 2.5: no one's yet
+    clock.on(3)
+    repository.link_monitoring(alex.id, "device-child-01")
+    clock.on(4)
+    repository.archive(alex.id)
+    clock.on(5)
+    repository.restore(alex.id)
+    repository.link_monitoring(alex.id, "device-child-01")
+    assert owned(repository, alex, "device-child-01", records) == ["day 1.5", "day 2.5", "day 4.5", "day 5.5"]
 
 
 def test_a_profile_moved_to_another_device_keeps_its_sessions_on_the_first_up_to_the_move(repository, clock):
@@ -181,7 +201,7 @@ def test_a_profile_moved_to_another_device_keeps_its_sessions_on_the_first_up_to
     repository.link_monitoring(sam.id, "device-child-01")
     first = sessions_on(0, 2.5, 4, 6)
     assert owned(repository, alex, "device-child-01", first) == ["day 0", "day 2.5"]
-    assert owned(repository, sam, "device-child-01", first) == ["day 4", "day 6"]
+    assert owned(repository, sam, "device-child-01", first) == ["day 6"]      # day 4: between Alex's link and Sam's
     assert owned(repository, alex, "device-child-02", sessions_on(0, 4)) == ["day 0", "day 4"]
     assert [(period.profile_id, period.linked_at, period.ended_at)
             for period in repository.monitoring_periods()["device-child-01"]] == [
@@ -218,6 +238,96 @@ def test_a_link_from_before_the_link_history_keeps_every_session_of_its_device(t
             assert [(period.profile_id, period.linked_at, period.ended_at)
                     for period in reopened.monitoring_periods()["device-child-01"]] == [(alex.id, day(3), None)]
             assert owned(reopened, alex, "device-child-01", sessions_on(1, 5)) == ["day 1", "day 5"]
+
+
+# Component 4's second review of #101 (2 Jan 2027), Risk 1: after this change had opened a profile database, a dashboard
+# from before it moved the device. The first child's period stayed open, so the new child's sessions disappeared. Each
+# opening of the database now reconciles the periods with the links.
+
+class OlderDashboard:
+    """The link changes of a dashboard from before the link history (main before #101), which write no period."""
+    def __init__(self, path):
+        self.path = path
+
+    def _run(self, *statements):
+        with closing(sqlite3.connect(self.path)) as connection:
+            for statement, parameters in statements:
+                connection.execute(statement, parameters)
+            connection.commit()
+
+    def link(self, profile, device, moment):
+        self._run(("INSERT OR REPLACE INTO profile_monitoring_links (profile_id, child_id, linked_at) VALUES (?, ?, ?)",
+                   (profile.id, device, stamp(moment))))
+
+    def unlink(self, profile):
+        self._run(("DELETE FROM profile_monitoring_links WHERE profile_id = ?", (profile.id,)))
+
+    def archive(self, profile, moment):
+        self._run(("UPDATE child_profiles SET archived_at = ?, updated_at = ? WHERE id = ?",
+                   (stamp(moment), stamp(moment), profile.id)),
+                  ("DELETE FROM profile_monitoring_links WHERE profile_id = ?", (profile.id,)))
+
+
+def stamp(moment):
+    """A moment as the profile database stores it (UTC, no offset)."""
+    return moment.strftime("%Y-%m-%d %H:%M:%S.%f")
+
+
+def periods_of(repository, device):
+    return [(period.profile_id, period.linked_at, period.ended_at)
+            for period in repository.monitoring_periods()[device]]
+
+
+def test_a_device_moved_by_an_older_dashboard_is_reconciled_when_the_database_is_next_opened(tmp_path, clock):
+    path = tmp_path / "profiles.db"
+    with closing(ChildProfileRepository(path)) as repository:
+        alex = repository.create("Alex", submission_token=uuid4())
+        sam = repository.create("Sam", submission_token=uuid4())
+        clock.on(1)
+        repository.link_monitoring(alex.id, "device-child-01")
+    older = OlderDashboard(path)
+    older.archive(alex, day(3))
+    older.link(sam, "device-child-01", day(5))
+    clock.on(9)
+    for _ in range(2):      # reopening again changes nothing
+        with closing(ChildProfileRepository(path)) as reopened:
+            assert periods_of(reopened, "device-child-01") == [(alex.id, day(1), day(3)), (sam.id, day(5), None)]
+            records = sessions_on(2, 4, 6)
+            assert owned(reopened, sam, "device-child-01", records) == ["day 6"]
+            assert owned(reopened, alex, "device-child-01", records) == ["day 2"]
+
+
+def test_a_link_an_older_dashboard_replaced_ends_at_the_first_link_made_after_it(tmp_path, clock):
+    # That dashboard did not record when a link ended; it ended by the time the profile or the device was linked again.
+    path = tmp_path / "profiles.db"
+    with closing(ChildProfileRepository(path)) as repository:
+        alex = repository.create("Alex", submission_token=uuid4())
+        sam = repository.create("Sam", submission_token=uuid4())
+        clock.on(1)
+        repository.link_monitoring(alex.id, "device-child-01")
+    older = OlderDashboard(path)
+    older.link(alex, "device-child-02", day(3))          # Alex moves to another device,
+    older.link(sam, "device-child-01", day(4))           # then Sam takes Alex's first one
+    clock.on(9)
+    with closing(ChildProfileRepository(path)) as reopened:
+        assert periods_of(reopened, "device-child-01") == [(alex.id, day(1), day(3)), (sam.id, day(4), None)]
+        assert periods_of(reopened, "device-child-02") == [(alex.id, day(3), None)]
+        assert owned(reopened, sam, "device-child-01", sessions_on(2, 3.5, 5)) == ["day 5"]
+
+
+def test_a_link_an_older_dashboard_removed_with_nothing_linked_since_ends_when_the_database_is_opened(tmp_path, clock):
+    path = tmp_path / "profiles.db"
+    with closing(ChildProfileRepository(path)) as repository:
+        alex = repository.create("Alex", submission_token=uuid4())
+        clock.on(1)
+        repository.link_monitoring(alex.id, "device-child-01")
+    OlderDashboard(path).unlink(alex)
+    clock.on(6)
+    with closing(ChildProfileRepository(path)) as reopened:
+        assert periods_of(reopened, "device-child-01") == [(alex.id, day(1), day(6))]
+        clock.on(8)
+        reopened.link_monitoring(alex.id, "device-child-01")
+        assert owned(reopened, alex, "device-child-01", sessions_on(5, 7, 9)) == ["day 5", "day 7", "day 9"]
 
 
 @pytest.mark.parametrize("child_id", ["", "x" * 65, None, 7])

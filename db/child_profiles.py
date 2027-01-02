@@ -7,7 +7,9 @@ in the research database.
 Each link is also kept as a period (when it began and ended), because a device can move
 from one child's profile to another's. A session belongs to the profile the device was
 linked to when the session was recorded (owned_sessions()), so a profile never shows the
-sessions of a child the device was linked to before (Component 4's review of #101).
+sessions of a child the device was linked to before (Component 4's reviews of #101).
+Every opening matches the periods to the links, because an older dashboard changes links
+without writing periods.
 """
 
 import os
@@ -17,8 +19,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, ForeignKey, Integer, String, URL, and_, create_engine, delete, exists, inspect,
-    make_url, select, update,
+    CheckConstraint, DateTime, ForeignKey, Integer, String, URL, create_engine, delete, make_url, select, update,
 )
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -102,13 +103,20 @@ class LinkPeriod:
 
 def session_owner(periods, moment):
     """The profile a device's session recorded at `moment` belongs to, or None. `periods` are the device's, oldest
-    first (ChildProfileRepository.monitoring_periods()). It is the profile the device was linked to at that moment,
-    or, for a session recorded while it was unlinked, the next profile linked to it. So the sessions that made a
-    parent link a new device (it is offered only once it has one) are that child's. A device links to one profile
-    at a time, so the owner is the first period not yet ended at that moment."""
+    first (ChildProfileRepository.monitoring_periods()); a device links to one profile at a time. It is the profile
+    the device was linked to at that moment. A session recorded while the device was linked to no profile:
+    - before its first link, the first profile linked: the sessions that made a parent link a new device (it is
+      offered only once it has one) are that child's;
+    - between two links, the profile only if both are its own (unlinked and linked again, or archived, restored and
+      linked again). Between two children's links it is neither's, so it is never shown to another child's parent
+      (Component 4's second review of #101); after the last link ended, no one's yet."""
+    before = None
     for period in periods:
+        if moment < period.linked_at:
+            return period.profile_id if before is None or before.profile_id == period.profile_id else None
         if period.ended_at is None or moment < period.ended_at:
             return period.profile_id
+        before = period
     return None
 
 
@@ -185,33 +193,47 @@ class ChildProfileRepository:
         self._engine = create_engine(
             URL.create("sqlite", database=str(self.path)), hide_parameters=True,
         )
+        self._session = sessionmaker(self._engine)
         try:
             with self._engine.begin() as connection:
                 connection.execute(CreateTable(_ProfileRow.__table__, if_not_exists=True))
                 connection.execute(CreateTable(_MonitoringLinkRow.__table__, if_not_exists=True))
-                new_history = not inspect(connection).has_table(_LinkPeriodRow.__tablename__)
                 connection.execute(CreateTable(_LinkPeriodRow.__table__, if_not_exists=True))
-                if new_history:     # from then on, every link change writes its period in the same transaction
-                    connection.execute(self._periods_for_links_without_one())
+            self._reconcile_periods()
         except SQLAlchemyError:
             self.close()
             raise
-        self._session = sessionmaker(self._engine)
 
     def close(self):
         self._engine.dispose()
 
+    def _reconcile_periods(self):
+        """Match the periods to the links, at every opening. This code writes a link's period with every link change,
+        but a dashboard from before the periods (#97) changes links without them, on the same database (Component 4's
+        second review of #101). It writes only if they differ:
+        - a link with no current period gets one from its link time. So a link from before the periods keeps the
+          sessions recorded before it, as on that dashboard; an earlier handover of the device was not recorded;
+        - a current period whose link is gone ends at the earliest time the records show it had: when its profile
+          was archived, or when the profile or the device was linked again; failing those, now."""
+        with self._session.begin() as session:
+            links = session.scalars(select(_MonitoringLinkRow)).all()
+            current = session.scalars(select(_LinkPeriodRow).where(_LinkPeriodRow.ended_at.is_(None))).all()
+            linked = {(link.profile_id, link.child_id) for link in links}
+            for period in current:
+                if (period.profile_id, period.child_id) not in linked:
+                    period.ended_at = self._end_of_unrecorded_link(session, period, links)
+            with_period = {(period.profile_id, period.child_id) for period in current if period.ended_at is None}
+            for link in links:
+                if (link.profile_id, link.child_id) not in with_period:
+                    session.add(_LinkPeriodRow(profile_id=link.profile_id, child_id=link.child_id,
+                                               linked_at=link.linked_at))
+
     @staticmethod
-    def _periods_for_links_without_one():
-        """A link made before the periods table (#97) gets a current period from its link time, so the sessions
-        before it stay the profile's, as before; an earlier handover of that device was not recorded."""
-        link, period = _MonitoringLinkRow, _LinkPeriodRow
-        without = ~exists().where(and_(period.profile_id == link.profile_id, period.child_id == link.child_id,
-                                       period.ended_at.is_(None)))
-        return insert(period).from_select(
-            ["profile_id", "child_id", "linked_at"],
-            select(link.profile_id, link.child_id, link.linked_at).where(without),
-        )
+    def _end_of_unrecorded_link(session, period, links):
+        ends = [utcnow(), session.get(_ProfileRow, period.profile_id).archived_at]
+        ends += [link.linked_at for link in links
+                 if link.profile_id == period.profile_id or link.child_id == period.child_id]
+        return max(as_utc(period.linked_at), min(as_utc(end) for end in ends if end is not None))
 
     @staticmethod
     def _end_period(session, profile_id, now):

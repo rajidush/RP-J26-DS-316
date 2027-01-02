@@ -114,11 +114,22 @@ restore, link the device again. Unlinking or archiving a profile never deletes a
 
 A device can move from one child's profile to another's, so each page shows a profile only its own
 sessions. The profile database keeps every link's period (when it began and ended). A session belongs
-to the profile the device was linked to when the session was recorded; a session recorded while the
-device was linked to no profile belongs to the next profile linked to it, so the sessions recorded
-before a parent first links a device are that child's. A link made before the periods were kept
-counts from its link time, with every earlier session; a handover before it was not recorded
-(`db/child_profiles.py`, `owned_sessions()`). The dashboard and the live pipeline both
+to the profile the device was linked to when the session was recorded. A session recorded while the
+device was linked to no profile:
+
+- before the device's first link belongs to the first profile linked, so the sessions recorded
+  before a parent first links a device are that child's;
+- between two links belongs to that profile only if both links are the same profile's (unlinked and
+  linked again, or archived, restored and linked again). Between two children's links it is shown to
+  neither parent, and it stays stored.
+
+Each time the profile database opens, the periods are matched to the links, because a dashboard
+from before the periods changes links without them. A period whose link is gone ends at the earliest
+time the records show: when its profile was archived, or when the profile or the device was linked
+again. A link made before the periods were kept counts from its link time, with every earlier
+session; a handover before it was not recorded (`db/child_profiles.py`, `owned_sessions()`).
+
+The dashboard and the live pipeline both
 read `DATABASE_URL` (default `project.db` in the folder they start from), so start both from the
 repository root. Give mock runs another `DATABASE_URL`, or they appear as the device's sessions.
 
