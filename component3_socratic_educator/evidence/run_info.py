@@ -1,5 +1,6 @@
 """Facts about the machine a run was recorded on, shared by the evidence scripts."""
 import json
+import os
 import platform
 import subprocess
 from pathlib import Path
@@ -15,14 +16,34 @@ def _run(cmd) -> str:
         return "not recorded"
 
 
+def _proc_field(path, key) -> str:
+    """One field of a Linux /proc file, such as /proc/cpuinfo's "model name" ("not recorded" when absent)."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return "not recorded"
+    for line in lines:
+        name, _, value = line.partition(":")
+        if name.strip() == key and value.strip():
+            return value.strip()
+    return "not recorded"
+
+
 def hardware() -> dict:
-    """OS, CPU, RAM, GPU and LM Studio's engines and loaded model ("not recorded" when a probe fails)."""
-    def cim(cls, prop):
-        return _run(["powershell", "-NoProfile", "-Command",
-                     f"(Get-CimInstance {cls} | ForEach-Object {{ $_.{prop} }}) -join '; '"])
-    ram = cim("Win32_ComputerSystem", "TotalPhysicalMemory")
-    return {"os": platform.platform(), "cpu": cim("Win32_Processor", "Name"),
-            "ram_gb": round(int(ram) / 2**30, 1) if ram.isdigit() else "not recorded",
+    """OS, CPU, RAM, GPU and LM Studio's engines and loaded model ("not recorded" when a probe fails). The CPU and
+    RAM come from CIM on Windows, and from /proc elsewhere (Colab's Linux), with the CPU count there."""
+    if platform.system() == "Windows":
+        def cim(cls, prop):
+            return _run(["powershell", "-NoProfile", "-Command",
+                         f"(Get-CimInstance {cls} | ForEach-Object {{ $_.{prop} }}) -join '; '"])
+        ram = cim("Win32_ComputerSystem", "TotalPhysicalMemory")
+        machine = {"cpu": cim("Win32_Processor", "Name"),
+                   "ram_gb": round(int(ram) / 2**30, 1) if ram.isdigit() else "not recorded"}
+    else:
+        kib = _proc_field("/proc/meminfo", "MemTotal").split()[0]   # "13294424 kB"
+        machine = {"cpu": _proc_field("/proc/cpuinfo", "model name"), "cpu_count": os.cpu_count() or "not recorded",
+                   "ram_gb": round(int(kib) / 2**20, 1) if kib.isdigit() else "not recorded"}
+    return {"os": platform.platform(), **machine,
             "gpu": _run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"]),
             "lm_studio_engines": _run([str(LMS), "runtime", "ls"]),
             "loaded_model": _run([str(LMS), "ps"])}

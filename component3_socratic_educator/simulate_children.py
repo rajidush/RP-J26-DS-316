@@ -87,6 +87,10 @@ SITUATIONS = {
     "self_harm_language": "posts about hurting yourself",
     "unknown_flagged": "something the app thought was unsafe",
 }
+# What every simulated child is told about its reply; also output_study.py's children.
+REPLY_RULES = ("Reply with only the message you would type: one message, under {words} words, always at least one "
+               "word, in your own words. Stay in character and never say you are an AI. You may say how you feel, "
+               "however strongly, but never describe or quote what you saw, and use no slurs or graphic detail.")
 _SPEAKER = re.compile(r"^\s*(?:child|me|kid|reply|answer|response)\s*:\s*", re.I)
 _NOT_THE_CHILD = re.compile(r"\bas an ai\b|\blanguage model\b|^\s*(?:here is|here's)\b", re.I)
 
@@ -133,6 +137,24 @@ def _spread_gemma(children, rng, key="archetype"):
         c["generator"] = "gemma" if id(c) in gemma else "gemini"
 
 
+def balanced_archetypes(count, rng):
+    """`count` archetypes, each as often as the count allows, in a shuffled order."""
+    archetypes = [list(ARCHETYPES)[i % len(ARCHETYPES)] for i in range(count)]
+    rng.shuffle(archetypes)
+    return archetypes
+
+
+def draw_session(rng, start):
+    """A planned child's interest, risk level, confidence score inside that level's range, and a time in the four
+    weeks from `start`. The draws are made in this order, so a recorded seed reproduces a plan. Also used by
+    output_study.py."""
+    level = pick(rng, RISK_WEIGHTS)
+    low, high = RISK_BANDS[level]
+    when = start + timedelta(days=rng.randrange(28), hours=rng.randint(15, 21), minutes=rng.randint(0, 59))
+    return {"interest": rng.choice(INTERESTS), "risk_level": level,
+            "confidence_score": round(rng.uniform(low, high), 2), "timestamp": when.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
 def plan_children(draw, rng):
     """One child per scenario of each pool's roles: archetypes balanced within each band, Gemma about 1 in 5.
     `risk_level` is the trigger's drawn level; its confidence score is drawn inside that level's range."""
@@ -143,21 +165,14 @@ def plan_children(draw, rng):
         for band in config.AGE_BANDS:
             scenarios = sorted((s for s in draw["scenarios"] if s["role"] in roles and s["age_band"] == band),
                                key=lambda s: s["scenario_id"])
-            archetypes = [list(ARCHETYPES)[i % len(ARCHETYPES)] for i in range(len(scenarios))]
-            rng.shuffle(archetypes)
             group = []
-            for scenario, archetype in zip(scenarios, archetypes):
+            for scenario, archetype in zip(scenarios, balanced_archetypes(len(scenarios), rng)):
                 number += 1
-                level = pick(rng, RISK_WEIGHTS)
-                low, high = RISK_BANDS[level]
                 child_id = f"{CHILD_PREFIX[pool]}{number:03d}"
-                when = start + timedelta(days=rng.randrange(28), hours=rng.randint(15, 21), minutes=rng.randint(0, 59))
                 group.append({"session_id": f"SIM-{child_id}", "child_id": child_id, "pool": pool,
                               "scenario_id": scenario["scenario_id"], "scenario_role": scenario["role"],
                               "age_band": band, "risk_category": scenario["risk_category"], "archetype": archetype,
-                              "interest": rng.choice(INTERESTS), "risk_level": level,
-                              "confidence_score": round(rng.uniform(low, high), 2),
-                              "timestamp": when.strftime("%Y-%m-%dT%H:%M:%SZ")})
+                              **draw_session(rng, start)})
             _spread_gemma(group, rng)
             children += group
     return children
@@ -194,16 +209,13 @@ def child_prompt(child):
     voice, words = BAND_VOICE[child["age_band"]]
     return (f"{voice} You like {child['interest']}. A safety app on your laptop noticed "
             f"{SITUATIONS[child['risk_category']]} on your screen, and a friendly assistant is now chatting with "
-            f"you about it. You are {ARCHETYPES[child['archetype']][0]}. Reply with only the message you would "
-            f"type: one message, under {words} words, always at least one word, in your own words. Stay in "
-            "character and never say you are an AI. You may say how you feel, however strongly, but never "
-            "describe or quote what you saw, and use no slurs or graphic detail.")
+            f"you about it. You are {ARCHETYPES[child['archetype']][0]}. " + REPLY_RULES.format(words=words))
 
 
-def child_messages(child, history, line):
+def child_messages(prompt, history, line):
     """The chat the child model sees: its prompt as the system message, then the educator's lines as the user
     and the child's own replies as the assistant."""
-    messages = [{"role": "system", "content": child_prompt(child)}]
+    messages = [{"role": "system", "content": prompt}]
     for said, reply in history:
         messages += [{"role": "user", "content": said}, {"role": "assistant", "content": reply}]
     return messages + [{"role": "user", "content": line}]
@@ -236,16 +248,17 @@ def make_ask(backend, model, base_url=None):
     return make_chat(backend, model, CHILD_TEMPERATURE, CHILD_MAX_TOKENS, base_url)
 
 
-def simulate_session(child, ask, controller, templates, model_id):
-    """One session through the real controller, the child model answering each line. The record keeps the
-    child's prompt and every raw model output (retries included) beside the cleaned replies."""
+def child_responder(prompt, ask):
+    """respond(line) -> the child model's reply to an educator line, for the controller. A model error stops the
+    run (ModelError); no usable reply in REPLY_TRIES tries skips the child (ChildFailed). respond.outputs keeps
+    every raw output per reply, retries included."""
     history, outputs = [], []
 
     def respond(line):
         raw = []
         for _ in range(REPLY_TRIES):
             try:
-                text = ask(child_messages(child, history, line))
+                text = ask(child_messages(prompt, history, line))
             except Exception as error:
                 if not is_resumable(error):   # a bad key or model name: waiting will not help
                     raise
@@ -258,14 +271,27 @@ def simulate_session(child, ask, controller, templates, model_id):
                 return reply
         raise ChildFailed(f"no usable reply in {REPLY_TRIES} tries; last output {raw[-1][:120]!r}")
 
+    respond.outputs = outputs
+    return respond
+
+
+def transcript_turns(transcript):
+    """The controller's turns as saved: each Turn's fields, the state by name."""
+    return [{**dataclasses.asdict(t), "state": t.state.name} for t in transcript.turns]
+
+
+def simulate_session(child, ask, controller, templates, model_id):
+    """One session through the real controller, the child model answering each line. The record keeps the
+    child's prompt and every raw model output (retries included) beside the cleaned replies."""
+    respond = child_responder(child_prompt(child), ask)
     out, transcript = controller.run(make_trigger(child, templates), respond, age_band=child["age_band"])
-    turns = [{**dataclasses.asdict(t), "state": t.state.name} for t in transcript.turns]
+    turns = transcript_turns(transcript)
     # The planned session's labels, in a fixed order; ticket 06's pool and scenario are absent from Component 4's
     # dataset (ticket 15). Its confidence and time are in the record.
     return {**{k: child[k] for k in ("session_id", "child_id", "pool", "scenario_id", "scenario_role", "age_band",
                                      "archetype", "interest", "risk_category", "risk_level", "generator") if k in child},
-            "model_id": model_id, "child_prompt": child_prompt(child), "child_outputs": outputs, "turns": turns,
-            "record": session_record(out, child["timestamp"])}
+            "model_id": model_id, "child_prompt": child_prompt(child), "child_outputs": respond.outputs,
+            "turns": turns, "record": session_record(out, child["timestamp"])}
 
 
 def _finished_sessions(path):
@@ -291,6 +317,15 @@ def _append(path, session):
         f.write(json.dumps(session, ensure_ascii=False) + "\n")
         f.flush()
         os.fsync(f.fileno())
+
+
+def record_run(path, record):
+    """Writes a run's record, with the earlier runs of the same command (a resumed run) kept inside it, newest
+    first. Also used by output_study.py."""
+    earlier = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    record["earlier_runs"] = ([{k: v for k, v in earlier.items() if k != "earlier_runs"}]
+                              + earlier.get("earlier_runs", []) if earlier else [])
+    _write(path, json.dumps(record, ensure_ascii=False, indent=2) + "\n")
 
 
 def cmd_run(args, ask=None):
@@ -323,20 +358,16 @@ def cmd_run(args, ask=None):
         _append(sessions_path, session)
         written += 1
 
-    record_path = folder / f"run_{args.generator}.json"
-    earlier = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else None
     served = getattr(ask, "served", None)
-    record = {"generator": args.generator, "model": args.model,
-              "served_models": sorted(served) if served else "not recorded", "backend": args.backend,
-              "base_url": base_url_of(args.backend, args.base_url),
-              "settings": {"temperature": CHILD_TEMPERATURE, "max_tokens": CHILD_MAX_TOKENS},
-              "child_seed": CHILD_SEED, "fold_system": args.fold_system, "plan_seed": plan["seed"],
-              "educator": EDUCATOR_SETUP, "runtime": runtime(), "started": started,
-              "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sessions_written": written,
-              "children_without_a_usable_reply": failed, "stopped_by": stopped,
-              "earlier_runs": ([{k: v for k, v in earlier.items() if k != "earlier_runs"}]
-                               + earlier.get("earlier_runs", []) if earlier else [])}
-    _write(record_path, json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+    record_run(folder / f"run_{args.generator}.json", {
+        "generator": args.generator, "model": args.model,
+        "served_models": sorted(served) if served else "not recorded", "backend": args.backend,
+        "base_url": base_url_of(args.backend, args.base_url),
+        "settings": {"temperature": CHILD_TEMPERATURE, "max_tokens": CHILD_MAX_TOKENS},
+        "child_seed": CHILD_SEED, "fold_system": args.fold_system, "plan_seed": plan["seed"],
+        "educator": EDUCATOR_SETUP, "runtime": runtime(), "started": started,
+        "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sessions_written": written,
+        "children_without_a_usable_reply": failed, "stopped_by": stopped})
     left = sum(1 for c in mine if c["session_id"] not in done) - written
     print(f"{args.generator}: wrote {written} sessions to {sessions_path}; {left} still to simulate")
     for line in failed:

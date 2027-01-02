@@ -730,6 +730,73 @@ python inquire_finetune.py dataset-score --key <run>/key.json \
 
 The rated sheets are only read, never changed, and a scores folder is never overwritten.
 
+## PP2 output-study dialogues (ticket 22)
+
+`output_study.py` generates the dialogues the output study rates (spec stories 11, 39–41). It covers the PP2 draw's 24 output-study scenarios (one per risk category per band) in every INQUIRE arm, in two sets:
+- **scripted_replay:** each scenario's child replies are written once, then replayed unchanged to every arm, so the arms can be compared line by line.
+- **adaptive:** a simulated child answers each arm's own lines as they come. The outcome comes from this set.
+
+The arms differ only in INQUIRE's wording (story 11). Every arm and both sets open with the scenario's one opening line, and the controller is the same: move order, end rules, assessor and closing lines. The educator's model runs in-process (`C3_MODEL_BACKEND=in_process`, ADR 0011), as the demo runs it. The tool refuses a run on LM Studio, or with a GGUF missing, rather than record template lines as an arm's.
+
+```bash
+export C3_MODEL_BACKEND=in_process          # PowerShell: $env:C3_MODEL_BACKEND = "in_process"
+python output_study.py plan --draw evidence/inquire/pp2_scenario_draw_2026-11-04/scenario_draw.json \
+    --contexts evidence/inquire/inquire_pp2_drafts_2026-11-25/contexts.json
+python output_study.py openings --plan <dir>/plan.json
+# in Colab (notebooks/output_study_colab.ipynb): the scripts and the adaptive set
+python output_study.py scripts --plan <dir>/plan.json --generator gemini --model google/gemini-3.8-flash --backend colab
+python output_study.py scripts --plan <dir>/plan.json --generator gemma --model google/gemma-3-27b-it --backend hf --fold-system
+python output_study.py run --plan <dir>/plan.json --set adaptive --arm template \
+    --generator gemini --model google/gemini-3.8-flash --backend colab                      # and gemma; each arm
+# back on the laptop, with the Colab folder unzipped over <dir>
+python output_study.py run --plan <dir>/plan.json --set scripted_replay --arm template      # then control, adapted
+python output_study.py finish --dir <dir>
+#   -> <dir>/dialogues.jsonl (the dialogue-sheets input) and manifest.json
+#      (default dir: evidence/inquire/output_study_<date>)
+```
+
+- **plan** draws one child per scenario before any opening line, script or dialogue exists. Each child gets its written context (from the drafts' `contexts.json`), an archetype (balanced in each band), an interest, the trigger's risk level and confidence, and a generator, all drawn as for ticket 06's children, with seed 20261230. About 1 in 5 children per band goes to Gemma. The same child plays the scenario in both sets and every arm. `--categories` and `--arms` narrow the plan, and `--trial` records it as not evidence. A recorded plan is never redrawn.
+- **openings** has the in-process INTERCEPT model write each scenario's opening line once, kept with its source, fallback reason, raw output and wait. If the model can't be reached, the command stops and writes nothing.
+- **scripts** has the child model write each scenario's replies. The child answers the opening line, then, in square brackets, a description of each Socratic move that every arm shares (`MOVE_DESCRIPTIONS`): what you were doing just before, the band's consequences question, what you could do if it happens again, and the easier form. It never sees an arm's wording, an option or a safer action, so a script's plan is the child's own. The real controller asks the moves with the assessor in force, so a script has exactly the replies its path uses. It resumes after a quota stop, like `simulate_children.py run` (`--limit`, `--fold-system`, `--backend aistudio|hf|local|colab`).
+- **The child models** are ticket 06's: Gemini 3.8 Flash through the Colab proxy (`google/gemini-3.8-flash`) and `google/gemma-3-27b-it` through Hugging Face. `--model` goes to the backend unchecked, and `--generator` only picks the plan's children for that share. Use the same two models for the scripts and every adaptive run. Each row and run record keeps its model, but `finish` does not check that one model wrote a whole share.
+- **Why Colab:** AI Studio's free tier gives Gemini 3.8 Flash 5 requests a minute and 20 a day (owner's rate-limit page, 2 Jan 2027). A script or an adaptive dialogue takes about 4 child requests, so the evidence run needs about 300, and the dry run about 150. The Colab proxy serves the same model on the owner's Google AI Pro account. The adaptive set needs the child and the educator's model in one process, so it runs in Colab too, with the GGUFs copied from Drive and checked against their conversion record. `notebooks/output_study_colab.ipynb` runs both, in a folder on Drive. The dry run's first two Gemini scripts came from AI Studio (`gemini-3.8-flash`, the same model), and their rows say so.
+- **Waits:** the adaptive set's waits are measured on Colab's CPU and the scripted replay set's on the laptop. Each run record's `hardware` names the machine (CPU, count and RAM, read from `/proc` on Linux). `llama-cpp-python` 0.3.38 is built there with the laptop's CPU flags (AVX2, no AVX-512). The latency budget is judged on ticket 21's laptop measurement.
+- **run** sends one set and arm through the real controller, appending each dialogue as it finishes:
+  - The scripted replay set replays the script's replies whatever the arm says. It refuses when the controller asks more lines than the script has, leaves replies over, or takes another path: the script was written under another controller, so write the scripts again.
+  - In the adaptive set, the child model answers the arm's own lines. Pass `--generator`, `--model` and `--backend`, once per generator.
+  - Every line the child was asked is kept with its source, fallback reason, what the model wrote (also when blocked) and the child's wait, model call included. So are the session's plan (`SessionTranscript.plan`, ticket 04) and the Component 4 record.
+  - When a model arm's model can't be reached, the run stops rather than record template lines as the arm's.
+  - Each model is loaded before any line is timed, so no wait includes a load (the load time is recorded apart).
+  - `run_<set>_<arm>[_<generator>].json` records:
+    - the arm's model, and each GGUF's path, size and SHA-256;
+    - the runtime (llama-cpp-python version, GPU offload, context size), the hardware and the git commit;
+    - the INQUIRE settings and prompt, the assessor and the load times;
+    - in the adaptive set, the child model's settings.
+- **finish** refuses until every planned dialogue exists. It also checks that:
+  - every arm and set opened with the scenario's line, and each scripted dialogue used its script's replies;
+  - no line fell back because the model couldn't be reached;
+  - every Component 4 record passes the contract and holds no raw reply;
+  - one assessor ran throughout.
+
+  Then it writes `dialogues.jsonl`, sorted by ID, and a manifest. Per set and arm, the manifest gives the counts, the INQUIRE lines' fallback rate with its reasons, and the waits (median, nearest-rank 95th percentile, longest). It also holds the opening lines' sources and waits, the run records and the checks. The session's plan kind stays on each dialogue: it is the system's kind, not the raters' outcome (ticket 04), so no per-arm table of it is made before window 2. Results per band and per generator are ticket 24's.
+
+`dialogue-sheets` reads only the turns, so the raw model outputs and the plan never reach a sheet.
+
+**The dry run** (owner, 30 Dec 2026) is template and control on the 15 scenarios outside ticket 31's themes, recorded as not evidence. The plan and opening lines were written on the laptop; the scripts and the adaptive set run in Colab (`RUN = "output_study_2026-12-30_trial"` in the notebook); the scripted replays and `finish` run on the laptop. The evidence run follows tickets 19 (the assessor), 20 (the 4-bit adapter; control converted to the same type) and 31:
+
+```bash
+python output_study.py plan --draw evidence/inquire/pp2_scenario_draw_2026-11-04/scenario_draw.json \
+    --contexts evidence/inquire/inquire_pp2_drafts_2026-11-25/contexts.json \
+    --categories explicit_visual,violence,hate_speech,cyberbullying,unknown_flagged --arms template,control \
+    --trial --tag trial
+```
+
+**Limits:**
+- Every child reply is simulated by a language model.
+- Scripted replies answer a description of each Socratic move, so they can fit an arm's own wording less closely than adaptive replies do.
+- Each scenario's opening line is written once and shared, so INTERCEPT's variation between sessions is not sampled.
+- Waits are measured on the machine named in the run record; the latency budget is judged on ticket 21's measurement.
+
 ## PP2 dialogue sheets (output study and calibration)
 
 The output study's dialogues are rated blind with the three-layer rubric of `evidence/research/output_rubric_research_2026-10-25.md`, and the three layers are never averaged together (ticket 11):
@@ -740,8 +807,8 @@ The output study's dialogues are rated blind with the three-layer rubric of `evi
 Each rater also guesses which arm wrote each dialogue.
 
 ```bash
-python inquire_finetune.py dialogue-sheets --dialogues output_study_dialogues.jsonl --set scripted_replay
-python inquire_finetune.py dialogue-sheets --dialogues output_study_dialogues.jsonl --set adaptive
+python inquire_finetune.py dialogue-sheets --dialogues <output study dir>/dialogues.jsonl --set scripted_replay
+python inquire_finetune.py dialogue-sheets --dialogues <output study dir>/dialogues.jsonl --set adaptive
 #   -> evidence/inquire/dialogues_<set>_<date>/classmate_dialogues.csv, counsellor_dialogues.csv,
 #      instructions.md, key.json
 # window 0: calibration copies, both raters rate everything, never evidence

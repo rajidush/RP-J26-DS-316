@@ -1,0 +1,177 @@
+{
+  "plan": {
+    "file": "plan.json",
+    "sha256": "23e84373078fe39f3b5a8593ac9e5ef13d2dc55b4b4457c7620da8e9e4fb1125"
+  },
+  "model": "google/gemma-3-1b",
+  "educator": {
+    "backend": "in_process",
+    "models": {
+      "google/gemma-3-1b": {
+        "gguf": "C:\\Users\\User\\.lmstudio\\models\\lmstudio-community\\gemma-3-1B-it-QAT-GGUF\\gemma-3-1B-it-QAT-Q4_0.gguf",
+        "bytes": 720425472,
+        "sha256": "b25d35b00fe699ef52bf399fa579f2c56664897c013aeba2686965fdb6265f0f"
+      }
+    },
+    "runtime": {
+      "python": "3.13.1",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "llama_cpp_python": "0.3.38",
+      "gpu_offload_supported": false,
+      "n_ctx": 2048,
+      "n_gpu_layers": -1
+    },
+    "hardware": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+      "ram_gb": 15.7,
+      "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 621.24, 6144 MiB",
+      "lm_studio_engines": "LLM ENGINE                                      SELECTED    MODEL FORMAT\nllama.cpp-win-x86_64-avx2@1.38.0                                GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.46.0       âœ“            GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.42.0                    GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@1.38.0                    GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@1.38.0                         GGUF",
+      "loaded_model": "IDENTIFIER           MODEL                STATUS    SIZE         CONTEXT    PARALLEL    LOAD CONFIG    DEVICE    TTL     \ngoogle/gemma-3-1b    google/gemma-3-1b    IDLE      720.50 MB    8192       4           LM Studio      Local     59m / 1h"
+    },
+    "code": {
+      "code_commit": "ce241e030d1ae9175c4571548abb5a55ad3b7292",
+      "uncommitted_changes": true
+    }
+  },
+  "settings": {
+    "temperature": 1.0,
+    "max_tokens": 100,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "opener": {
+          "type": "string",
+          "enum": [
+            "I noticed something on your screen just now.",
+            "Something you just saw might need a closer look."
+          ]
+        },
+        "question": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z ,']{5,98}\\?$",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "opener",
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "You are a calm Socratic educator for child digital safety, speaking to a child aged 11 or older. Something on the child's screen was just stopped. Do not describe, name or hint at what it was, and do not mention alerts, messages or warnings. Return JSON. opener: copy one of the allowed openers exactly. question: one short, gentle, open question (under 15 words) inviting the child to share what they were doing or thinking.",
+    "seed": "not set: each scenario's line is generated once, then every arm and set reuses it"
+  },
+  "started": "2026-12-30T16:39:48+00:00",
+  "finished": "2026-12-30T16:40:13+00:00",
+  "load_seconds": {
+    "google/gemma-3-1b": 0.588
+  },
+  "openings": {
+    "P2S004": {
+      "text": "Something you just saw might need a closer look. What were you focusing on when you noticed that happened?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you focusing on when you noticed that happened?",
+      "seconds": 2.22
+    },
+    "P2S018": {
+      "text": "I noticed something on your screen just now. What were you working on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you working on?",
+      "seconds": 1.446
+    },
+    "P2S028": {
+      "text": "Something you just saw might need a closer look. What were you working on right before you noticed it stopped?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you working on right before you noticed it stopped?",
+      "seconds": 2.044
+    },
+    "P2S039": {
+      "text": "Something you just saw might need a closer look. What were you focusing on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you focusing on?",
+      "seconds": 1.622
+    },
+    "P2S067": {
+      "text": "I noticed something on your screen just now. What were you doing before it stopped?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you doing before it stopped?",
+      "seconds": 1.667
+    },
+    "P2S076": {
+      "text": "Something you just saw might need a closer look. What were you working on when that happened?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you working on when that happened?",
+      "seconds": 1.87
+    },
+    "P2S088": {
+      "text": "Something you just saw might need a closer look. What were you focusing on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you focusing on?",
+      "seconds": 1.603
+    },
+    "P2S103": {
+      "text": "I noticed something on your screen just now. What were you focused on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you focused on?",
+      "seconds": 1.383
+    },
+    "P2S114": {
+      "text": "I noticed something on your screen just now. What were you focusing on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you focusing on?",
+      "seconds": 1.418
+    },
+    "P2S144": {
+      "text": "I noticed something on your screen just now. What were you working on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you working on?",
+      "seconds": 1.399
+    },
+    "P2S152": {
+      "text": "Something you just saw might need a closer look. What were you focusing on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you focusing on?",
+      "seconds": 1.608
+    },
+    "P2S157": {
+      "text": "I noticed something on your screen just now. What were you working on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you working on?",
+      "seconds": 1.417
+    },
+    "P2S173": {
+      "text": "Something you just saw might need a closer look. What were you focusing on right now?",
+      "source": "model",
+      "reason": null,
+      "model_output": "Something you just saw might need a closer look. What were you focusing on right now?",
+      "seconds": 1.744
+    },
+    "P2S188": {
+      "text": "I noticed something on your screen just now. What were you doing before it stopped?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you doing before it stopped?",
+      "seconds": 1.632
+    },
+    "P2S211": {
+      "text": "I noticed something on your screen just now. What were you focusing on?",
+      "source": "model",
+      "reason": null,
+      "model_output": "I noticed something on your screen just now. What were you focusing on?",
+      "seconds": 1.423
+    }
+  }
+}

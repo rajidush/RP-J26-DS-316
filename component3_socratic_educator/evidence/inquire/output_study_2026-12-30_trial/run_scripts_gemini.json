@@ -1,0 +1,258 @@
+{
+  "generator": "gemini",
+  "model": "gemini-3.8-flash",
+  "served_models": "not recorded",
+  "backend": "aistudio",
+  "base_url": "fixed by the backend",
+  "settings": {
+    "temperature": 0.9,
+    "max_tokens": 1024
+  },
+  "child_seed": "not recorded (the chat endpoints take no seed)",
+  "fold_system": false,
+  "child_runtime": {
+    "python": "3.13.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "openai": "2.54.0"
+  },
+  "assessor": "rules",
+  "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+  "started": "2027-01-02T09:33:51+00:00",
+  "finished": "2027-01-02T09:33:56+00:00",
+  "scripts_written": 0,
+  "children_without_a_usable_reply": [],
+  "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google",
+  "earlier_runs": [
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T09:23:45+00:00",
+      "finished": "2027-01-02T09:23:49+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T09:13:39+00:00",
+      "finished": "2027-01-02T09:13:44+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T09:03:33+00:00",
+      "finished": "2027-01-02T09:03:37+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T08:53:26+00:00",
+      "finished": "2027-01-02T08:53:31+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": [
+        "gemini-3.8-flash"
+      ],
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T08:41:22+00:00",
+      "finished": "2027-01-02T08:43:25+00:00",
+      "scripts_written": 2,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": [
+        "gemini-3.8-flash"
+      ],
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T08:26:38+00:00",
+      "finished": "2027-01-02T08:31:21+00:00",
+      "scripts_written": 2,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S039: APITimeoutError: Request timed out."
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T08:13:16+00:00",
+      "finished": "2027-01-02T08:16:36+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S004: APITimeoutError: Request timed out."
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": [
+        "gemini-3.8-flash"
+      ],
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2026-12-30T17:35:07+00:00",
+      "finished": "2026-12-30T17:45:13+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S004: InternalServerError: Error code: 503 - [{'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}]"
+    },
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2026-12-30T17:30:40+00:00",
+      "finished": "2026-12-30T17:33:57+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S004: InternalServerError: Error code: 503 - [{'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}]"
+    }
+  ]
+}
