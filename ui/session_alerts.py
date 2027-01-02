@@ -50,6 +50,7 @@ FLAGGED = "Flagged for review"
 UNKNOWN_URGENCY = "Urgency was not recorded for this session."
 RECORDED_SESSIONS = "Recorded sessions from this device"
 NONE_FLAGGED = "No sessions were flagged for your attention."
+NONE_RECORDED = "No monitoring sessions have been recorded yet."   # not "none flagged" (Component 4's review of #101)
 LOAD_FAILED = "Recorded sessions could not be loaded."
 
 # Parent Guidance: Component 4's lines for an urgent daily record (ui/dashboard_pages/safety_notifications.py),
@@ -134,10 +135,18 @@ class SessionAlerts:
         return f"{caption} · {self.flagged_count} flagged · latest flagged {self.latest_time}"
 
     @property
+    def none_flagged(self):
+        """With no flagged session, what the Safety pages say: that none was recorded, or that none was flagged.
+        None while a session is flagged."""
+        if self.latest_time is not None:
+            return None
+        return NONE_FLAGGED if self.total else NONE_RECORDED
+
+    @property
     def overview(self):
         """The Overview's Safety Alerts line."""
         if self.latest_time is None:
-            return NONE_FLAGGED
+            return self.none_flagged
         line = f"{plural(self.flagged_count, 'session')} flagged for your attention"
         if self.urgent:
             line += ", and it is urgent" if self.flagged_count == 1 else f", {len(self.urgent)} of them urgent"

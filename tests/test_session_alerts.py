@@ -185,6 +185,15 @@ def test_the_overview_line_counts_flagged_and_urgent_sessions():
     assert alerts.summarize([record(escalated=False)]).overview == "No sessions were flagged for your attention."
 
 
+def test_with_no_sessions_recorded_the_message_says_so_instead_of_none_flagged():
+    # Component 4's review of #101 (30 Dec 2026): "No sessions were flagged" over no sessions at all reads as a
+    # reassurance the records cannot give.
+    assert alerts.summarize([]).overview == "No monitoring sessions have been recorded yet."
+    assert alerts.summarize([]).none_flagged == "No monitoring sessions have been recorded yet."
+    assert alerts.summarize([record(escalated=False)]).none_flagged == "No sessions were flagged for your attention."
+    assert six_flagged().none_flagged is None
+
+
 def test_the_urgent_banner_counts_the_urgent_sessions():
     assert six_flagged(urgent=1).urgent_banner == (
         "1 recorded session was marked urgent. Review it below and seek appropriate human support.")
@@ -232,7 +241,7 @@ def every_text():
     stored = [record(f"2026-12-28T{index % 24:02d}:00:00+00:00", summary=summary, session_id=str(index),
                      urgent_reason=[None, "none", *alerts.URGENT_REASONS][index % 5])
               for index, summary in enumerate(summaries)]
-    texts = [alerts.NONE_FLAGGED, alerts.LOAD_FAILED]
+    texts = [alerts.NONE_FLAGGED, alerts.NONE_RECORDED, alerts.LOAD_FAILED]
     for result in (alerts.summarize(stored), six_flagged(urgent=0), alerts.summarize([])):
         texts += [result.caption, result.overview, result.urgent_banner, *result.guidance]
         for alert in (*result.urgent, *result.flagged):

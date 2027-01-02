@@ -3,6 +3,11 @@
 A profile can be linked to one device's monitoring records: the child_id under which
 Component 3 stores that device's sessions. The link lives in its own table here, never
 in the research database.
+
+Each link is also kept as a period (when it began and ended), because a device can move
+from one child's profile to another's. A session belongs to the profile the device was
+linked to when the session was recorded (owned_sessions()), so a profile never shows the
+sessions of a child the device was linked to before (Component 4's review of #101).
 """
 
 import os
@@ -12,7 +17,8 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, ForeignKey, String, URL, create_engine, delete, make_url, select, update,
+    CheckConstraint, DateTime, ForeignKey, Integer, String, URL, and_, create_engine, delete, exists, inspect,
+    make_url, select, update,
 )
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -73,6 +79,46 @@ class _MonitoringLinkRow(Base):
     profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("child_profiles.id"), primary_key=True)
     child_id: Mapped[str] = mapped_column(String(MAX_MONITORING_ID_LENGTH), unique=True)
     linked_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class _LinkPeriodRow(Base):
+    """Every link a profile has had, current (ended_at NULL) or ended, written with each link change."""
+    __tablename__ = "profile_monitoring_periods"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("child_profiles.id"))
+    child_id: Mapped[str] = mapped_column(String(MAX_MONITORING_ID_LENGTH))
+    linked_at: Mapped[datetime] = mapped_column(DateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+@dataclass(frozen=True)
+class LinkPeriod:
+    """A time a device was linked to one profile; ended_at is None while it still is."""
+    profile_id: str
+    linked_at: datetime
+    ended_at: datetime | None
+
+
+def session_owner(periods, moment):
+    """The profile a device's session recorded at `moment` belongs to, or None. `periods` are the device's, oldest
+    first (ChildProfileRepository.monitoring_periods()). It is the profile the device was linked to at that moment,
+    or, for a session recorded while it was unlinked, the next profile linked to it. So the sessions that made a
+    parent link a new device (it is offered only once it has one) are that child's. A device links to one profile
+    at a time, so the owner is the first period not yet ended at that moment."""
+    for period in periods:
+        if period.ended_at is None or moment < period.ended_at:
+            return period.profile_id
+    return None
+
+
+def owned_sessions(records, profile_id, periods):
+    """The records of one device (db.comp3.get_sessions_for_child()) that belong to the profile, in their order.
+    Without a profile, none: a session no profile owns is never shown."""
+    if profile_id is None:
+        return []
+    return [record for record in records
+            if session_owner(periods, as_utc(datetime.fromisoformat(record["timestamp"]))) == profile_id]
 
 
 @dataclass(frozen=True)
@@ -143,6 +189,10 @@ class ChildProfileRepository:
             with self._engine.begin() as connection:
                 connection.execute(CreateTable(_ProfileRow.__table__, if_not_exists=True))
                 connection.execute(CreateTable(_MonitoringLinkRow.__table__, if_not_exists=True))
+                new_history = not inspect(connection).has_table(_LinkPeriodRow.__tablename__)
+                connection.execute(CreateTable(_LinkPeriodRow.__table__, if_not_exists=True))
+                if new_history:     # from then on, every link change writes its period in the same transaction
+                    connection.execute(self._periods_for_links_without_one())
         except SQLAlchemyError:
             self.close()
             raise
@@ -150,6 +200,24 @@ class ChildProfileRepository:
 
     def close(self):
         self._engine.dispose()
+
+    @staticmethod
+    def _periods_for_links_without_one():
+        """A link made before the periods table (#97) gets a current period from its link time, so the sessions
+        before it stay the profile's, as before; an earlier handover of that device was not recorded."""
+        link, period = _MonitoringLinkRow, _LinkPeriodRow
+        without = ~exists().where(and_(period.profile_id == link.profile_id, period.child_id == link.child_id,
+                                       period.ended_at.is_(None)))
+        return insert(period).from_select(
+            ["profile_id", "child_id", "linked_at"],
+            select(link.profile_id, link.child_id, link.linked_at).where(without),
+        )
+
+    @staticmethod
+    def _end_period(session, profile_id, now):
+        session.execute(update(_LinkPeriodRow)
+                        .where(_LinkPeriodRow.profile_id == profile_id, _LinkPeriodRow.ended_at.is_(None))
+                        .values(ended_at=now))
 
     def create(self, display_name, *, submission_token, age_group=None, avatar=None):
         token = _uuid(submission_token, "Reopen the add profile form and try again.")
@@ -190,19 +258,35 @@ class ChildProfileRepository:
             )
             if owner not in (None, profile.id):
                 raise ProfileError("These monitoring records are already linked to another profile.")
-            session.merge(_MonitoringLinkRow(profile_id=profile.id, child_id=child_id, linked_at=utcnow()))
+            if owner == profile.id:
+                return      # already linked to this device: its period goes on
+            now = utcnow()
+            self._end_period(session, profile.id, now)     # its link to another device, if any
+            session.add(_LinkPeriodRow(profile_id=profile.id, child_id=child_id, linked_at=now))
+            session.merge(_MonitoringLinkRow(profile_id=profile.id, child_id=child_id, linked_at=now))
 
     def unlink_monitoring(self, profile_id):
         """Remove the profile's link; the profile and every stored session stay."""
         with self._session.begin() as session:
             profile = self._get(session, profile_id)
             session.execute(delete(_MonitoringLinkRow).where(_MonitoringLinkRow.profile_id == profile.id))
+            self._end_period(session, profile.id, utcnow())
 
     def monitoring_links(self):
         """Every profile's linked monitoring child_id. An archived profile has none: archiving releases it."""
         statement = select(_MonitoringLinkRow.profile_id, _MonitoringLinkRow.child_id)
         with self._session() as session:
             return dict(session.execute(statement).all())
+
+    def monitoring_periods(self):
+        """Every device's link periods, oldest first: {child_id: (LinkPeriod, ...)}, for owned_sessions()."""
+        statement = select(_LinkPeriodRow).order_by(_LinkPeriodRow.linked_at, _LinkPeriodRow.id)
+        periods = {}
+        with self._session() as session:
+            for row in session.scalars(statement):
+                periods.setdefault(row.child_id, []).append(
+                    LinkPeriod(row.profile_id, as_utc(row.linked_at), as_utc(row.ended_at)))
+        return {child_id: tuple(device) for child_id, device in periods.items()}
 
     def list_all(self):
         """Read active and archived profiles together for a consistent page snapshot."""
@@ -245,4 +329,5 @@ class ChildProfileRepository:
                 raise ProfileError(error)
             if release_link and result.rowcount:
                 session.execute(delete(_MonitoringLinkRow).where(_MonitoringLinkRow.profile_id == key))
+                self._end_period(session, key, values["archived_at"])
             return _snapshot(row)

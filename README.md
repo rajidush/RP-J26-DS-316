@@ -98,7 +98,8 @@ To show them for a child:
    in two groups: **Urgent Sessions** (urgent reason self harm, harm to others or acute distress; its
    Parent Guidance gives the helplines 1926 and 1333) and **Flagged for Review** (every other flagged
    session; one stored before urgent reasons existed says that its urgency was not recorded). The
-   Overview's Safety Alerts card counts them in one line. **Behavioral Anomaly** and **Activity
+   Overview's Safety Alerts card counts them in one line; with no session recorded yet, both say
+   "No monitoring sessions have been recorded yet." **Behavioral Anomaly** and **Activity
    Summary** say that daily activity is not connected yet. The dashboard reads the database on each
    rerun: refresh the page to see a new session.
 
@@ -109,7 +110,15 @@ runs real Component 3 summaries through it, so it fails if Component 3 changes t
 A device links to one profile only. The link is kept in the profile database
 (`~/.parent-dashboard/child_profiles.db`, or `CHILD_PROFILES_DB_PATH`), never in `project.db`.
 Archiving a profile also removes its link, so another profile can take the device; after a
-restore, link the device again. Unlinking or archiving a profile never deletes a session. The dashboard and the live pipeline both
+restore, link the device again. Unlinking or archiving a profile never deletes a session.
+
+A device can move from one child's profile to another's, so each page shows a profile only its own
+sessions. The profile database keeps every link's period (when it began and ended). A session belongs
+to the profile the device was linked to when the session was recorded; a session recorded while the
+device was linked to no profile belongs to the next profile linked to it, so the sessions recorded
+before a parent first links a device are that child's. A link made before the periods were kept
+counts from its link time, with every earlier session; a handover before it was not recorded
+(`db/child_profiles.py`, `owned_sessions()`). The dashboard and the live pipeline both
 read `DATABASE_URL` (default `project.db` in the folder they start from), so start both from the
 repository root. Give mock runs another `DATABASE_URL`, or they appear as the device's sessions.
 

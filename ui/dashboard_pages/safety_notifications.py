@@ -26,8 +26,8 @@ def linked_safety(device):
         alerts = session_alerts.summarize(records)
         with theme.card("safety-sessions", "Flagged Sessions"):
             st.caption(alerts.caption)
-            if not alerts.flagged_count:
-                st.write(session_alerts.NONE_FLAGGED)
+            if alerts.none_flagged:
+                st.write(alerts.none_flagged)
         if alerts.urgent:
             with theme.card("safety-session-urgent", "Urgent Sessions"):
                 st.error(alerts.urgent_banner, icon=":material/priority_high:")

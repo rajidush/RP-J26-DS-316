@@ -37,6 +37,7 @@ SQLITE_TEST_ENV = "C4_SQLITE_TEST_DB"
 SQLITE_TEST_CHILD = "dashboard_sqlite_test_child"
 _SQLITE_TEST_CONTEXT = "dashboard_sqlite_test_context"
 _MONITORING_LINKS = "dashboard_monitoring_links"
+_MONITORING_PERIODS = "dashboard_monitoring_periods"
 NOT_CONNECTED = "Monitoring data has not been connected for this child."
 DAILY_NOT_CONNECTED = "Daily activity is not connected yet."
 LINKED_NOT_CONNECTED = f"{DAILY_NOT_CONNECTED} The Emotional Pattern page shows this child's recorded sessions."
@@ -260,16 +261,21 @@ def selected_monitoring_child():
 
 
 def monitoring_source(child):
-    """A session source over what Component 3 stored for one linked device."""
-    return {"source": "database", "child_ids": [child], "sessions": None}
+    """A session source over what Component 3 stored for one linked device: only the sessions that belong to the
+    selected profile (db.child_profiles.owned_sessions()), by the link periods read with the links. Every linked
+    page reads through it. Without periods for the device, no session is shown."""
+    profile = selected_profile()
+    return {"source": "database", "child_ids": [child], "sessions": None,
+            "profile_id": profile.id if profile else None,
+            "periods": st.session_state.get(_MONITORING_PERIODS, {}).get(child, ())}
 
 
 def monitoring_records(child):
-    """Every record Component 3 stored for one linked device, oldest first, or None if they cannot be read.
+    """The selected profile's records from one linked device, oldest first, or None if they cannot be read.
     Whole records: services.sessions_for_child() keeps Function 1's columns only, without dialogue_summary and
     urgent_reason, which the Safety Notifications list needs (ticket 36)."""
     try:
-        return comp3.get_sessions_for_child(child)
+        return services.session_records(monitoring_source(child), child)
     except (OSError, SQLAlchemyError) as error:
         services.log_assessment_failure("monitoring records", "session list", error)
         return None
@@ -307,11 +313,12 @@ def profile_ui_key(profile_id):
 
 def render_profile_selector():
     with st.sidebar:
-        links = {}
+        links, periods = {}, {}
         try:
             with closing(ChildProfileRepository()) as repository:
                 profiles = repository.list_profiles()
                 links = repository.monitoring_links()
+                periods = repository.monitoring_periods()
         except (OSError, ProfileStorageError, SQLAlchemyError):
             profiles = []
             st.session_state[_HAS_ACTIVE_PROFILES] = None
@@ -342,6 +349,7 @@ def render_profile_selector():
             (profile for profile in profiles if profile.id == selected), None,
         )
         st.session_state[_MONITORING_LINKS] = links
+        st.session_state[_MONITORING_PERIODS] = periods
 
 
 def render_demo_control():

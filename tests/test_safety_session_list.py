@@ -7,6 +7,7 @@ from sqlalchemy import text
 from streamlit.testing.v1 import AppTest
 
 import db
+from db import child_profiles
 from db.comp3 import save_comp3_output
 from parent_dashboard_test_helpers import notification_expanders
 from test_dashboard_navigation import APP, main_text, profiles  # noqa: F401
@@ -116,6 +117,50 @@ def test_with_nothing_flagged_the_page_says_so_and_shows_no_guidance(profiles, n
     assert "No sessions were flagged for your attention." in page
     assert not notification_expanders(at) and not at.main.error
     assert "Parent Guidance" not in page and selection.DAILY_NOT_CONNECTED in page
+
+
+def test_with_no_sessions_recorded_both_pages_say_none_are_recorded_yet(profiles, navigate_dashboard):  # noqa: F811
+    # Component 4's review of #101: not "No sessions were flagged", which reads as reassurance.
+    at = linked_dashboard(profiles, DEVICE)
+    assert not at.exception, [error.value for error in at.exception]
+    assert "No monitoring sessions have been recorded yet." in main_text(at)      # the Overview's Safety Alerts card
+    navigate_dashboard(at, "Safety Notifications")
+    assert not at.exception, [error.value for error in at.exception]
+    page = main_text(at)
+    assert "Recorded sessions from this device · 0 sessions" in page
+    assert "No monitoring sessions have been recorded yet." in page and "No sessions were flagged" not in page
+
+
+def test_a_device_moved_from_an_archived_profile_shows_the_new_profile_none_of_its_sessions(
+        profiles, navigate_dashboard, monkeypatch):  # noqa: F811
+    # Component 4's review of #101: Sam's profile showed the sessions recorded while the device was Alex's.
+    def at_hour(hours):
+        monkeypatch.setattr(child_profiles, "utcnow", lambda: FIRST + timedelta(hours=hours))
+    alex = profiles.create("Alex", submission_token=uuid4())
+    sam = profiles.create("Sam", submission_token=uuid4())
+    at_hour(-1)
+    profiles.link_monitoring(alex.id, DEVICE)
+    store(0, urgent_reason="self_harm")
+    store(1)
+    at_hour(2)
+    profiles.archive(alex.id)
+    at_hour(3)
+    profiles.link_monitoring(sam.id, DEVICE)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.selectbox(key=selection.PROFILE_WIDGET).set_value(sam.id).run()
+    for page in ("Overview", "Safety Notifications", "Emotional Pattern"):
+        navigate_dashboard(at, page)
+        assert not at.exception, (page, [error.value for error in at.exception])
+        text = main_text(at)
+        assert "Recorded sessions from this device · 0 sessions" in text, page
+        assert "Words about hurting themselves" not in text and "1926" not in text, page
+        assert not at.main.error, page
+        if page != "Emotional Pattern":         # which has its own help expanders
+            assert "No monitoring sessions have been recorded yet." in text and not notification_expanders(at), page
+    sams = store(4)
+    navigate_dashboard(at, "Safety Notifications")
+    assert [block.label for block in notification_expanders(at)] == [f"{sams} · Flagged for review"]
+    assert "Recorded sessions from this device · 1 session · 1 flagged" in main_text(at)
 
 
 def test_when_the_database_cannot_be_read_both_pages_say_so(profiles, navigate_dashboard):  # noqa: F811
