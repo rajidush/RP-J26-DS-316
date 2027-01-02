@@ -33,8 +33,8 @@ export function NotificationItem({ item, detailed = false }: { item: SafetyNotif
         )}
       </div>
       {item.kind === "behavior" ? <Badge>Not rated</Badge> : (
-        <Badge tone={RISK_TONE[item.riskLevel]}>
-          {RISK_LABEL[item.riskLevel]}<span className={detailed ? "-ml-0.5 max-sm:sr-only" : "sr-only"}> risk</span>
+        <Badge tone={RISK_TONE[item.riskLevel] ?? "neutral"}>
+          {RISK_LABEL[item.riskLevel] ?? "Unknown"}<span className={detailed ? "-ml-0.5 max-sm:sr-only" : "sr-only"}> risk</span>
         </Badge>
       )}
     </li>

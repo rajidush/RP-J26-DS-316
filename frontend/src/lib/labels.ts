@@ -1,5 +1,5 @@
 import type {
-  AvatarStyle, BehaviorStatus, DayPart, Emotion, NotificationKind, RiskLevel,
+  AvatarStyle, BehaviorStatus, Emotion, NotificationKind, RiskLevel,
   SafetyNotification, UrgentReason,
 } from "@/types";
 import { hasUnknownUrgency } from "@/lib/derive";
@@ -17,16 +17,6 @@ export const EMOTION_HELP: Record<Emotion, string> = {
   defensive: "Responses were recorded as guarded or unwilling to share.",
   distressed: "Responses were recorded as showing upset or worry.",
   unclear: "There was not enough in the responses to choose a category.",
-};
-
-export const DAY_PART_LABEL: Record<DayPart, string> = {
-  morning: "Morning (6 am – 12 pm)",
-  afternoon: "Afternoon (12 – 6 pm)",
-  evening: "Evening (6 – 10 pm)",
-  night: "Late night (10 pm – 6 am)",
-};
-export const DAY_PART_COLOR: Record<DayPart, string> = {
-  morning: "#9cc6fb", afternoon: "#5b9cf3", evening: "#1f6fe0", night: "#0b3a8c",
 };
 
 export const RISK_LABEL: Record<RiskLevel, string> = { low: "Low", moderate: "Moderate", high: "High" };
@@ -51,7 +41,7 @@ export const KIND_LABEL: Record<NotificationKind, string> = {
 };
 
 const isUrgentReason = (reason?: UrgentReason): reason is Exclude<UrgentReason, "none"> =>
-  reason !== undefined && reason !== "none";
+  typeof reason === "string" && Object.hasOwn(URGENT_TITLE, reason);
 
 export function notificationTitle(item: SafetyNotification, hideReason = false): string {
   if (item.kind === "behavior") return "Unusual activity";
@@ -85,11 +75,6 @@ export const AVATAR_LABEL: Record<AvatarStyle, string> = {
   short: "Short hair", bob: "Bob", curly: "Curly hair", long: "Long hair",
 };
 
-export function formatMinutes(minutes: number): string {
-  const rounded = Math.round(minutes);
-  const hours = Math.floor(rounded / 60);
-  if (!hours) return `${rounded} m`;
-  return rounded % 60 ? `${hours} h ${String(rounded % 60).padStart(2, "0")} m` : `${hours} h`;
-}
+export const ageLabel = (age: number | null) => (age === null ? "Age not recorded" : `${age} years`);
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;

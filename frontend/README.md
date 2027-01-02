@@ -51,7 +51,7 @@ src/
   components/layout/   sidebar, page header, filters
   components/shared/   cards, states, notifications, profile form
   components/charts/   Recharts charts, each with a table of the same values
-  context/             selected child, dates and settings
+  context/             selected child, dates, settings and the alert count
   data/                demo records, and saved outputs of the Component 4 models
   lib/                 dates, wording, guidance and display summaries
   lib/summary.ts       Overview sentences, with emotional and behavioral facts kept apart
@@ -72,7 +72,7 @@ on synthetic data.
 |---|---|
 | Emotional assessment (period, evidence, change, guidance) | Function 1 and its evidence rules, run on the fictional sessions in `demo-sessions.json` |
 | Unusual days, activity group, SHAP/LIME agreement, language flags | Function 2, run on bundled synthetic children C031 and C033, with dates moved by exactly 13 weeks |
-| Sessions, alerts, screen time, profiles | Written by hand |
+| Sessions, alerts, profiles | Written by hand |
 
 After changing the demo sessions or the models, run this from the repository root, in the dashboard's Python environment:
 
@@ -88,13 +88,15 @@ Pages read data only through `DashboardService` in `src/services/dashboardServic
 
 - `demoService.ts` returns the demo data. This is the default.
 - `fastApiService.ts` is a typed client for **proposed** endpoints. None of them exist yet, so every page shows an error
-  when it is selected. It never falls back to demo data.
+  when it is selected. It never falls back to demo data. Requests end after 15 seconds, and `parse.ts` checks every
+  response. A list with a record that cannot be read is reported as unavailable, because dropping the record could hide an alert.
 
 To switch, copy `.env.example` to `.env`, set `VITE_DATA_PROVIDER=fastapi` and restart.
 
 Decisions to make before connecting real data:
 
-- **Screen time.** No component records total screen time today. That part of the UI has no real source yet.
+- **Screen time.** No component records total screen time today. The Overview and the Activity & Screen Time page say so
+  and show no values.
 - **Age.** The UI uses an exact age. `db/child_profiles.py` stores an age group.
 - **Field names.** `EducatorSession` follows `comp3_to_comp4.schema.json` in camelCase, so the API or the client must
   convert the names.
@@ -102,11 +104,15 @@ Decisions to make before connecting real data:
 
 ## Rules the UI keeps
 
-- A daily screen-time limit is shown only when a parent has set one. No default is assumed.
+- Daily screen-time limits are not shown or editable, because screen time is not monitored. Stored limits are kept.
+- The UI says that device monitoring is not connected. It never suggests that a device can be linked from Child Profiles.
+- When one request fails, only its own sections say so. If the settings fail, sensitive details stay hidden until they load.
+- A profile change that was saved is never reported as failed because the list could not be refreshed afterwards.
 - Missing information is never shown as "no alerts", "no anomaly" or zero.
 - A session without `urgent_reason` has unknown urgency, not "not urgent".
 - Urgent alerts, flagged sessions and behavior observations are listed separately.
-- An emotional pattern is named only when Component 4's evidence rules support it.
+- Session summaries are shown only when a record includes one. The demo records do not, so none are made up.
+- An emotional pattern is named only when Component 4's evidence rules support it. Otherwise nothing is said to have supported one.
 - An explanation names one broad activity group at most. SHAP and LIME agreement means they chose the same group.
 - Unusual days have no score or severity, because Component 4 does not give parents one.
 - When emotional evidence is mixed or limited, only the counts and general advice are shown.

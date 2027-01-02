@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { AvatarStyle } from "@/types";
+import { AVATARS, type AvatarStyle } from "@/types";
 
 const STYLE: Record<AvatarStyle, { back: string; hair: string; shirt: string; behind?: string; front: string }> = {
   short: {
@@ -22,9 +22,9 @@ const STYLE: Record<AvatarStyle, { back: string; hair: string; shirt: string; be
   },
 };
 
-/** A preset illustration. Decorative: the child's name is always shown beside it. */
+/** A preset illustration, or the first one for an unknown style. Decorative: the child's name is always shown beside it. */
 export function ChildAvatar({ style, className }: { style: AvatarStyle; className?: string }) {
-  const { back, hair, shirt, behind, front } = STYLE[style];
+  const { back, hair, shirt, behind, front } = Object.hasOwn(STYLE, style) ? STYLE[style] : STYLE[AVATARS[0]];
   return (
     <svg aria-hidden viewBox="0 0 64 64" className={cn("size-16 shrink-0 rounded-full", className)}>
       <rect width="64" height="64" fill={back} />

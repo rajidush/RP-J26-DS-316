@@ -39,15 +39,16 @@ export const demoSettings: ParentSettings = {
 
 /* ---- Sessions ---- */
 
-interface Escalation { reason?: UrgentReason; summary: string }
-
-/** Keyed by child and day. Emma's 18 Dec record has no urgency field on purpose: unknown, not "none". */
-const escalations: Record<string, Escalation> = {
-  "demo-alex-9": { reason: "none", summary: "Your child discussed a disagreement in a group chat." },
-  "demo-alex-26": { reason: "none", summary: "Your child discussed an unkind message and was unsure how to reply." },
-  "demo-alex-28": { reason: "self_harm", summary: "The session ended early so that a parent could check in." },
-  "demo-emma-18": { summary: "Your child discussed feeling left out of an online game." },
-  "demo-emma-25": { reason: "acute_distress", summary: "The session covered feeling overwhelmed. It ended so that a parent could help." },
+/**
+ * Keyed by child and day. Emma's 18 Dec record has no urgency field on purpose: unknown, not "none".
+ * There are no session summaries: the records do not hold what was discussed or why a session ended.
+ */
+const escalations: Record<string, { reason?: UrgentReason }> = {
+  "demo-alex-9": { reason: "none" },
+  "demo-alex-26": { reason: "none" },
+  "demo-alex-28": { reason: "self_harm" },
+  "demo-emma-18": {},
+  "demo-emma-25": { reason: "acute_distress" },
 };
 
 const dayDate = (day: number) => addDays(demoWindow.start, day - 1);
@@ -58,7 +59,7 @@ export const demoSessions: EducatorSession[] = Object.entries(sessionRows).flatM
     return {
       sessionId: `${childId}-session-${day}`, childId, timestamp: `${dayDate(day)}T${time}`, riskLevel: risk as RiskLevel,
       emotionalState: emotion as Emotion, selfRegulationShown: selfRegulation, dialogueTurns: turns, escalationFlag: Boolean(escalation),
-      ...(escalation ? { dialogueSummary: escalation.summary, urgentReason: escalation.reason } : { urgentReason: "none" as const }),
+      urgentReason: escalation ? escalation.reason : "none",
     };
   }),
 );

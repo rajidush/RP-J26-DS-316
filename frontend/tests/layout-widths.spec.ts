@@ -39,12 +39,15 @@ for (const width of WIDTHS) {
   });
 }
 
-test("the name stays readable beside the longer no-device text", async ({ page }) => {
+test("names stay readable after a third child is added", async ({ page }) => {
   await page.goto("/profiles");
-  await page.getByRole("button", { name: "Unlink Emma's device" }).click();
-  await page.getByRole("button", { name: "Unlink device" }).click();
+  await page.getByRole("button", { name: "Add child" }).click();
+  await page.getByLabel("Name").fill("Grace");
+  await page.getByLabel("Age").fill("10");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("region", { name: "Grace's profile" })).toBeVisible();
   await page.getByRole("link", { name: "Overview" }).click();
-  await expect(page.getByRole("button", { name: /Emma.*No linked device/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Grace 10 years View wellbeing$/ })).toBeVisible();
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await expect.poll(() => layoutProblems(page), `at ${width}px`).toEqual([]);

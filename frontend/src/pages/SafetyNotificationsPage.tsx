@@ -5,7 +5,7 @@ import { NotificationItem } from "@/components/shared/NotificationItem";
 import { Notice } from "@/components/shared/Notices";
 import { Records } from "@/components/shared/Records";
 import { SectionCard } from "@/components/shared/SectionCard";
-import { EmptyState } from "@/components/shared/States";
+import { EmptyState, SectionUnavailable } from "@/components/shared/States";
 import { Badge } from "@/components/ui/badge";
 import { useDashboard } from "@/context/DashboardContext";
 import { eachDay } from "@/lib/dates";
@@ -15,13 +15,15 @@ import { plural } from "@/lib/labels";
 import { dashboardService } from "@/services";
 import type { NotificationKind, RecordQuery } from "@/types";
 
+/** The lists need the notifications. Sessions and behavior only say how much was checked, and are null when they failed. */
 const load = async (query: RecordQuery) => {
   const [notifications, sessions, behavior] = await Promise.all([
-    dashboardService.getNotifications(query), dashboardService.getSessions(query), dashboardService.getBehavior(query),
+    dashboardService.getNotifications(query),
+    dashboardService.getSessions(query).catch(() => null), dashboardService.getBehavior(query).catch(() => null),
   ]);
   return { notifications, sessions, behavior };
 };
-type Data = Awaited<ReturnType<typeof load>>;
+type Data = Awaited<ReturnType<typeof load>> & { retry: () => void };
 
 const SECTIONS: { kind: NotificationKind; title: string; icon: LucideIcon; iconClassName: string; description: string; empty: string }[] = [
   {
@@ -44,19 +46,20 @@ const SECTIONS: { kind: NotificationKind; title: string; icon: LucideIcon; iconC
 export function SafetyNotificationsPage() {
   return (
     <Page title="Safety Notifications" description="Alerts and sessions that may need your attention.">
-      <Records load={load}>{(data) => <Content {...data} />}</Records>
+      <Records load={load}>{(data, retry) => <Content {...data} retry={retry} />}</Records>
     </Page>
   );
 }
 
-function Content({ notifications, sessions, behavior }: Data) {
+function Content({ notifications, sessions, behavior, retry }: Data) {
   const { range, query } = useDashboard();
   const urgent = notifications.some((item) => item.kind === "urgent");
   const unknown = notifications.filter(hasUnknownUrgency).length;
   const expected = eachDay(range).length * query.childIds.length;
-  const unchecked = expected - behavior.filter((day) => day.status !== "insufficient").length;
+  const unchecked = expected - (behavior?.filter((day) => day.status !== "insufficient").length ?? 0);
   // Without records, "no alerts" would be a claim that nothing supports.
-  const unavailable = { urgent: !sessions.length, flagged: !sessions.length, behavior: unchecked === expected };
+  const unavailable = { urgent: !sessions?.length, flagged: !sessions?.length, behavior: unchecked === expected };
+  const failed = { urgent: !sessions, flagged: !sessions, behavior: !behavior };
 
   return (
     <>
@@ -79,7 +82,7 @@ function Content({ notifications, sessions, behavior }: Data) {
               <EmptyState icon={CircleHelp} title={`Urgency unknown for ${plural(unknown, "flagged session")}`}>
                 No urgent alert is confirmed, but the urgency was not recorded, so we cannot rule one out. Please look at Flagged Sessions below soon.
               </EmptyState>
-            ) : unavailable[kind] ? (
+            ) : failed[kind] ? <SectionUnavailable what={title} onRetry={retry} /> : unavailable[kind] ? (
               <EmptyState title="Information unavailable">
                 {kind === "behavior" ? "Too little was recorded to check for unusual activity in these dates." : "No sessions were recorded in these dates, so there is nothing to check."} This does not mean that nothing happened.
               </EmptyState>

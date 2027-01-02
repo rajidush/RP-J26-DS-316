@@ -17,7 +17,7 @@ export function Brand() {
 }
 
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { urgentCount, settings } = useDashboard();
+  const { urgentCount, urgentCountFailed, settings } = useDashboard();
   const link = ({ to, label, icon: Icon }: NavItem) => (
     <li key={to}>
       <NavLink to={to} end={to === "/"} onClick={onNavigate}
@@ -29,6 +29,11 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         {to === "/notifications" && settings.showUrgentBadge && Boolean(urgentCount) && (
           <span className="-mr-2 ml-auto grid size-7 shrink-0 place-items-center rounded-full bg-[#dc1f2e] text-sm font-medium text-white">
             {urgentCount}<span className="sr-only"> {plural(urgentCount!, "urgent alert").replace(/^\d+ /, "")}</span>
+          </span>
+        )}
+        {to === "/notifications" && settings.showUrgentBadge && urgentCountFailed && (
+          <span className="-mr-2 ml-auto grid size-7 shrink-0 place-items-center rounded-full border border-current text-sm font-medium">
+            <span aria-hidden>?</span><span className="sr-only"> alert count unavailable</span>
           </span>
         )}
       </NavLink>

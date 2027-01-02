@@ -11,7 +11,8 @@ import type { RecordQuery } from "@/types";
 interface RecordsProps<T> {
   /** Must be a stable, module-level function. */
   load: (query: RecordQuery) => Promise<T>;
-  children: (data: T) => ReactNode;
+  /** `retry` loads everything again, for a section whose own records are missing. */
+  children: (data: T, retry: () => void) => ReactNode;
 }
 
 /** Loads records for the current filters and handles every state in which there is nothing to show. */
@@ -23,21 +24,22 @@ export function Records<T>({ load, children }: RecordsProps<T>) {
     <Card>
       <EmptyState
         icon={noProfiles ? UserPlus : MonitorOff}
-        title={noProfiles ? "No child profiles yet" : "No linked device"}
-        action={<Button asChild className="mt-2"><Link to="/profiles">Open Child Profiles</Link></Button>}
+        title={noProfiles ? "No child profiles yet" : "Monitoring data is not available"}
+        action={noProfiles && <Button asChild className="mt-2"><Link to="/profiles">Open Child Profiles</Link></Button>}
       >
         {noProfiles
           ? "Add a child profile to get started."
-          : "There are no records to show because no device is linked to this profile."}
+          : "Device monitoring is not currently connected, so there are no records to show. This does not mean that nothing happened."}
       </EmptyState>
     </Card>
   );
 }
 
 function Loaded<T>({ load, children }: RecordsProps<T>) {
-  const { query } = useDashboard();
+  const { query, urgentCountFailed, reloadUrgentCount } = useDashboard();
   const { data, error, loading, reload } = useQuery(useCallback(() => load(query), [load, query]));
+  const retry = () => { reload(); if (urgentCountFailed) reloadUrgentCount(); };
   if (loading) return <LoadingState />;
-  if (error) return <ErrorState message={error.message} onRetry={reload} />;
-  return children(data as T);
+  if (error) return <ErrorState message={error.message} onRetry={retry} />;
+  return children(data as T, retry);
 }

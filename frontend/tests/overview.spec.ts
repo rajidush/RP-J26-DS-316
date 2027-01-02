@@ -9,10 +9,11 @@ test("summary values match the demo records", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: /2 Urgent Alerts/ })).toBeVisible();
-  await expect(main.getByRole("link", { name: /7 h 40 m \/ day Across 2 children$/ })).toBeVisible();
   await expect(main.getByRole("link", { name: /14 Sessions 3 escalated/ })).toBeVisible();
-  await expect(main.getByRole("button", { name: /Alex 11 years 3 h 20 m/ })).toBeVisible();
-  await expect(main.getByRole("button", { name: /Emma 9 years 4 h 20 m/ })).toBeVisible();
+  await expect(main.getByRole("button", { name: /Alex 11 years View wellbeing$/ })).toBeVisible();
+  await expect(main.getByRole("button", { name: /Emma 9 years View wellbeing$/ })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Your Children (2)" })).toContainText("Device monitoring is not currently connected.");
+  await expect(main).not.toContainText(/device linked|linked device/i);
   await expect(main.getByRole("row", { name: "Calm 43% (6)" })).toBeVisible();
   await expect(main.getByText("not a medical or psychological diagnosis")).toBeVisible();
 });
@@ -45,7 +46,7 @@ test("cards open the matching page", async ({ page }) => {
   await expect(page).toHaveURL("/notifications");
   await page.goto("/");
   await page.getByRole("button", { name: /Alex/ }).click();
-  await expect(page).toHaveURL("/activity");
+  await expect(page).toHaveURL("/emotional-wellbeing");
   await expect(page.getByRole("combobox", { name: "Select child" })).toHaveText("Alex");
 });
 

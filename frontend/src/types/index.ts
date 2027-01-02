@@ -133,7 +133,8 @@ export interface DeviceLink {
 export interface ChildProfile {
   id: ChildId;
   name: string;
-  age: number;
+  /** null when the record carries no usable age. */
+  age: number | null;
   avatar: AvatarStyle;
   /** Only ever a value that a parent entered. null when none is set; never assume a default. */
   dailyLimitMinutes: number | null;
@@ -141,7 +142,7 @@ export interface ChildProfile {
   device: DeviceLink | null;
 }
 
-export type ChildProfileInput = Pick<ChildProfile, "name" | "age" | "avatar" | "dailyLimitMinutes">;
+export type ChildProfileInput = Pick<ChildProfile, "name" | "avatar" | "dailyLimitMinutes"> & { age: number };
 
 export interface ParentSettings {
   displayName: string;

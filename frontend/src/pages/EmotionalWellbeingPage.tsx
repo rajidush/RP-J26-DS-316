@@ -6,22 +6,21 @@ import { ChildAvatar } from "@/components/shared/ChildAvatar";
 import { AiDisclaimer, Notice } from "@/components/shared/Notices";
 import { Records } from "@/components/shared/Records";
 import { SectionCard } from "@/components/shared/SectionCard";
-import { EmptyState } from "@/components/shared/States";
+import { EmptyState, SectionUnavailable } from "@/components/shared/States";
 import { Badge } from "@/components/ui/badge";
 import { useDashboard } from "@/context/DashboardContext";
 import { formatRange } from "@/lib/dates";
 import { countEmotions, emotionTrend } from "@/lib/derive";
 import { EMOTION_COLOR, EMOTION_HELP, EMOTION_LABEL } from "@/lib/labels";
+import { settleAll } from "@/lib/settle";
 import { assessmentPeriod, patternHeadline, patternReason, sessionSummary } from "@/lib/summary";
 import { dashboardService } from "@/services";
 import { EMOTIONS, type ChildProfile, type EmotionalAssessment, type EmotionalTrend, type RecordQuery } from "@/types";
 
-const load = async (query: RecordQuery) => {
-  const [sessions, assessments] = await Promise.all([
-    dashboardService.getSessions(query), dashboardService.getEmotionalAssessments(query.childIds),
-  ]);
-  return { sessions, assessments };
-};
+/** Each value is null when its request failed. */
+const load = (query: RecordQuery) => settleAll({
+  sessions: dashboardService.getSessions(query), assessments: dashboardService.getEmotionalAssessments(query.childIds),
+});
 
 const TREND_TEXT: Record<EmotionalTrend, string> = {
   stable: "Longer trend: the pattern stayed similar across the assessed periods.",
@@ -33,22 +32,21 @@ const TREND_TEXT: Record<EmotionalTrend, string> = {
 export function EmotionalWellbeingPage() {
   return (
     <Page title="Emotional Wellbeing" description="How your children's responses were recorded during sessions.">
-      <Records load={load}>{(data) => <Content {...data} />}</Records>
+      <Records load={load}>{(data, retry) => <Content {...data} retry={retry} />}</Records>
     </Page>
   );
 }
 
-function Content({ sessions, assessments }: Awaited<ReturnType<typeof load>>) {
+function Content({ sessions, assessments, retry }: Awaited<ReturnType<typeof load>> & { retry: () => void }) {
   const { selected, range, window: lastRecord } = useDashboard();
-  const counts = countEmotions(sessions);
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-2">
         <SectionCard title="Recorded Responses" icon={Heart} detail={formatRange(range)}>
-          {sessions.length ? <EmotionDonut counts={counts} /> : <EmptyState title="No sessions in these dates">Try a longer date range.</EmptyState>}
+          {!sessions ? <SectionUnavailable what="Recorded Responses" onRetry={retry} /> : sessions.length ? <EmotionDonut counts={countEmotions(sessions)} /> : <EmptyState title="No sessions in these dates">Try a longer date range.</EmptyState>}
         </SectionCard>
         <SectionCard title="Responses Over Time" icon={ChartColumn} info="Each column shows how many sessions were recorded in each category.">
-          {sessions.length ? <EmotionTrendChart data={emotionTrend(sessions, range)} /> : <EmptyState title="No trend to show" />}
+          {!sessions ? <SectionUnavailable what="Responses Over Time" onRetry={retry} /> : sessions.length ? <EmotionTrendChart data={emotionTrend(sessions, range)} /> : <EmptyState title="No trend to show" />}
         </SectionCard>
       </div>
 
@@ -64,7 +62,11 @@ function Content({ sessions, assessments }: Awaited<ReturnType<typeof load>>) {
       </SectionCard>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        {selected.map((child) => <AssessmentCard key={child.id} child={child} lastRecord={lastRecord.end} assessment={assessments.find((item) => item.childId === child.id)} />)}
+        {selected.map((child) => !assessments && child.device ? (
+          <SectionCard key={child.id} title={`AI Explanation: ${child.name}`} icon={Sparkles} iconClassName="text-violet">
+            <SectionUnavailable what={`AI Explanation: ${child.name}`} onRetry={retry} />
+          </SectionCard>
+        ) : <AssessmentCard key={child.id} child={child} lastRecord={lastRecord.end} assessment={assessments?.find((item) => item.childId === child.id)} />)}
       </div>
 
       <SectionCard title="Limits of This Information" icon={Scale} iconClassName="text-secondary-foreground">
@@ -83,8 +85,8 @@ function AssessmentCard({ child, assessment, lastRecord }: { child: ChildProfile
   if (!assessment?.pattern || assessment.reason === "insufficient_observations") {
     return (
       <SectionCard title={`AI Explanation: ${child.name}`} icon={Sparkles} iconClassName="text-violet">
-        <EmptyState title="Not enough information yet">
-          {child.device ? "There are too few recorded sessions to describe a pattern. This is not a sign that anything is right or wrong." : "No device is linked to this profile."}
+        <EmptyState title={child.device ? "Not enough information yet" : "Monitoring data is not available"}>
+          {child.device ? "There are too few recorded sessions to describe a pattern. This is not a sign that anything is right or wrong." : "Device monitoring is not currently connected, so there are no recorded sessions to describe."}
         </EmptyState>
       </SectionCard>
     );

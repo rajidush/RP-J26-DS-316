@@ -20,13 +20,31 @@ export function EmptyState({ icon: Icon = Inbox, title, children, action }: Stat
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+/** One section whose records failed to load while the rest of the page did. `what` names it for screen readers. */
+export function SectionUnavailable({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <EmptyState icon={CircleAlert} title="This information could not be loaded"
+      action={<Button variant="outline" size="sm" className="mt-2" aria-label={`Try again: ${what}`} onClick={onRetry}>Try again</Button>}
+    >
+      This does not mean that nothing happened.
+    </EmptyState>
+  );
+}
+
+interface ErrorStateProps {
+  message: string;
+  /** What the failure must not be read as. */
+  note?: string;
+  onRetry: () => void;
+}
+
+export function ErrorState({ message, note = "This does not mean that there are no alerts.", onRetry }: ErrorStateProps) {
   return (
     <div role="alert" className="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-12 text-center shadow-card">
       <CircleAlert aria-hidden className="size-9 text-destructive" />
       <p className="font-semibold">This information is unavailable right now</p>
       <p className="max-w-md text-sm text-muted-foreground">
-        {message} This does not mean that there are no alerts. Please try again.
+        {message} {note} Please try again.
       </p>
       <Button className="mt-2" onClick={onRetry}>Try again</Button>
     </div>

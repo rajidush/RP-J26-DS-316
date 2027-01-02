@@ -2,6 +2,8 @@ import { Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Brand, SidebarContent } from "@/components/layout/Sidebar";
+import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { ErrorState } from "@/components/shared/States";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 
@@ -30,7 +32,12 @@ export function AppLayout() {
       <Dialog open={menuOpen} onOpenChange={setMenuOpen} placement="side" title="Menu" description="Go to another page.">
         <SidebarContent onNavigate={() => setMenuOpen(false)} />
       </Dialog>
-      <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-[1500px] outline-none"><Outlet /></main>
+      <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-[1500px] outline-none">
+        {/* Keyed by address, so that opening another page leaves the error behind. */}
+        <ErrorBoundary key={pathname} fallback={(reset) => <div className="p-4 sm:px-5"><ErrorState message="This page could not be displayed." onRetry={reset} /></div>}>
+          <Outlet />
+        </ErrorBoundary>
+      </main>
     </div>
   );
 }

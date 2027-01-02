@@ -3,11 +3,9 @@ interface ChartTableProps {
   caption: string;
   columns: string[];
   rows: (string | number)[][];
-  /** Keep the table available to screen readers only. */
-  hidden?: boolean;
 }
 
-export function ChartTable({ caption, columns, rows, hidden = false }: ChartTableProps) {
+export function ChartTable({ caption, columns, rows }: ChartTableProps) {
   const table = (
     <table className="w-full text-left text-sm">
       <caption className="sr-only">{caption}</caption>
@@ -23,7 +21,6 @@ export function ChartTable({ caption, columns, rows, hidden = false }: ChartTabl
       </tbody>
     </table>
   );
-  if (hidden) return <div className="sr-only">{table}</div>;
   return (
     <details className="mt-3 text-sm">
       <summary className="w-fit cursor-pointer font-medium text-primary">View as table</summary>

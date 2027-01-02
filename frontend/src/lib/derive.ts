@@ -1,6 +1,5 @@
-import {
-  DAY_PARTS, type ActivityDay, type BehaviorDay, type ChildProfile, type DateRange, type DayPart, type EducatorSession,
-  type Emotion, type IsoDate, type RiskLevel, type SafetyNotification,
+import type {
+  BehaviorDay, DateRange, EducatorSession, Emotion, IsoDate, RiskLevel, SafetyNotification,
 } from "@/types";
 import { eachDay, shortDate } from "@/lib/dates";
 
@@ -46,48 +45,6 @@ export function emotionTrend(sessions: EducatorSession[], range: DateRange): Emo
   return buckets;
 }
 
-export const totalMinutes = (day: ActivityDay): number | null =>
-  day.screenMinutes && DAY_PARTS.reduce((sum, part) => sum + day.screenMinutes![part], 0);
-
-const mean = (values: number[]) =>
-  values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-
-const known = (values: (number | null)[]) => values.filter((value): value is number => value !== null);
-
-/** Daily average over monitored days only; null when nothing was monitored. */
-export const averageMinutes = (days: ActivityDay[], childId: string): number | null =>
-  mean(known(days.filter((day) => day.childId === childId).map(totalMinutes)));
-
-export interface ScreenTimePoint { date: IsoDate; label: string; minutes: number | null }
-
-/** Average per monitored child for every day in the range. */
-export const screenTimeSeries = (days: ActivityDay[], range: DateRange): ScreenTimePoint[] =>
-  eachDay(range).map((date) => ({
-    date,
-    label: shortDate(date),
-    minutes: mean(known(days.filter((day) => day.date === date).map(totalMinutes))),
-  }));
-
-export interface ScreenTimeTotals {
-  minutes: number;
-  /** null unless a parent has set a limit for every child in the total. */
-  limit: number | null;
-  children: number;
-}
-
-/** Sum of the children's daily averages, against the sum of the same children's limits. */
-export function screenTimeTotals(days: ActivityDay[], children: ChildProfile[]): ScreenTimeTotals | null {
-  const totals: ScreenTimeTotals = { minutes: 0, limit: 0, children: 0 };
-  for (const child of children) {
-    const average = averageMinutes(days, child.id);
-    if (average === null) continue;
-    totals.minutes += average;
-    totals.limit = totals.limit !== null && child.dailyLimitMinutes ? totals.limit + child.dailyLimitMinutes : null;
-    totals.children += 1;
-  }
-  return totals.children ? totals : null;
-}
-
 export interface BehaviorOverview {
   assessed: number;
   unusual: BehaviorDay[];
@@ -114,25 +71,6 @@ export function behaviorOverview(days: BehaviorDay[], childIds: string[], range:
   };
 }
 
-export interface DayPartPoint extends Record<DayPart, number | null> { date: IsoDate; label: string }
-
-/** Average minutes per monitored child in each part of the day. */
-export const dayPartSeries = (days: ActivityDay[], range: DateRange): DayPartPoint[] =>
-  eachDay(range).map((date) => {
-    const monitored = days.filter((day) => day.date === date && day.screenMinutes);
-    const average = (part: DayPart) => mean(monitored.map((day) => day.screenMinutes![part]));
-    return {
-      date, label: shortDate(date),
-      morning: average("morning"), afternoon: average("afternoon"), evening: average("evening"), night: average("night"),
-    };
-  });
-
-/** The parent-set limit to draw when every child shares it, otherwise null. */
-export function sharedLimit(children: ChildProfile[]): number | null {
-  const limits = new Set(children.map((child) => child.dailyLimitMinutes));
-  return limits.size === 1 ? [...limits][0] ?? null : null;
-}
-
 /**
  * A flagged session whose record does not say "none" has unknown urgency. Only "none" means not
  * urgent, so a missing, null or unrecognised value is never read as an all-clear.
@@ -144,10 +82,11 @@ const SEVERITY: Record<RiskLevel, number> = { high: 2, moderate: 1, low: 0 };
 
 /**
  * Display order for the Overview: urgent alerts, then the rest by severity, newest first within
- * each level. Urgent alerts form one level whatever their risk level. Nothing is reclassified.
+ * each level. Urgent alerts form one level whatever their risk level. Nothing is reclassified. An
+ * unrecognised risk level is ordered with the highest, so that it is not buried.
  */
 export function byPriority(items: SafetyNotification[]): SafetyNotification[] {
-  const priority = (item: SafetyNotification) => (item.kind === "urgent" ? 3 : SEVERITY[item.riskLevel]);
+  const priority = (item: SafetyNotification) => (item.kind === "urgent" ? 3 : SEVERITY[item.riskLevel] ?? SEVERITY.high);
   const moment = (item: SafetyNotification) => `${item.date}${item.time ?? ""}`;
   return [...items].sort((a, b) => priority(b) - priority(a) || moment(b).localeCompare(moment(a)));
 }

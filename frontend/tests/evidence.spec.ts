@@ -16,6 +16,14 @@ test("urgent alerts, flagged sessions and behavior observations stay separate", 
   await expect(page.getByRole("region", { name: "What You Can Do Now" }).getByText(/emergency number/)).toBeVisible();
 });
 
+test("demo sessions have no summaries, because their records do not say what was discussed or why they ended", async ({ page }) => {
+  await page.goto("/notifications");
+  await lastFourWeeks(page);
+  await expect(page.getByRole("region", { name: "Urgent Alerts" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Flagged Sessions" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("main")).not.toContainText(/session summary|your child discussed|session covered|ended (early|so)|could (check in|help)/i);
+});
+
 test("a missing urgency field is reported as unknown, not as not urgent", async ({ page }) => {
   await page.goto("/notifications");
   await lastFourWeeks(page);
@@ -44,29 +52,51 @@ test("emotional assessments show only what Component 4 supports", async ({ page 
   const alex = page.getByRole("region", { name: "AI Explanation: Alex" });
   await expect(alex).toContainText("Assessment period: 16 – 29 Dec 2026 (still in progress)");
   await expect(alex).toContainText("12 sessions were recorded: 7 calm, 3 defensive, 1 distressed, 1 unclear.");
-  await expect(alex).toContainText("Conversations averaged 4.8 turns. That detail, not the recorded responses, supported");
+  await expect(alex).toContainText("Conversation length was considered (an average of 4.8 turns per session), but the recorded responses do not provide enough evidence to support a specific emotional pattern.");
   const emma = page.getByRole("region", { name: "AI Explanation: Emma" });
+  await expect(emma).toContainText("Conversation length was considered (an average of 4.7 turns per session), but the recorded responses do not provide enough evidence");
   await expect(emma).toContainText("Assessment period: 17 – 30 Dec 2026 (still in progress)");
   for (const card of [alex, emma]) {
     await expect(card).toContainText("The records do not support a specific emotional pattern");
     await expect(card).toContainText("Limited evidence");
     await expect(card).toContainText("Choose a quiet moment and listen at your child's pace.");
-    await expect(card).not.toContainText(/Closest match|Supported by records|Calm \/ reflective|Withdrawn/);
+    await expect(card).not.toContainText(/pattern match|Closest match|Supported by records|Calm \/ reflective|Withdrawn/);
   }
 });
 
-test("unmonitored days are not shown as zero screen time", async ({ page }) => {
-  await page.goto("/activity");
-  await expect(page.getByText("do not measure total screen time yet")).toBeVisible();
-  await page.getByRole("combobox", { name: "Select child" }).click();
-  await page.getByRole("option", { name: "Alex" }).click();
-  await lastFourWeeks(page);
-  const chart = page.getByRole("region", { name: "Daily Screen Time" });
-  await chart.getByText("View as table").click();
-  await expect(chart.getByRole("row", { name: "19 Dec Not monitored" })).toBeVisible();
-});
+const NOT_ZERO = "Not available does not mean zero. Your child may have used a device, but this dashboard has no record of when or for how long.";
 
-const RECORD_PAGES = ["/", "/emotional-wellbeing", "/behavioral-anomaly", "/notifications", "/activity"];
+for (const scenario of ["normal", "empty"]) {
+  test(`the overview reports unavailable screen time and no values: ${scenario}`, async ({ page }) => {
+    await page.goto(`/?scenario=${scenario}`);
+    const main = page.getByRole("main");
+    await expect(main.getByText("Screen time information is not available")).toBeVisible();
+    await expect(main.getByText(NOT_ZERO)).toBeVisible();
+    await expect(main.getByRole("link", { name: /screen time/i })).toHaveCount(0);
+    await expect(main.locator('a[href="/activity"]')).toHaveCount(0);
+    await expect(main.getByRole("region", { name: /^Screen Time/ })).toHaveCount(0);
+    await expect(main).not.toContainText(/\d+ (h|m)\b|\/ day|daily limit|Total Screen Time/i);
+  });
+}
+
+for (const scenario of ["normal", "empty", "error"]) {
+  test(`the activity page reports unavailable screen time and no values: ${scenario}`, async ({ page }) => {
+    await page.goto(`/activity?scenario=${scenario}`);
+    const main = page.getByRole("main");
+    await expect(page.getByText("Screen-time monitoring availability and records.")).toBeVisible();
+    await expect(main.getByRole("region")).toHaveCount(1);
+    const records = main.getByRole("region", { name: "Screen Time Records" });
+    await expect(records).toContainText("Total screen time is not monitored, and daily usage records are not currently collected.");
+    await expect(records).toContainText(NOT_ZERO);
+    // No number, child, chart or filter may suggest that something was measured.
+    await expect(records).not.toContainText(/\d|Alex|Emma|language flag|average|limit/i);
+    await expect(main.locator(".recharts-responsive-container, table")).toHaveCount(0);
+    await expect(main.getByRole("combobox", { name: "Select child" })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: /Date range/ })).toHaveCount(0);
+  });
+}
+
+const RECORD_PAGES = ["/", "/emotional-wellbeing", "/behavioral-anomaly", "/notifications"];
 
 for (const path of RECORD_PAGES) {
   test(`${path} shows an error, never an all-clear, when loading fails`, async ({ page }) => {

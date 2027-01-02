@@ -23,6 +23,22 @@ async function mockApi(page: Page, overrides: Record<string, unknown>) {
   });
 }
 
+test("editing a profile keeps its stored limit and does not touch its device", async ({ page }) => {
+  const stored = { ...child, dailyLimitMinutes: 90 };
+  await mockApi(page, { children: [stored], [child.id]: stored });
+  const writes: { path: string; body: unknown }[] = [];
+  page.on("request", (request) => {
+    if (!["GET", "OPTIONS"].includes(request.method())) writes.push({ path: new URL(request.url()).pathname, body: request.postDataJSON() });
+  });
+  await page.goto("/profiles");
+  await expect(page.getByRole("region", { name: "Test child's profile" })).not.toContainText(/device|limit/i);
+  await page.getByRole("button", { name: "Edit Test child's profile" }).click();
+  await page.getByLabel("Age").fill("11");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Test child's profile was updated.")).toBeVisible();
+  expect(writes).toEqual([{ path: `/api/v1/children/${child.id}`, body: { name: "Test child", age: 11, avatar: "curly", dailyLimitMinutes: 90 } }]);
+});
+
 const UNAVAILABLE = "but no explanation is available";
 const UNCLEAR = "could not identify one clear type of activity";
 const EXPLANATION_CASES = [
@@ -104,6 +120,35 @@ for (const reason of ["mixed_or_opposing", "interaction_driven", "invalid_numeri
     }
   });
 }
+
+const NOT_ENOUGH = "but the recorded responses do not provide enough evidence to support a specific emotional pattern.";
+const UNSUPPORTED_CASES = [
+  { overrides: { reason: "interaction_specific_attribution", supportingFeature: "mean_turns", supportingValue: 4.75 }, text: "Conversation length was considered (an average of 4.8 turns per session), " },
+  { overrides: { reason: "interaction_specific_attribution", supportingFeature: "self_regulation", supportingValue: 0.5 }, text: "were considered (found in 5 of 10 sessions), " },
+  { overrides: { reason: "interaction_driven" }, text: "Details other than the recorded responses were considered, " },
+  { overrides: { reason: "narrow_specific_attribution" }, text: "8 of 10 sessions were recorded as calm. This was the most common response, " },
+];
+
+for (const { overrides, text } of UNSUPPORTED_CASES) {
+  test(`an unsupported pattern is never said to be supported: ${text}`, async ({ page }) => {
+    await mockApi(page, { "emotional-assessments": [assessment(overrides)] });
+    await page.goto("/emotional-wellbeing");
+    const card = page.getByRole("region", { name: "AI Explanation: Test child" });
+    await expect(card).toContainText(text + NOT_ENOUGH);
+    await expect(card).not.toContainText(/pattern match|supported the AI/);
+  });
+}
+
+test("a summary in the record is shown unless the parent hides it", async ({ page }) => {
+  const settings = { displayName: "Test", showSessionSummaries: true, hideSensitiveReasons: false, showUrgentBadge: true, notifyUrgent: true, notifyFlagged: true, weeklySummary: false };
+  const notifications = [{ ...urgent("self_harm"), summary: "Summary text from the record." }];
+  for (const { change, count } of [{ change: {}, count: 1 }, { change: { showSessionSummaries: false }, count: 0 }, { change: { hideSensitiveReasons: true }, count: 0 }]) {
+    await mockApi(page, { notifications, settings: { ...settings, ...change } });
+    await page.goto("/notifications");
+    await expect(page.getByRole("region", { name: "Urgent Alerts" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByText("Summary text from the record.")).toHaveCount(count);
+  }
+});
 
 test("too few sessions give no pattern", async ({ page }) => {
   await mockApi(page, { "emotional-assessments": [assessment({ pattern: null, reason: "insufficient_observations" })] });
