@@ -1,11 +1,56 @@
 import streamlit as st
 
-from ui import child_selection, safety_summary, services, theme
+from ui import child_selection, safety_summary, services, session_alerts, theme
+
+FLAG_NOT_CONFIRMED = "A recorded flag does not by itself confirm that an incident occurred."
+
+
+def session_expander(alert):
+    icon = ":material/priority_high:" if alert.urgent else ":material/flag:"
+    with st.expander(alert.title, icon=icon):
+        for line in alert.details:
+            st.write(line)
+        for part in alert.stored:      # a part the dashboard has no words for, shown as stored
+            st.text(part)
+        if alert.note:
+            st.caption(alert.note)
+
+
+def linked_safety(device):
+    """A linked device's escalated sessions (ticket 36). Daily activity is not connected for it yet."""
+    records = child_selection.monitoring_records(device)
+    if records is None:
+        with theme.card("safety-sessions", "Flagged Sessions"):
+            st.error(session_alerts.LOAD_FAILED)
+    else:
+        alerts = session_alerts.summarize(records)
+        with theme.card("safety-sessions", "Flagged Sessions"):
+            st.caption(alerts.caption)
+            if alerts.none_flagged:
+                st.write(alerts.none_flagged)
+        if alerts.urgent:
+            with theme.card("safety-session-urgent", "Urgent Sessions"):
+                st.error(alerts.urgent_banner, icon=":material/priority_high:")
+                for alert in alerts.urgent:
+                    session_expander(alert)
+        if alerts.flagged:
+            with theme.card("safety-session-review", "Flagged for Review"):
+                for alert in alerts.flagged:
+                    session_expander(alert)
+        if alerts.guidance:
+            with theme.card("safety-guidance", "Parent Guidance"):
+                st.write(FLAG_NOT_CONFIRMED)
+                for line in alerts.guidance:
+                    st.markdown(line)
+    theme.card("safety-daily", "Daily Activity", child_selection.DAILY_NOT_CONNECTED)
 
 
 def local_safety():
     child = child_selection.selected_profile_label(include_avatar=True)
-    if child:
+    device = child_selection.selected_monitoring_child()
+    if child and device:
+        linked_safety(device)
+    elif child:
         theme.card("safety-child", child, child_selection.connection_message())
     elif child_selection.has_active_profiles() is False:
         st.info("There are no active child profiles.")
@@ -64,7 +109,7 @@ def show_notifications(summary, child=None):
 
     if urgent or behavioral:
         with theme.card("safety-guidance", "Parent Guidance"):
-            st.write("A recorded flag does not by itself confirm that an incident occurred.")
+            st.write(FLAG_NOT_CONFIRMED)
             if urgent:
                 latest = urgent[0]
                 st.markdown(

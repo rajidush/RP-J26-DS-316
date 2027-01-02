@@ -94,13 +94,42 @@ To show them for a child:
 2. Select the child in the sidebar (with one active profile, a new browser session selects it).
    **Emotional Pattern** and the **Overview** then use that device's sessions; a pattern needs at
    least 3. Their caption gives the number of sessions and the time of the latest, in the computer's
-   local time. The other pages say that daily activity is not connected yet. The dashboard reads the
-   database on each rerun: refresh the page to see a new session.
+   local time. **Safety Notifications** lists the device's flagged (escalated) sessions, newest first,
+   in two groups: **Urgent Sessions** (urgent reason self harm, harm to others or acute distress; its
+   Parent Guidance gives the helplines 1926 and 1333) and **Flagged for Review** (every other flagged
+   session; one stored before urgent reasons existed says that its urgency was not recorded). The
+   Overview's Safety Alerts card counts them in one line; with no session recorded yet, both say
+   "No monitoring sessions have been recorded yet." **Behavioral Anomaly** and **Activity
+   Summary** say that daily activity is not connected yet. The dashboard reads the database on each
+   rerun: refresh the page to see a new session.
+
+The list puts Component 3's `dialogue_summary` into parent words (`ui/session_alerts.py`); a part it
+has no words for is shown as stored. `integration/integration_tests/test_session_alerts_format.py`
+runs real Component 3 summaries through it, so it fails if Component 3 changes that format.
 
 A device links to one profile only. The link is kept in the profile database
 (`~/.parent-dashboard/child_profiles.db`, or `CHILD_PROFILES_DB_PATH`), never in `project.db`.
 Archiving a profile also removes its link, so another profile can take the device; after a
-restore, link the device again. Unlinking or archiving a profile never deletes a session. The dashboard and the live pipeline both
+restore, link the device again. Unlinking or archiving a profile never deletes a session.
+
+A device can move from one child's profile to another's, so each page shows a profile only its own
+sessions. The profile database keeps every link's period (when it began and ended). A session belongs
+to the profile the device was linked to when the session was recorded. A session recorded while the
+device was linked to no profile:
+
+- before the device's first link belongs to the first profile linked, so the sessions recorded
+  before a parent first links a device are that child's;
+- between two links belongs to that profile only if both links are the same profile's (unlinked and
+  linked again, or archived, restored and linked again). Between two children's links it is shown to
+  neither parent, and it stays stored.
+
+Each time the profile database opens, the periods are matched to the links, because a dashboard
+from before the periods changes links without them. A period whose link is gone ends at the earliest
+time the records show: when its profile was archived, or when the profile or the device was linked
+again. A link made before the periods were kept counts from its link time, with every earlier
+session; a handover before it was not recorded (`db/child_profiles.py`, `owned_sessions()`).
+
+The dashboard and the live pipeline both
 read `DATABASE_URL` (default `project.db` in the folder they start from), so start both from the
 repository root. Give mock runs another `DATABASE_URL`, or they appear as the device's sessions.
 

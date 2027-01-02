@@ -30,6 +30,7 @@ from sqlalchemy import URL
 
 from db import DuplicateRecordError, InvalidRecordError, configure, get_database_url, init_db
 from db import comp3
+from db.child_profiles import owned_sessions
 from db.comp3 import EMOTIONAL_STATES, RISK_LEVELS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,10 +260,20 @@ def child_session_source(uploaded_csv=None, *, demo_only=False):
     return {"source": "demo", "child_ids": child_ids(sessions), "sessions": sessions}
 
 
+def session_records(source, child_id):
+    """One child's whole records from a database source, oldest first. A linked profile's source
+    (child_selection.monitoring_source()) keeps only the sessions that belong to that profile, so a device
+    that moved from another child's profile shows none of that child's sessions (Component 4's review of #101)."""
+    records = comp3.get_sessions_for_child(child_id)
+    if "periods" in source:
+        records = owned_sessions(records, source["profile_id"], source["periods"])
+    return records
+
+
 def sessions_for_child(source, child_id):
     """One child's sessions (child_id + contract columns) from a child_session_source()."""
     if source["source"] == "database":
-        return pd.DataFrame(comp3.get_sessions_for_child(child_id), columns=F1_COLUMNS)
+        return pd.DataFrame(session_records(source, child_id), columns=F1_COLUMNS)
     sessions = source["sessions"]
     return sessions[sessions["child_id"].astype(str) == child_id].reset_index(drop=True)
 
