@@ -1,20 +1,27 @@
 import { TriangleAlert } from "lucide-react";
+import { SafetyGuidance } from "@/components/shared/SafetyGuidance";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { useDashboard } from "@/context/DashboardContext";
 import { longDate } from "@/lib/dates";
 import { notificationDescription, notificationTitle, RISK_LABEL } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import type { RiskLevel, SafetyNotification } from "@/types";
+import type { EducatorSession, RiskLevel, SafetyNotification } from "@/types";
 
 const RISK_TONE: Record<RiskLevel, BadgeTone> = { low: "neutral", moderate: "warning", high: "danger" };
 
-/** One notification. `detailed` adds the description, the session summary and the risk wording. */
-export function NotificationItem({ item, detailed = false }: { item: SafetyNotification; detailed?: boolean }) {
+interface Props {
+  item: SafetyNotification;
+  detailed?: boolean;
+  sessions?: EducatorSession[] | null;
+}
+
+/** One notification. `detailed` adds the description, the session summary, the risk wording and any safety guidance. */
+export function NotificationItem({ item, detailed = false, sessions }: Props) {
   const { children, settings } = useDashboard();
   const child = children.find((profile) => profile.id === item.childId);
   const danger = item.riskLevel === "high";
   return (
-    <li className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
+    <li className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
       <span aria-hidden className={cn("grid h-11 w-12 shrink-0 place-items-center rounded-lg sm:w-14", danger ? "bg-danger-soft text-[#e5202e]" : "bg-warning-soft text-[#d99a00]")}>
         <TriangleAlert className="size-7" />
       </span>
@@ -37,6 +44,7 @@ export function NotificationItem({ item, detailed = false }: { item: SafetyNotif
           {RISK_LABEL[item.riskLevel] ?? "Unknown"}<span className={detailed ? "-ml-0.5 max-sm:sr-only" : "sr-only"}> risk</span>
         </Badge>
       )}
+      {detailed && <SafetyGuidance item={item} sessions={sessions} level={4} className="w-full" />}
     </li>
   );
 }

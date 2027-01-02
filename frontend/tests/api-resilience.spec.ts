@@ -79,7 +79,7 @@ test("the alert count covers exactly the children whose alerts the page can show
   // This API ignores the child filter, so the client has to keep the count and the list the same.
   const api = await mock(page, { "GET children": [robin, profile("casey", "Casey", { device: null })], "GET notifications": all });
   await page.goto("/notifications");
-  await expect(region(page, "Urgent Alerts").getByRole("listitem")).toHaveCount(2);
+  await expect(region(page, "Urgent Alerts").locator(":scope > ul > li")).toHaveCount(2);
   await expect(alertsLink(page)).toHaveAccessibleName("Safety Notifications 2 urgent alerts");
   for (const url of api.urls.filter((item) => item.pathname.endsWith("/notifications"))) expect(url.searchParams.getAll("child_id")).toEqual(["robin"]);
 });
@@ -99,7 +99,7 @@ test("a count that could not be loaded is shown as unknown and recovers", async 
   await expect(alertsLink(page)).toHaveAccessibleName(/alert count unavailable/);
   api.handlers["GET notifications"] = [urgent("robin")];
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(region(page, "Urgent Alerts").getByRole("listitem")).toHaveCount(1);
+  await expect(region(page, "Urgent Alerts").locator(":scope > ul > li")).toHaveCount(1);
   await expect(alertsLink(page)).toHaveAccessibleName("Safety Notifications 1 urgent alert");
 });
 
@@ -127,7 +127,7 @@ test("a settings failure keeps the records, hides sensitive details and protects
 test("settings that never arrive do not hold back the records", async ({ page }) => {
   await mock(page, { "GET settings": HANG });
   await page.goto("/notifications");
-  await expect(region(page, "Urgent Alerts").getByRole("listitem")).toHaveCount(1);
+  await expect(region(page, "Urgent Alerts").locator(":scope > ul > li")).toHaveCount(1);
 });
 
 test("Overview: a behavior failure leaves alerts and sessions in place", async ({ page }) => {
@@ -168,7 +168,7 @@ test("Overview: failed sessions or assessments are named, not counted as zero", 
 test("Safety Notifications: alerts stay when sessions and behavior fail", async ({ page }) => {
   await mock(page, { "GET sessions": 500, "GET behavior": 500 });
   await page.goto("/notifications");
-  await expect(region(page, "Urgent Alerts").getByRole("listitem")).toHaveCount(1);
+  await expect(region(page, "Urgent Alerts").locator(":scope > ul > li")).toHaveCount(1);
   for (const name of ["Flagged Sessions", "Behavior Observations"]) await expect(region(page, name)).toContainText("This information could not be loaded");
   await expect(page.getByRole("main")).not.toContainText(/No other sessions|No unusual activity|in this list.*0/);
 });
@@ -342,7 +342,7 @@ test("malformed settings are treated as not loaded", async ({ page }) => {
 test("an urgent alert with unknown details keeps its place and gets general wording", async ({ page }) => {
   await mock(page, { "GET notifications": [urgent("robin", 28, { urgentReason: null, riskLevel: "added_later", summary: { text: "x" } })] });
   await page.goto("/notifications");
-  const alert = region(page, "Urgent Alerts").getByRole("listitem");
+  const alert = region(page, "Urgent Alerts").locator(":scope > ul > li");
   await expect(alert).toContainText("Urgent safety concern");
   await expect(alert).toContainText("Unknown risk");
 });

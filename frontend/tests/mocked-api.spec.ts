@@ -145,7 +145,7 @@ test("a summary in the record is shown unless the parent hides it", async ({ pag
   for (const { change, count } of [{ change: {}, count: 1 }, { change: { showSessionSummaries: false }, count: 0 }, { change: { hideSensitiveReasons: true }, count: 0 }]) {
     await mockApi(page, { notifications, settings: { ...settings, ...change } });
     await page.goto("/notifications");
-    await expect(page.getByRole("region", { name: "Urgent Alerts" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Urgent Alerts" }).locator(":scope > ul > li")).toHaveCount(1);
     await expect(page.getByText("Summary text from the record.")).toHaveCount(count);
   }
 });
@@ -161,7 +161,7 @@ test("too few sessions give no pattern", async ({ page }) => {
 test("urgent alerts describe recorded content and keep their severity", async ({ page }) => {
   await mockApi(page, { notifications: ["self_harm", "harm_to_others", "acute_distress"].map(urgent) });
   await page.goto("/notifications");
-  const alerts = page.getByRole("region", { name: "Urgent Alerts" }).getByRole("listitem");
+  const alerts = page.getByRole("region", { name: "Urgent Alerts" }).locator(":scope > ul > li");
   await expect(alerts).toHaveCount(3);
   await expect(alerts.nth(0)).toContainText("Wording related to self-harm was detected");
   await expect(alerts.nth(1)).toContainText("Content about harming others");

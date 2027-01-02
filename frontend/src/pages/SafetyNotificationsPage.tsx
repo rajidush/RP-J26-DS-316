@@ -1,6 +1,5 @@
-import { CircleHelp, Eye, LifeBuoy, MessageSquareWarning, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleHelp, Eye, MessageSquareWarning, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Page } from "@/components/layout/Page";
-import { GuidanceList } from "@/components/shared/GuidanceList";
 import { NotificationItem } from "@/components/shared/NotificationItem";
 import { Notice } from "@/components/shared/Notices";
 import { Records } from "@/components/shared/Records";
@@ -10,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { useDashboard } from "@/context/DashboardContext";
 import { eachDay } from "@/lib/dates";
 import { hasUnknownUrgency } from "@/lib/derive";
-import { URGENT_GUIDANCE } from "@/lib/guidance";
 import { plural } from "@/lib/labels";
 import { dashboardService } from "@/services";
 import type { NotificationKind, RecordQuery } from "@/types";
@@ -53,7 +51,6 @@ export function SafetyNotificationsPage() {
 
 function Content({ notifications, sessions, behavior, retry }: Data) {
   const { range, query } = useDashboard();
-  const urgent = notifications.some((item) => item.kind === "urgent");
   const unknown = notifications.filter(hasUnknownUrgency).length;
   const expected = eachDay(range).length * query.childIds.length;
   const unchecked = expected - (behavior?.filter((day) => day.status !== "insufficient").length ?? 0);
@@ -76,7 +73,7 @@ function Content({ notifications, sessions, behavior, retry }: Data) {
                 <p className="mb-4 text-secondary-foreground">{kind === "flagged" && unknown ? "These sessions were flagged for you to review." : description}</p>
                 {kind === "urgent" && unknown > 0 && <div className="mb-4"><Notice tone="warning">{plural(unknown, "more flagged session")} may also be urgent, because the urgency was not recorded. See Flagged Sessions below.</Notice></div>}
                 {kind === "flagged" && unknown > 0 && <div className="mb-4"><Notice tone="warning">{plural(unknown, "session")} {unknown === 1 ? "has" : "have"} no urgency information. Please look at {unknown === 1 ? "it" : "them"} soon.</Notice></div>}
-                <ul className="divide-y">{items.map((item) => <NotificationItem key={item.id} item={item} detailed />)}</ul>
+                <ul className="divide-y">{items.map((item) => <NotificationItem key={item.id} item={item} sessions={sessions} detailed />)}</ul>
               </>
             ) : urgencyUnknown ? (
               <EmptyState icon={CircleHelp} title={`Urgency unknown for ${plural(unknown, "flagged session")}`}>
@@ -91,7 +88,6 @@ function Content({ notifications, sessions, behavior, retry }: Data) {
           </SectionCard>
         );
       })}
-      {urgent && <SectionCard title="What You Can Do Now" icon={LifeBuoy} iconClassName="text-success"><GuidanceList items={URGENT_GUIDANCE} /></SectionCard>}
     </>
   );
 }

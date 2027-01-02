@@ -54,6 +54,7 @@ src/
   context/             selected child, dates, settings and the alert count
   data/                demo records, and saved outputs of the Component 4 models
   lib/                 dates, wording, guidance and display summaries
+  lib/guidance.ts      safety guidance templates and the one function that selects them
   lib/summary.ts       Overview sentences, with emotional and behavioral facts kept apart
   pages/               one file per page
   services/            the data interface and its two providers
@@ -111,6 +112,10 @@ Decisions to make before connecting real data:
 - Missing information is never shown as "no alerts", "no anomaly" or zero.
 - A session without `urgent_reason` has unknown urgency, not "not urgent".
 - Urgent alerts, flagged sessions and behavior observations are listed separately.
+- Safety guidance is chosen for each notification from its recorded `urgentReason` only, by `selectGuidance` in `lib/guidance.ts`.
+  A missing or unrecognised reason gets neutral guidance, and `none` gets none. The wording is fixed and never generated.
+- Guidance does not reveal a reason while sensitive details are hidden.
+- The guidance wording draws on published advice but has not been reviewed by a qualified professional. Have it reviewed before real use.
 - Session summaries are shown only when a record includes one. The demo records do not, so none are made up.
 - An emotional pattern is named only when Component 4's evidence rules support it. Otherwise nothing is said to have supported one.
 - An explanation names one broad activity group at most. SHAP and LIME agreement means they chose the same group.

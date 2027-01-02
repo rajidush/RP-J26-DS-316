@@ -8,13 +8,14 @@ import { GuidanceList } from "@/components/shared/GuidanceList";
 import { NotificationItem } from "@/components/shared/NotificationItem";
 import { AiDisclaimer } from "@/components/shared/Notices";
 import { Records } from "@/components/shared/Records";
+import { SafetyGuidance } from "@/components/shared/SafetyGuidance";
 import { SectionCard } from "@/components/shared/SectionCard";
 import { EmptyState, SectionUnavailable } from "@/components/shared/States";
 import { SummaryCard } from "@/components/shared/SummaryCard";
 import { useDashboard } from "@/context/DashboardContext";
 import { longDate, shortDate } from "@/lib/dates";
 import { behaviorOverview, byPriority, countEmotions, hasUnknownUrgency } from "@/lib/derive";
-import { OVERVIEW_GUIDANCE, URGENT_GUIDANCE } from "@/lib/guidance";
+import { OVERVIEW_GUIDANCE, selectGuidance } from "@/lib/guidance";
 import { ageLabel, BEHAVIOR_LABEL, plural } from "@/lib/labels";
 import { settleAll } from "@/lib/settle";
 import { assessmentPeriod, behaviorSummary, noExplanation, patternHeadline, sessionSummary } from "@/lib/summary";
@@ -44,6 +45,8 @@ function OverviewContent({ sessions, behavior, notifications, assessments, retry
   const monitored = selected.filter((child) => child.device);
   const urgent = notifications?.filter((item) => item.kind === "urgent").length ?? 0;
   const unknownUrgency = notifications?.filter(hasUnknownUrgency).length ?? 0;
+  // Each notification keeps its own guidance. Different reasons are never merged into one message.
+  const guided = byPriority(notifications ?? []).filter((item) => selectGuidance(item));
   // "No alerts" needs both the notifications and the sessions that they come from.
   const checked = notifications && sessions?.length;
   const alertsMissing = notifications && sessions ? "No sessions were recorded" : "Could not be loaded";
@@ -87,12 +90,19 @@ function OverviewContent({ sessions, behavior, notifications, assessments, retry
         </SummaryCard>
       </div>
 
-      {urgent > 0 && (
-        <SectionCard title="Safety Guidance" icon={LifeBuoy} iconClassName="text-destructive" className="border-2 border-[#f09a9a]"
-          action={<Link to="/notifications" className={arrowLink}>Review {plural(urgent, "urgent alert")} <ArrowRight aria-hidden className="size-4.5" /></Link>}
+      {guided.length > 0 && (
+        <SectionCard title="Safety Guidance" icon={LifeBuoy} iconClassName={urgent ? "text-destructive" : "text-warning"} className={cn("border-2", urgent ? "border-[#f09a9a]" : "border-[#f6e3ae]")}
+          action={<Link to="/notifications" className={arrowLink}>Review {urgent ? plural(urgent, "urgent alert") : plural(guided.length, "flagged session")} <ArrowRight aria-hidden className="size-4.5" /></Link>}
         >
-          <p className="mb-3">Please start here. {urgent === 1 ? "A session was" : `${urgent} sessions were`} marked as needing a parent at once.</p>
-          <GuidanceList items={URGENT_GUIDANCE} />
+          <p className="mb-3">
+            Please start here. {urgent > 0 && `${urgent === 1 ? "A session was" : `${urgent} sessions were`} marked as needing a parent at once. `}
+            {guided.length > 1 ? "Each session below has its own guidance." : !urgent && "A flagged session may be urgent."}
+          </p>
+          <div className="@container">
+            <div className="grid items-start gap-4 @4xl:grid-cols-2">
+              {guided.map((item) => <SafetyGuidance key={item.id} item={item} sessions={sessions} level={3} />)}
+            </div>
+          </div>
         </SectionCard>
       )}
 
@@ -149,8 +159,8 @@ function OverviewContent({ sessions, behavior, notifications, assessments, retry
         </SectionCard>
 
         <SectionCard title="Parent Guidance" icon={Leaf} iconClassName="text-[#119a2b]" className="lg:col-span-2">
-          {urgent > 0 && <p className="mb-3 text-sm text-secondary-foreground">General suggestions for later. Please follow the safety guidance at the top of this page first.</p>}
-          <GuidanceList items={urgent ? OVERVIEW_GUIDANCE.slice(1) : OVERVIEW_GUIDANCE} />
+          {guided.length > 0 && <p className="mb-3 text-sm text-secondary-foreground">General suggestions for later. Please follow the safety guidance at the top of this page first.</p>}
+          <GuidanceList items={guided.length ? OVERVIEW_GUIDANCE.slice(1) : OVERVIEW_GUIDANCE} />
         </SectionCard>
       </div>
     </>

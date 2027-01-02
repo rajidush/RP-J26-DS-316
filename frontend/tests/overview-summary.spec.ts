@@ -75,8 +75,8 @@ test("the summary is neutral when there are no records", async ({ page }) => {
 test("urgent alerts put safety guidance before general suggestions", async ({ page }) => {
   await page.goto("/");
   const safety = card(page, "Safety Guidance");
-  await expect(safety.getByRole("listitem")).toHaveCount(3);
-  await expect(safety).toContainText("call your local emergency number now");
+  await expect(safety.getByRole("article")).toHaveCount(2);
+  await expect(safety).toContainText("contact emergency services immediately");
   const general = card(page, "Parent Guidance");
   await expect(general).toContainText("General suggestions for later");
   await expect(general).not.toContainText("emergency");

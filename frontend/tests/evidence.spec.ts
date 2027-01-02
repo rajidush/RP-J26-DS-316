@@ -10,17 +10,17 @@ test("urgent alerts, flagged sessions and behavior observations stay separate", 
   const urgent = page.getByRole("region", { name: "Urgent Alerts" });
   const flagged = page.getByRole("region", { name: "Flagged Sessions" });
   await expect(urgent.getByRole("heading", { level: 3 })).toHaveText(["Self-harm related content", "Strong distress recorded in a session"]);
-  await expect(urgent.getByText("28 Dec 2026, 22:50")).toBeVisible();
+  await expect(urgent.getByText("Alex · 28 Dec 2026, 22:50").first()).toBeVisible();
   await expect(flagged.getByRole("heading", { level: 3 })).toHaveText(["Session flagged for review"]);
   await expect(page.getByRole("region", { name: "Behavior Observations" }).getByRole("heading", { level: 3 })).toHaveText(["Unusual activity", "Unusual activity", "Unusual activity"]);
-  await expect(page.getByRole("region", { name: "What You Can Do Now" }).getByText(/emergency number/)).toBeVisible();
+  await expect(urgent.getByText(/contact emergency services immediately/)).toHaveCount(2);
 });
 
 test("demo sessions have no summaries, because their records do not say what was discussed or why they ended", async ({ page }) => {
   await page.goto("/notifications");
   await lastFourWeeks(page);
-  await expect(page.getByRole("region", { name: "Urgent Alerts" }).getByRole("listitem")).toHaveCount(2);
-  await expect(page.getByRole("region", { name: "Flagged Sessions" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Urgent Alerts" }).locator(":scope > ul > li")).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Flagged Sessions" }).locator(":scope > ul > li")).toHaveCount(3);
   await expect(page.getByRole("main")).not.toContainText(/session summary|your child discussed|session covered|ended (early|so)|could (check in|help)/i);
 });
 
@@ -29,7 +29,7 @@ test("a missing urgency field is reported as unknown, not as not urgent", async 
   await lastFourWeeks(page);
   const flagged = page.getByRole("region", { name: "Flagged Sessions" });
   await expect(flagged.getByText("1 session has no urgency information.")).toBeVisible();
-  await expect(flagged.getByRole("listitem").filter({ hasText: "18 Dec 2026" })).toContainText("does not say whether it was urgent");
+  await expect(flagged.locator(":scope > ul > li").filter({ hasText: "18 Dec 2026" })).toContainText("does not say whether it was urgent");
 });
 
 test("unknown urgency never appears as no urgent alerts", async ({ page }) => {

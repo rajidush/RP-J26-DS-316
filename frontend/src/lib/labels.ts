@@ -21,26 +21,29 @@ export const EMOTION_HELP: Record<Emotion, string> = {
 
 export const RISK_LABEL: Record<RiskLevel, string> = { low: "Low", moderate: "Moderate", high: "High" };
 
+export type NamedUrgentReason = Exclude<UrgentReason, "none">;
+
 /**
  * Alerts describe what was detected or recorded. They never state what a child intends,
  * feels in general or has been diagnosed with.
  */
-const URGENT_TITLE: Record<Exclude<UrgentReason, "none">, string> = {
+export const URGENT_TITLE: Record<NamedUrgentReason, string> = {
   self_harm: "Self-harm related content",
   harm_to_others: "Content about harming others",
   acute_distress: "Strong distress recorded in a session",
 };
-const URGENT_DESCRIPTION: Record<Exclude<UrgentReason, "none">, string> = {
-  self_harm: "Wording related to self-harm was detected in this session. This describes the content, not what your child intends. Please check in with your child as soon as you can.",
-  harm_to_others: "Wording about hurting someone was detected in this session. This describes the content, not what your child intends. Please talk with your child as soon as you can.",
-  acute_distress: "Responses in this session were recorded as showing strong distress. This is about one session and is not a diagnosis. Please check in with your child as soon as you can.",
+const URGENT_DESCRIPTION: Record<NamedUrgentReason, string> = {
+  self_harm: "Wording related to self-harm was detected in this session. This describes the content, not what your child intends.",
+  harm_to_others: "Wording about hurting someone was detected in this session. This describes the content, not what your child intends.",
+  acute_distress: "Responses in this session were recorded as showing strong distress. This is about one session and is not a diagnosis.",
 };
 
 export const KIND_LABEL: Record<NotificationKind, string> = {
   urgent: "Urgent alert", flagged: "Flagged session", behavior: "Behavior observation",
 };
 
-const isUrgentReason = (reason?: UrgentReason): reason is Exclude<UrgentReason, "none"> =>
+/** False for "none", a missing value and any value outside the contract. */
+export const isUrgentReason = (reason?: UrgentReason): reason is NamedUrgentReason =>
   typeof reason === "string" && Object.hasOwn(URGENT_TITLE, reason);
 
 export function notificationTitle(item: SafetyNotification, hideReason = false): string {
@@ -52,6 +55,7 @@ export function notificationTitle(item: SafetyNotification, hideReason = false):
 export function notificationDescription(item: SafetyNotification, hideReason = false): string {
   if (item.kind === "behavior") return "The AI detected an unusual pattern in this day's activity records. This is not proof of harmful behaviour.";
   if (item.kind === "flagged") {
+    if (isUrgentReason(item.urgentReason)) return "This session was flagged for a parent to review. Its record also gives an urgent reason, so please look at it as soon as you can.";
     return hasUnknownUrgency(item)
       ? "This session was flagged for a parent to review. The record does not say whether it was urgent, so please look at it soon."
       : "This session was flagged for a parent to review. It was not marked urgent.";
