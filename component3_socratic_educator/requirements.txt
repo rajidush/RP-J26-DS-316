@@ -7,6 +7,10 @@ pytest>=8.0
 # needs llama-cpp-python, recent enough for Gemma 3 (README: Windows CPU and CUDA builds):
 # llama-cpp-python
 
+# Only for the child model of simulate_children.py and output_study.py (scripts, adaptive runs),
+# through chat_client.py. Version in ticket 06's runs and on the laptop on 30 Dec 2026:
+# openai==2.54.0
+
 # Only for the token-masking trace (python -m evidence.trace_token_masking);
 # tests/test_token_mask.py skips its torch tests without torch. Versions used on 18 Oct:
 # torch==2.7.1 transformers==4.53.2 gguf==0.19.0 accelerate==1.15.0

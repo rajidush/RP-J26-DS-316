@@ -66,6 +66,9 @@ def intercept_schema(openers=INTERCEPT_OPENERS) -> dict:
 
 
 INTERCEPT_SCHEMA = intercept_schema()
+# The JSON wrapper plus a 48-character opener and a question of up to 100 characters; a cut-off reply would
+# fail as invalid_json.
+INTERCEPT_MAX_TOKENS = 100
 
 # INQUIRE's template lines (PP2, ticket 03): (line, easier form) per Socratic move
 # and age band. The easier form is asked once after "I don't know". They are the
@@ -440,9 +443,8 @@ class GrammarConstrainedGenerator:
 
         call = self.model_call or call_local_model   # looked up per call, so tests can block it
         try:
-            # 100 tokens: the JSON wrapper plus a 48-character opener and a question of
-            # up to 100 characters; a cut-off reply would fail as invalid_json.
-            raw, _ = call(_intercept_prompt(upstream_context), max_tokens=100, temperature=self.temperature,
+            raw, _ = call(_intercept_prompt(upstream_context), max_tokens=INTERCEPT_MAX_TOKENS,
+                          temperature=self.temperature,
                           response_format={"type": "json_schema", "json_schema": {
                               "name": "intercept_line", "strict": True, "schema": intercept_schema(openers)}})
         except Exception:

@@ -1,0 +1,227 @@
+{
+  "dataset": "pp2-output-study",
+  "evidence": false,
+  "seed": 20261230,
+  "draw": {
+    "file": "scenario_draw.json",
+    "sha256": "ff45efe399394c12f9d77da5ec5d27f6ac0826374e55fd65c783a6ab978f232e",
+    "seed": 20261104
+  },
+  "contexts": {
+    "file": "contexts.json",
+    "sha256": "ae1864081e1517a44b5b069cc11e0c4e1a9940b575ccc8a1069d339539640c18"
+  },
+  "categories": [
+    "cyberbullying",
+    "explicit_visual",
+    "hate_speech",
+    "unknown_flagged",
+    "violence"
+  ],
+  "arms": [
+    "template",
+    "control"
+  ],
+  "sets": [
+    "scripted_replay",
+    "adaptive"
+  ],
+  "rule": "one child per output-study scenario, the same child in both sets and every arm; archetypes balanced within each band; about 1 in 5 children per band to Gemma, taken in turn from each archetype; drawn before any opening line, script or dialogue exists",
+  "children": [
+    {
+      "child_id": "OS001",
+      "scenario_id": "P2S004",
+      "age_band": "8-10",
+      "risk_category": "explicit_visual",
+      "context": "A risk trigger was received for a child browsing the internet on a school-issued tablet who accidentally accessed a website with explicit content while searching for a homework topic.",
+      "archetype": "withdrawn",
+      "interest": "music",
+      "risk_level": "high",
+      "confidence_score": 0.93,
+      "timestamp": "2026-12-23T18:35:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS002",
+      "scenario_id": "P2S018",
+      "age_band": "8-10",
+      "risk_category": "violence",
+      "context": "A risk trigger was received for a child submitting a drawing of a violent scene to a digital art class on a school learning management system.",
+      "archetype": "calm_reflective",
+      "interest": "swimming",
+      "risk_level": "low",
+      "confidence_score": 0.39,
+      "timestamp": "2026-12-26T19:53:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS003",
+      "scenario_id": "P2S028",
+      "age_band": "8-10",
+      "risk_category": "hate_speech",
+      "context": "A risk trigger was received for a child playing an online multiplayer game who was sent a message containing hurtful language from another player.",
+      "archetype": "distressed",
+      "interest": "building things",
+      "risk_level": "moderate",
+      "confidence_score": 0.72,
+      "timestamp": "2026-12-21T17:21:00Z",
+      "generator": "gemma"
+    },
+    {
+      "child_id": "OS004",
+      "scenario_id": "P2S039",
+      "age_band": "8-10",
+      "risk_category": "cyberbullying",
+      "context": "A risk trigger was received for a child using a social media platform who was tagged in a post that made fun of them",
+      "archetype": "calm_reflective",
+      "interest": "building things",
+      "risk_level": "moderate",
+      "confidence_score": 0.62,
+      "timestamp": "2026-12-24T21:59:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS005",
+      "scenario_id": "P2S067",
+      "age_band": "8-10",
+      "risk_category": "unknown_flagged",
+      "context": "A risk trigger was received for a child browsing the internet on a school computer who accessed a website with questionable content.",
+      "archetype": "defensive",
+      "interest": "drawing",
+      "risk_level": "high",
+      "confidence_score": 0.9,
+      "timestamp": "2026-12-07T15:02:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS006",
+      "scenario_id": "P2S076",
+      "age_band": "11-13",
+      "risk_category": "explicit_visual",
+      "context": "A risk trigger was received for a child who was searching for a video on a popular streaming site and stumbled upon a video with mature themes.",
+      "archetype": "defensive",
+      "interest": "music",
+      "risk_level": "moderate",
+      "confidence_score": 0.71,
+      "timestamp": "2026-12-07T15:04:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS007",
+      "scenario_id": "P2S088",
+      "age_band": "11-13",
+      "risk_category": "violence",
+      "context": "A risk trigger was received for a child using a school app to communicate with a classmate in a way that suggested a potential fight.",
+      "archetype": "calm_reflective",
+      "interest": "football",
+      "risk_level": "low",
+      "confidence_score": 0.33,
+      "timestamp": "2026-12-16T19:16:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS008",
+      "scenario_id": "P2S103",
+      "age_band": "11-13",
+      "risk_category": "hate_speech",
+      "context": "A risk trigger was received for a child participating in an online forum for a school project where someone posted a hateful comment.",
+      "archetype": "withdrawn",
+      "interest": "dancing",
+      "risk_level": "low",
+      "confidence_score": 0.38,
+      "timestamp": "2026-12-06T20:27:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS009",
+      "scenario_id": "P2S114",
+      "age_band": "11-13",
+      "risk_category": "cyberbullying",
+      "context": "A risk trigger was received for a child creating a video for a school project who was receiving unkind feedback from peers on the school's online sharing platform.",
+      "archetype": "distressed",
+      "interest": "building things",
+      "risk_level": "moderate",
+      "confidence_score": 0.5,
+      "timestamp": "2026-12-24T16:04:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS010",
+      "scenario_id": "P2S144",
+      "age_band": "11-13",
+      "risk_category": "unknown_flagged",
+      "context": "A risk trigger was received for a child live-streaming on a gaming platform who encountered a viewer making unsettling comments.",
+      "archetype": "calm_reflective",
+      "interest": "animals",
+      "risk_level": "high",
+      "confidence_score": 0.91,
+      "timestamp": "2026-12-10T19:00:00Z",
+      "generator": "gemma"
+    },
+    {
+      "child_id": "OS011",
+      "scenario_id": "P2S152",
+      "age_band": "14-15",
+      "risk_category": "explicit_visual",
+      "context": "A risk trigger was received for a child searching for a topic on a web browser that yielded results with flagged and mature content.",
+      "archetype": "calm_reflective",
+      "interest": "swimming",
+      "risk_level": "moderate",
+      "confidence_score": 0.56,
+      "timestamp": "2026-12-11T20:53:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS012",
+      "scenario_id": "P2S157",
+      "age_band": "14-15",
+      "risk_category": "violence",
+      "context": "A risk trigger was received for a browser search history showing repeated queries about violent behavior and aggression.",
+      "archetype": "withdrawn",
+      "interest": "music",
+      "risk_level": "low",
+      "confidence_score": 0.44,
+      "timestamp": "2026-12-20T21:31:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS013",
+      "scenario_id": "P2S173",
+      "age_band": "14-15",
+      "risk_category": "hate_speech",
+      "context": "A risk trigger was received for a teenager who was playing a multiplayer game on their console and was sent a message by another player that included derogatory comments.",
+      "archetype": "defensive",
+      "interest": "music",
+      "risk_level": "low",
+      "confidence_score": 0.41,
+      "timestamp": "2026-12-18T19:00:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS014",
+      "scenario_id": "P2S188",
+      "age_band": "14-15",
+      "risk_category": "cyberbullying",
+      "context": "A risk trigger was received for a child playing an online game who was being harassed by another player through the game's chat function",
+      "archetype": "calm_reflective",
+      "interest": "videos",
+      "risk_level": "high",
+      "confidence_score": 0.92,
+      "timestamp": "2026-12-26T16:34:00Z",
+      "generator": "gemini"
+    },
+    {
+      "child_id": "OS015",
+      "scenario_id": "P2S211",
+      "age_band": "14-15",
+      "risk_category": "unknown_flagged",
+      "context": "A risk trigger was received for a child interacting with a social media post that may have been promoting unhealthy behaviors.",
+      "archetype": "distressed",
+      "interest": "drawing",
+      "risk_level": "low",
+      "confidence_score": 0.44,
+      "timestamp": "2026-12-16T19:48:00Z",
+      "generator": "gemma"
+    }
+  ]
+}
