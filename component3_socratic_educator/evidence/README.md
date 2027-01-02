@@ -24,7 +24,7 @@ evidence/
 |---|---|
 | `capture_intercept_samples`, `run_adversarial_intercept`, `check_temperature`, `trace_token_masking` | `intercept/` |
 | `capture_inquire_served`, `capture_inquire_model`, `inquire_finetune.py build` / `sheet` / `pp2-draw` / `build-pp2` / `dataset-sheets` / `dataset-score` / `dialogue-sheets` / `dialogue-score`, `draft_pp2_dataset` (one folder up; drafts in `inquire/inquire_pp2_drafts_<date>/`) | `inquire/` (dataset and dialogue scores into the sheets' run folder) |
-| `output_study.py plan` / `openings` / `scripts` / `run` / `finish` (one folder up; the scripts and adaptive set run in `notebooks/output_study_colab.ipynb`) | `inquire/output_study_<date>[_<tag>]/` (the plan, opening lines, scripts, dialogues per set and arm, run records, `dialogues.jsonl` and the manifest) |
+| `output_study.py plan` / `openings` / `scripts` / `run` / `finish` (one folder up; the scripts and adaptive set run in `notebooks/output_study_colab.ipynb`) | `inquire/output_study_<date>[_<tag>]/` (the plan, opening lines, scripts, dialogues per set and arm, run records, `dialogues.jsonl` and the manifest; a trial's dialogue sheets go in `sheets_<set>/` there, through `dialogue-sheets --out`) |
 | `evaluate_emotion_rules` | prints to the terminal; save its output under `evaluate/` |
 | `simulate_children` (one folder up; run from `notebooks/simulate_children_colab.ipynb`) | `evaluate/simulated_children_<date>/` |
 | `component4_dataset.py plan` / `finish` (one folder up; the sessions by `simulate_children run`) | `system/component4_dataset_<date>/` (the plan, the sessions and the manifest); Component 4's files go to `out/` |

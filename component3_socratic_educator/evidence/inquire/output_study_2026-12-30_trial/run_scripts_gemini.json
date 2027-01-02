@@ -1,8 +1,10 @@
 {
   "generator": "gemini",
-  "model": "gemini-3.8-flash",
-  "served_models": "not recorded",
-  "backend": "aistudio",
+  "model": "google/gemini-3.8-flash",
+  "served_models": [
+    "google/gemini-3.8-flash"
+  ],
+  "backend": "colab",
   "base_url": "fixed by the backend",
   "settings": {
     "temperature": 0.9,
@@ -11,18 +13,43 @@
   "child_seed": "not recorded (the chat endpoints take no seed)",
   "fold_system": false,
   "child_runtime": {
-    "python": "3.13.1",
-    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
     "openai": "2.54.0"
   },
   "assessor": "rules",
   "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
-  "started": "2027-01-02T09:33:51+00:00",
-  "finished": "2027-01-02T09:33:56+00:00",
-  "scripts_written": 0,
+  "started": "2027-01-02T10:01:09+00:00",
+  "finished": "2027-01-02T10:03:32+00:00",
+  "scripts_written": 8,
   "children_without_a_usable_reply": [],
-  "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google",
+  "stopped_by": null,
   "earlier_runs": [
+    {
+      "generator": "gemini",
+      "model": "gemini-3.8-flash",
+      "served_models": "not recorded",
+      "backend": "aistudio",
+      "base_url": "fixed by the backend",
+      "settings": {
+        "temperature": 0.9,
+        "max_tokens": 1024
+      },
+      "child_seed": "not recorded (the chat endpoints take no seed)",
+      "fold_system": false,
+      "child_runtime": {
+        "python": "3.13.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "openai": "2.54.0"
+      },
+      "assessor": "rules",
+      "move_descriptions": "the opening line, then move_description(move, band, easier) for each INQUIRE line",
+      "started": "2027-01-02T09:33:51+00:00",
+      "finished": "2027-01-02T09:33:56+00:00",
+      "scripts_written": 0,
+      "children_without_a_usable_reply": [],
+      "stopped_by": "P2S076: RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google"
+    },
     {
       "generator": "gemini",
       "model": "gemini-3.8-flash",

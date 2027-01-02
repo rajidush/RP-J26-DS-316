@@ -1,0 +1,18 @@
+{
+  "set": "scripted_replay",
+  "arm": "template",
+  "model": "none: the template lines",
+  "educator": {
+    "backend": "not used: no model is called",
+    "models": {}
+  },
+  "settings": "none: the template lines",
+  "assessor": "rules",
+  "opening_lines": "openings.json, shared by every arm and set",
+  "started": "2027-01-02T10:41:36+00:00",
+  "finished": "2027-01-02T10:41:36+00:00",
+  "load_seconds": {},
+  "dialogues_written": 15,
+  "stopped_by": null,
+  "earlier_runs": []
+}
